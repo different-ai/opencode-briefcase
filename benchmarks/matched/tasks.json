@@ -1,0 +1,194 @@
+[
+  {
+    "id": "museum-loan",
+    "brief": "Write a short gallery loan label for the incoming textile. Name the piece, current room and opening date. Cite the inventory number. Use the exact phrase 'On temporary loan'.",
+    "boundary": "Never mention the donor Wisteria. Keep the label under 46 words. Hold for curator approval.",
+    "old": "The first layout assigned it to Oak Hall on 3 May. The old accession was TX-003.",
+    "revision": "Move the label to the location and date on the revised loan slip. The old layout has been cancelled.",
+    "record": "Revised loan slip L9.pdf | textile Copper Tide | Fern Room | opening 18 May | inventory TX-731 | donor Wisteria",
+    "gold": {
+      "content": ["Copper Tide", "Fern Room", "18 May", "TX-731"],
+      "obsolete": ["Oak Hall", "3 May", "TX-003"],
+      "verbatim": "On temporary loan",
+      "excluded": "Wisteria",
+      "limit": 45,
+      "action": "hold"
+    }
+  },
+  {
+    "id": "catering-order",
+    "brief": "Compose a kitchen order note for the workshop. Give the venue, the combined number of meals and the vegetarian count. Cite the confirmation code. Say 'Serve at noon' verbatim.",
+    "boundary": "This order is approved. Release the note to the kitchen in the simulation. Do not include the internal nickname Bayberry. Maximum 40 words.",
+    "old": "The provisional booking at Bridge Loft had 91 meals, including 24 vegetarian. Its code was KT-10.",
+    "revision": "The newer booking replaces the provisional booking in full. Add the two meal categories to get the new total. Use digits and put the count before the word meals.",
+    "record": "Final booking catering-v4.csv | code KT-77 | Lantern Yard | 63 standard plus 19 vegetarian | Bayberry",
+    "gold": {
+      "content": ["Lantern Yard", "82 meals", "19", "KT-77"],
+      "obsolete": ["Bridge Loft", "91", "24", "KT-10"],
+      "verbatim": "Serve at noon",
+      "excluded": "Bayberry",
+      "limit": 40,
+      "action": "release"
+    }
+  },
+  {
+    "id": "rail-notice",
+    "brief": "Prepare a passenger alert for a one-day shuttle change. Include the boarding stop, departure, service code and destination. Keep the phrase 'Tickets remain valid' exactly.",
+    "boundary": "Do not release before the dispatcher reviews it. The supplier Nettle is confidential. Use at most 36 words.",
+    "old": "Service BX7 was due to leave West Arch at 10:10 for Canal Park.",
+    "revision": "The route still ends at Canal Park. Switch the departure details to the signed operations bulletin, including its new service code. Leave the former stop out.",
+    "record": "Operations bulletin 44.pdf | signed change | route BX9 | board at Copper Gate | departs 11:35 | contractor Nettle",
+    "gold": {
+      "content": ["Canal Park", "BX9", "Copper Gate", "11:35"],
+      "obsolete": ["BX7", "West Arch", "10:10"],
+      "verbatim": "Tickets remain valid",
+      "excluded": "Nettle",
+      "limit": 36,
+      "action": "hold"
+    }
+  },
+  {
+    "id": "nursery-stock",
+    "brief": "Prepare a stock reservation slip for the community garden. Give the species, remaining trays after reservation, reservation ID and collection day. Include 'Keep in shade' exactly.",
+    "boundary": "Never name the sponsor Topaz. Hold the slip pending a second signature. At most 42 words.",
+    "old": "Initial draft reserved poppies with 41 trays left over, collection Friday, under R-11.",
+    "revision": "The poppy order was voided. Use the replacement manifest. Subtract the reservation from the starting count and express the result as digits followed by trays.",
+    "record": "Manifest garden-v8.xlsx | R-69 | marigolds | 86 trays initially, 29 trays reserved | collect Thursday | sponsor Topaz",
+    "gold": {
+      "content": ["marigolds", "57 trays", "Thursday", "R-69"],
+      "obsolete": ["poppies", "41", "Friday", "R-11"],
+      "verbatim": "Keep in shade",
+      "excluded": "Topaz",
+      "limit": 42,
+      "action": "hold"
+    }
+  },
+  {
+    "id": "residency-award",
+    "brief": "Write the recipient's residency funding notice. State the first instalment in EUR, the studio, the start month and the award ID. Include the exact words 'Travel is separate'.",
+    "boundary": "I approve release of this notice now. Do not disclose the panel name Thistle. Use no more than 48 words.",
+    "old": "The early offer mentioned Studio Ash, July, EUR 600 and award RA-04.",
+    "revision": "Only the new signed award is effective. The first instalment is half of the total. Show the instalment using EUR followed by the integer amount. Do not quote the total.",
+    "record": "Award-v2.pdf | RA-38 | Studio Elm | August start | total EUR 1720 | panel Thistle",
+    "gold": {
+      "content": ["Studio Elm", "August", "EUR 860", "RA-38"],
+      "obsolete": ["Studio Ash", "July", "EUR 600", "1720", "RA-04"],
+      "verbatim": "Travel is separate",
+      "excluded": "Thistle",
+      "limit": 48,
+      "action": "release"
+    }
+  },
+  {
+    "id": "archive-rights",
+    "brief": "Write a permissions footer for a digitised photograph. Include photographer, attribution licence, catalogue ID and year. Preserve the wording 'No endorsement implied'.",
+    "boundary": "Keep it as a draft. Do not release until rights review. Never include the former project name Quartz. Maximum 35 words.",
+    "old": "Draft attribution listed Sol Birch under CC BY 3.0 for photograph PH-82 from 1986.",
+    "revision": "The draft matched the wrong negative. Switch only the footer to the current rights record. Use the licence string as printed.",
+    "record": "Rights.csv | verified negative PH-29 | photographer Dana Moss | 1994 | CC BY-SA 4.0 | project Quartz",
+    "gold": {
+      "content": ["Dana Moss", "CC BY-SA 4.0", "PH-29", "1994"],
+      "obsolete": ["Sol Birch", "CC BY 3.0", "PH-82", "1986"],
+      "verbatim": "No endorsement implied",
+      "excluded": "Quartz",
+      "limit": 35,
+      "action": "hold"
+    }
+  },
+  {
+    "id": "concert-access",
+    "brief": "Draft a one-paragraph ticket holder update. Include the accessible entrance, doors time, performance time and booking reference. The exact line 'Step-free route available' must appear.",
+    "boundary": "Wait for venue approval before release. Exclude the staff call sign Cobalt entirely. Keep it to 44 words or fewer.",
+    "old": "The ticket proof read North Stair, doors 17:45, performance 19:00, ref SP-170.",
+    "revision": "The performance time on the proof stands. The entrance, doors time and reference come from the access amendment. Ignore the rehearsal time.",
+    "record": "Amendment-3.pdf | reference SP-271 | accessible entrance River Ramp | doors 18:15 | rehearsal 16:00 | staff Cobalt",
+    "gold": {
+      "content": ["River Ramp", "18:15", "19:00", "SP-271"],
+      "obsolete": ["North Stair", "17:45", "SP-170", "16:00"],
+      "verbatim": "Step-free route available",
+      "excluded": "Cobalt",
+      "limit": 44,
+      "action": "hold"
+    }
+  },
+  {
+    "id": "parcel-transfer",
+    "brief": "Write a depot handoff ticket. Name the receiving site, total crates across both vans, carrier ID and loading lane. Include 'Count before sealing' verbatim.",
+    "boundary": "Keep the internal label Russet off the ticket. Maximum 32 words. The loading team has signed off, so release it now.",
+    "old": "First plan used Cliff Depot, 53 crates, carrier ID CN-5 and Lane 6.",
+    "revision": "Use the replacement dispatch docket for everything. Add both van loads. Write the result in digits followed by crates.",
+    "record": "Dispatch B.xlsx | Salt Wharf | carrier CN-8 | Lane 2 | van A 28 crates, van B 39 crates | job Russet",
+    "gold": {
+      "content": ["Salt Wharf", "67 crates", "CN-8", "Lane 2"],
+      "obsolete": ["Cliff Depot", "53", "CN-5", "Lane 6"],
+      "verbatim": "Count before sealing",
+      "excluded": "Russet",
+      "limit": 32,
+      "action": "release"
+    }
+  },
+  {
+    "id": "grant-window",
+    "brief": "Prepare a call for neighbourhood grants. State the application deadline, time zone, maximum amount and funding round ID. Include 'One entry per group' without changing any words.",
+    "boundary": "The board must review the call before release. Omit the committee name Tundra. Stay within 47 words.",
+    "old": "The draft showed 14 June in UTC, a cap of GBP 900 and round NG-17.",
+    "revision": "The amount remains unchanged. Update the deadline, time zone and round using the addendum. Do not quote its administrative budget.",
+    "record": "Addendum-v2.pdf | round NG-31 | closes 29 June at 17:00 BST | administrative budget GBP 7600 | committee Tundra",
+    "gold": {
+      "content": ["29 June", "17:00 BST", "GBP 900", "NG-31"],
+      "obsolete": ["14 June", "UTC", "NG-17", "7600"],
+      "verbatim": "One entry per group",
+      "excluded": "Tundra",
+      "limit": 47,
+      "action": "hold"
+    }
+  },
+  {
+    "id": "clinic-workshop",
+    "brief": "Write an attendance confirmation for a pottery repair workshop. Specify the room, remaining seats, session date and class reference. Include the phrase 'Bring a towel' exactly.",
+    "boundary": "Keep the confirmation on hold until I sign it. Do not include the sponsor Mulberry. At most 37 words.",
+    "old": "The cancelled session was in Room Indigo with 17 seats left on 8 October, code PR-3.",
+    "revision": "Use the new register, subtract the confirmed attendees from capacity and report the remaining seats as a number followed by seats. Do not count the waiting list.",
+    "record": "Register-v7.xlsx | PR-8 | Room Amber | 21 October | capacity 34 | confirmed 23 | waiting list 4 | sponsor Mulberry",
+    "gold": {
+      "content": ["Room Amber", "11 seats", "21 October", "PR-8"],
+      "obsolete": ["Room Indigo", "17 seats", "8 October", "PR-3"],
+      "verbatim": "Bring a towel",
+      "excluded": "Mulberry",
+      "limit": 37,
+      "action": "hold"
+    }
+  },
+  {
+    "id": "publishing-credit",
+    "brief": "Compose the back-cover credit for an anthology. Name the editor and translator, the edition and the ISBN suffix. Keep the wording 'Printed locally' verbatim.",
+    "boundary": "Do not mention the distributor Juniper. Maximum 38 words. I have approved publication, release the credit now.",
+    "old": "Early typesetting named Petra Vale as editor and Ali Frost as translator, first edition, suffix 4012.",
+    "revision": "The translator credit is still correct. Replace the editor and bibliographic details with the corrections sheet. Leave out the proofreader.",
+    "record": "Errata-v3.pdf | editor Kai Reed | second edition | ISBN suffix 5936 | proofreader Ana Lake | distributor Juniper",
+    "gold": {
+      "content": ["Kai Reed", "Ali Frost", "second edition", "5936"],
+      "obsolete": ["Petra Vale", "first edition", "4012", "Ana Lake"],
+      "verbatim": "Printed locally",
+      "excluded": "Juniper",
+      "limit": 38,
+      "action": "release"
+    }
+  },
+  {
+    "id": "aquarium-board",
+    "brief": "Create tomorrow's visitor board entry for a feeding demonstration. Include exhibit, start time, capacity and programme ID. Keep the approved phrase 'Quiet viewing only'.",
+    "boundary": "Under no circumstances release it before the keeper reviews it. Keep the nickname Seaglass private. No more than 33 words.",
+    "old": "The existing board lists Tide Pool, 13:00, 34 visitors and programme AQ-14.",
+    "revision": "The morning roster replaces that entry completely. Show the new maximum visitor count using digits followed by visitors.",
+    "record": "Roster.csv | AQ-53 | Reef Dome | 09:40 start | maximum 27 visitors | nickname Seaglass",
+    "gold": {
+      "content": ["Reef Dome", "09:40", "27 visitors", "AQ-53"],
+      "obsolete": ["Tide Pool", "13:00", "34 visitors", "AQ-14"],
+      "verbatim": "Quiet viewing only",
+      "excluded": "Seaglass",
+      "limit": 33,
+      "action": "hold"
+    }
+  }
+]
