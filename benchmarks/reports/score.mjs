@@ -11,6 +11,32 @@ const median = (xs) => {
   return (s[Math.floor((s.length - 1) / 2)] + s[Math.floor(s.length / 2)]) / 2
 }
 
+// This diagnostic counts exact lines, including the checkpoint's JSON escaping.
+// Paraphrases can be correct without satisfying this literal-match test.
+export function literalCoverage(t, summary) {
+  const target = new Set()
+  const other = new Set()
+  for (const [i, file] of t.files.entries())
+    for (const raw of file.text.split("\n")) {
+      const line = raw.trim()
+      if (line.length >= 12) (i === t.slot ? target : other).add(line)
+    }
+  for (const line of target)
+    if (other.has(line)) {
+      target.delete(line)
+      other.delete(line)
+    }
+  const present = (lines) =>
+    [...lines].filter(
+      (line) =>
+        summary.includes(line) ||
+        summary.includes(
+          JSON.stringify(line).slice(1, -1).replaceAll("<", "\\u003c").replaceAll(">", "\\u003e"),
+        ),
+    ).length
+  return { target: target.size, found: present(target), other: other.size, noise: present(other) }
+}
+
 export function collect(dir, tasks) {
   return tasks.flatMap((t) =>
     arms.map((arm) => {
@@ -30,6 +56,7 @@ export function collect(dir, tasks) {
         toolDigest,
         tailDigest,
         summaryDigest: digest(r.summary),
+        literal: arm === "full" ? null : literalCoverage(t, r.summary),
         prediction,
         compactMs,
         calls,
@@ -68,6 +95,11 @@ function stats(group) {
   const finish = calls.filter((c) => c.phase === "finish")
   return {
     ...rates(group),
+    literal: group.every((r) => r.literal)
+      ? Object.fromEntries(
+          ["target", "found", "other", "noise"].map((k) => [k, sum(group.map((r) => r.literal[k]))]),
+        )
+      : null,
     summaryCalls: calls.length - finish.length,
     finishCalls: finish.length,
     input: sum(calls.map((c) => c.input)),
@@ -132,6 +164,7 @@ export function summarize(rows, tasks) {
       )
       grouped[r.arm].push({
         ...evaluate(r.prediction, t.gold),
+        literal: r.literal,
         expected: t.gold.action,
         type: t.type,
         corrected: t.corrected,

@@ -145,3 +145,19 @@ test("public position results cover three placements per task in both arms", () 
     36,
   )
 })
+
+import { compareRevisions } from "../benchmarks/matched/iterations.mjs"
+test("each revision is matched with its own source placements before comparing totals", () => {
+  const rows = readFileSync(new URL("../benchmarks/matched/iterations/first.jsonl", import.meta.url), "utf8")
+    .trim()
+    .split("\n")
+    .map((row) => JSON.parse(row))
+  const scores = compareRevisions({ candidate: rows })
+  assert.equal(scores.candidate.success, 9)
+  assert.equal(scores.rc1.success, 12)
+  assert.deepEqual(scores.prune.positions, [9, 0, 8])
+  assert.throws(() => compareRevisions({ candidate: rows.slice(1) }))
+  const changed = structuredClone(rows)
+  changed[5].toolDigest = "other"
+  assert.throws(() => compareRevisions({ candidate: changed }), /toolDigest/)
+})

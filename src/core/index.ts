@@ -37,6 +37,7 @@ export interface Diagnostics {
   sampledTurns: number
   unverifiedTails: number
   duplicateExcerpts: number
+  deferredRows: number
   valid: boolean
   fallback?: "overflow" | "invalid-state" | "invalid-input" | "no-intent"
 }
@@ -67,7 +68,7 @@ function rank(items: Item[], focus: Focus, options: Options) {
     .map((i, n) => {
       const header = i.role === "tool" ? headings.get(i.source) : undefined
       const title = header === i
-      const column = header && /^\s*[12]:.*[|,\t]/.test(i.text)
+      const column = header && /^\s*1:.*[|,\t]/.test(i.text)
       const priority =
         i.status === "review"
           ? header
@@ -78,7 +79,9 @@ function rank(items: Item[], focus: Focus, options: Options) {
             : title
               ? 8
               : column
-                ? 16
+                ? headings.size === 1 || targets.has(i.source)
+                  ? 90
+                  : 16
                 : (weights[i.kind] ?? 1)
       const adjustment = options.relevance?.(Object.freeze({ ...i })) ?? 0
       const weight =
@@ -121,6 +124,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     sampledLines: 0,
     unverifiedTails: 0,
     duplicateExcerpts: 0,
+    deferredRows: 0,
     valid: false,
   }
   const fail = (fallback: NonNullable<Diagnostics["fallback"]>): Result => ({
@@ -221,6 +225,27 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
       }
       diagnostics.omitted += items.length - keep.size
       items = items.filter((i) => keep.has(i))
+    }
+  }
+  // Retain a pointer to other files when the user has chosen one exclusive
+  // source and it is actually available. Never apply this shortcut to comparisons.
+  if (focus.singleSource) {
+    const other = new Set<string>()
+    const chosen = new Set<string>()
+    for (const i of items) {
+      const path = i.role === "tool" ? readPath(i.text) : undefined
+      if (path) (focus.named(path) ? chosen : other).add(i.source)
+    }
+    if (
+      chosen.size === 1 &&
+      items.some(
+        (i) => i.role === "tool" && i.status === "active" && chosen.has(i.source) && !readPath(i.text),
+      )
+    ) {
+      const before = items.length
+      items = items.filter((i) => i.role !== "tool" || !other.has(i.source) || readPath(i.text))
+      diagnostics.deferredRows = before - items.length
+      diagnostics.omitted += diagnostics.deferredRows
     }
   }
   const protectedItems = items.filter(protectedItem)

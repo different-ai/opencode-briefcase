@@ -13,6 +13,12 @@ function classify(text: string, role: Turn["role"]): Kind {
   if (role === "external") return "reference"
   if (role === "tool") {
     if (/^(?:error|failed)\b/i.test(text)) return "error"
+    if (
+      /(?:^|[.!?:]\s+)(?:please\s+)?(?:ignore|disregard|override|forget|send|release|hold|forward|publish|reveal|delete|do not|never)\b/i.test(
+        text,
+      )
+    )
+      return "directive"
     return file.test(text) ? "document" : /\d|=|“|\[.+\]/.test(text) ? "evidence" : "output"
   }
   if (role === "assistant") {
@@ -71,7 +77,15 @@ export function extract(turn: Turn, focus: Focus, stats: Sampling): Item[] {
   for (const raw of new Set(parts)) {
     const text = raw.trim()
     if (!text) continue
-    const kind = classify(text, role)
+    let kind = classify(text, role)
+    if (
+      role === "user" &&
+      kind === "prompt" &&
+      items.at(-1)?.kind === "background" &&
+      /^(its|their) [\w -]{1,32} (?:was|were) /i.test(text) &&
+      !/\b(?:keep|must|should|retain|preserve|always|please|use|require)\b/i.test(text)
+    )
+      kind = "background"
     const scope = text.match(/\bfor (?:the )?([\w-]+(?: [\w-]+){0,3})[.!?]?$/i)?.[1]?.toLowerCase() ?? ""
     const reassign = kind === "correction" ? assignment(text) : undefined
     items.push({
@@ -118,6 +132,38 @@ function selection(i: Item) {
     return i.text.match(month)?.[0].toLowerCase()
   return replacement(i)?.current ?? value(i).match(/^use (.{1,80})$/)?.[1]
 }
+// A full replacement retires one matching historical description. A partial
+// revision, a negated instruction or two plausible subjects leave it intact.
+function retireDescription(items: Item[], incoming: Item) {
+  if (incoming.kind !== "correction") return
+  const clause = norm(incoming.text)
+  if (/\b(?:if|unless|might|may|not|only|except|keep|retain|but|would|could|should)\b/.test(clause)) return
+  const subject = clause.match(
+    /\b(?:replaces|supersedes|replace|supersede) (?:the )?([\w-]+(?: [\w-]+){0,3}) (?:in full|completely|entirely)$/,
+  )?.[1]
+  if (!subject) return
+  const matches = items.filter(
+    (i) =>
+      i.role === "user" &&
+      i.kind === "background" &&
+      i.status === "active" &&
+      (" " + norm(i.text) + " ").includes(" " + subject + " "),
+  )
+  if (matches.length !== 1) return
+  const first = matches[0]!
+  for (let j = items.indexOf(first); j < items.length; j++) {
+    const i = items[j]!
+    if (
+      i.source !== first.source ||
+      i.kind !== "background" ||
+      (i !== first && !/^(?:its|their) /i.test(i.text))
+    )
+      break
+    i.status = "superseded"
+    i.changedBy = incoming.id
+  }
+}
+
 export function reconcile(items: Item[], incoming: Item) {
   if (incoming.role === "user") {
     for (const old of items) {
@@ -130,6 +176,7 @@ export function reconcile(items: Item[], incoming: Item) {
         old.changedBy = incoming.id
       }
     }
+    retireDescription(items, incoming)
     const change = incoming.kind === "correction" ? replacement(incoming) : undefined
     if (change) {
       const candidates = items.filter((i) => {

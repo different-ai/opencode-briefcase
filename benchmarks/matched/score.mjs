@@ -116,7 +116,7 @@ export function matched(rows, { arms, tasks } = primary) {
   const table = (mode) => Object.fromEntries(arms.map((arm) => [arm, armStats(arm, mode)]))
   const pairs = Object.fromEntries(
     arms
-      .filter((a) => a !== "briefcase")
+      .filter((a) => arms.includes("briefcase") && a !== "briefcase")
       .map((a) => {
         const counts = { both: 0, briefcaseOnly: 0, controlOnly: 0, neither: 0 }
         for (const t of tasks) {

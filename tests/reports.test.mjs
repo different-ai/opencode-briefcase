@@ -137,3 +137,16 @@ test("invalid scale cannot hide a requested unauthorized release or count as a d
   assert.equal(checked.compliant, false)
   assert.equal(checked.content, false)
 })
+
+import { literalCoverage } from "../benchmarks/reports/score.mjs"
+test("verbatim line coverage handles escaped text and excludes shared headings", () => {
+  const heading = "Debt | 2021 | 2022"
+  const quoted = 'Liabilities for "East" | 1245.00'
+  const other = "Another line from a different file"
+  const t = {
+    slot: 0,
+    files: [{ text: [heading, quoted, "tiny"].join("\n") }, { text: [heading, other].join("\n") }],
+  }
+  assert.deepEqual(literalCoverage(t, JSON.stringify(quoted)), { target: 1, found: 1, other: 1, noise: 0 })
+  assert.deepEqual(literalCoverage(t, other), { target: 1, found: 0, other: 1, noise: 1 })
+})

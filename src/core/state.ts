@@ -22,7 +22,7 @@ const kinds = {
     "prompt",
   ],
   assistant: ["proposal", "progress", "artifact", "next", "reported", "question"],
-  tool: ["document", "evidence", "output", "error"],
+  tool: ["directive", "document", "evidence", "output", "error"],
   external: ["reference"],
   tail: ["unverified"],
 } as const
@@ -77,7 +77,8 @@ export function validate(input: unknown): input is State {
     for (const i of s.items) {
       if (
         !Object.hasOwn(kinds, i.role) ||
-        (s.version === 1 && i.kind === "background") ||
+        (s.version === 1 &&
+          (i.kind === "background" || i.kind === "directive" || i.readDigest !== undefined)) ||
         !(kinds[i.role] as readonly string[]).includes(i.kind) ||
         typeof i.text !== "string" ||
         !i.text ||

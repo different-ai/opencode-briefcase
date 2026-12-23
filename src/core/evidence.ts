@@ -17,8 +17,25 @@ const filenames = (text: string) =>
 export class Focus {
   private keys = new Set<string>()
   private files = new Set<string>()
+  private exclusive = false
+  private comparison = false
   learn(i: Item, selected?: string) {
     if (i.role !== "user" || i.status !== "active" || i.kind === "background") return
+    if (
+      /\b(?:compar\w*|reconcile|combine|contrast|both|against|across|merge|cross[- ]check|each file|difference between (?:the )?(?:files|versions|reports|sources))\b/i.test(
+        i.text,
+      )
+    )
+      this.comparison = true
+    if (
+      i.kind !== "prohibition" &&
+      filenames(selected ?? i.text).length === 1 &&
+      (/^use only\b/i.test(i.text) ||
+        /^use [\w.-]+\.\w+ (?:instead of [\w.-]+\.\w+ )?for (?:the |this )?(?:answer|calculation|result|figures|totals|estimate)\b/i.test(
+          i.text,
+        ))
+    )
+      this.exclusive = true
     for (const term of terms(selected ?? i.text)) if (!stop.has(term)) this.keys.add(term)
     if (i.kind !== "prohibition") for (const path of filenames(selected ?? i.text)) this.files.add(path)
   }
@@ -29,6 +46,9 @@ export class Focus {
       if (seen.size === 6) break
     }
     return seen.size
+  }
+  get singleSource() {
+    return this.exclusive && !this.comparison && this.files.size === 1
   }
   named(header: string) {
     return this.files.size > 0 && filenames(header).some((s) => this.files.has(s))
@@ -77,6 +97,7 @@ export function excerpts(text: string, isTool: boolean, focus: Focus, stats: Sam
   let parts = isTool ? sample(unique, !!readPath(unique[0] ?? "")) : unique
   const limit = isTool ? 64 : 40
   if (parts.length > limit) {
+    const pinned = isTool && readPath(parts[0] ?? "") ? 2 : 0
     const scores = parts.map((line, n) => {
       const hits = focus.hits(line)
       return (
@@ -94,7 +115,7 @@ export function excerpts(text: string, isTool: boolean, focus: Focus, stats: Sam
         n,
         score: scores[n]! + 0.32 * Math.max(scores[n - 1] ?? 0, scores[n + 1] ?? 0),
       }))
-      .sort((a, b) => b.score - a.score)
+      .sort((a, b) => Number(b.n < pinned) - Number(a.n < pinned) || b.score - a.score)
       .slice(0, limit)
       .sort((a, b) => a.n - b.n)
       .map((x) => x.line)
