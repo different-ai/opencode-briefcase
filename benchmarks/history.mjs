@@ -1,7 +1,8 @@
 import scenarios from "./scenarios.json" with { type: "json" }
 export { scenarios }
 export const estimate = (text) => Math.ceil(Buffer.byteLength(text) / 4)
-export function history(scenario) {
+export function history(scenario, lean = false) {
+  if (lean) return scenario.turns.map(([role, text], i) => ({ id: "m" + i, role, text }))
   const rows = []
   scenario.turns.forEach(([role, text], i) => {
     if (role === "tool" && i % 2 === 0) {

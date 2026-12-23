@@ -31,8 +31,10 @@ export interface Diagnostics {
   duplicateTools: number
   omitted: number
   sampledTurns: number
+  unverifiedTails: number
+  duplicateExcerpts: number
   valid: boolean
-  fallback?: "overflow" | "invalid-state" | "invalid-input" | "no-intent" | "unsupported-tail"
+  fallback?: "overflow" | "invalid-state" | "invalid-input" | "no-intent"
 }
 export type Result =
   | { ok: true; state: State; summary: string; diagnostics: Diagnostics }
@@ -74,6 +76,11 @@ function format(items: Item[]) {
   ] as const
   return [
     header,
+    ...(items.some((i) => i.role === "tail")
+      ? [
+          "Unverified history follows. Prior decisions may be obsolete. Confirm the latest instruction before proceeding.",
+        ]
+      : []),
     ...groups.flatMap(([name, group]) => (group.length ? ["### " + name, ...group.map(line)] : [])),
   ].join("\n")
 }
@@ -88,24 +95,16 @@ function score(item: Item, index: number, n: number, terms: Set<string>, options
       .match(/[\p{L}\d_-]{4,}/gu)
       ?.filter((t) => terms.has(t)),
   ).size
+  const weights: Partial<Record<Item["kind"], number>> = {
+    next: 14,
+    document: 12,
+    question: 10,
+    artifact: 9,
+    evidence: 7,
+    error: -3,
+  }
   const priority =
-    item.status === "review"
-      ? 16
-      : item.kind === "next"
-        ? 14
-        : item.kind === "document"
-          ? 12
-          : item.kind === "question"
-            ? 10
-            : item.kind === "artifact"
-              ? 9
-              : item.kind === "evidence"
-                ? 7
-                : item.status === "superseded"
-                  ? 6
-                  : item.kind === "error"
-                    ? -3
-                    : 1
+    item.status === "review" ? 16 : item.status === "superseded" ? 15 : (weights[item.kind] ?? 1)
   const weight = options.relevance?.(Object.freeze({ ...item })) ?? 0
   return (
     (priority +
@@ -137,6 +136,8 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     duplicateTools: 0,
     omitted: 0,
     sampledTurns: 0,
+    unverifiedTails: 0,
+    duplicateExcerpts: 0,
     valid: false,
   }
   const fail = (fallback: NonNullable<Diagnostics["fallback"]>): Result => ({
@@ -152,6 +153,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   const sources = new Set<string>(),
     known = new Set(items.map((i) => i.id))
   const tools = new Set<string>()
+  const excerpts = new Set(items.filter((i) => i.role === "tool").map((i) => i.text))
   for (const t of turns) {
     if (
       !validSource(t.id) ||
@@ -175,6 +177,13 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     if (t.text.length > 2048 && t.role !== "user" && t.role !== "tail") diagnostics.sampledTurns++
     for (const item of extract(t)) {
       if (known.has(item.id)) continue
+      if (item.role === "tool") {
+        if (excerpts.has(item.text)) {
+          diagnostics.duplicateExcerpts++
+          continue
+        }
+        excerpts.add(item.text)
+      }
       known.add(item.id)
       reconcile(items, item)
       if (items.length > 16000) return fail("overflow")
@@ -182,6 +191,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   }
   const protectedItems = items.filter(protectedItem)
   diagnostics.activeUserItems = protectedItems.filter((i) => i.role === "user").length
+  diagnostics.unverifiedTails = items.filter((i) => i.role === "tail").length
   diagnostics.superseded = items.filter((i) => i.status === "superseded").length
   if (!diagnostics.activeUserItems) return fail("no-intent")
   if (protectedItems.length > 512 || estimate(format(protectedItems)) > budget) return fail("overflow")
@@ -191,16 +201,15 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     .map((i, n) => ({ i, weight: protectedItem(i) ? 0 : score(i, n, items.length, terms, options) }))
     .filter(({ i }) => !protectedItem(i))
     .sort((a, b) => b.weight - a.weight)
-  let remaining = budget - estimate(format(protectedItems))
+  let used = estimate(format(protectedItems))
   for (const { i } of ranked) {
-    if (remaining < 5 || selected.size >= 512) break
+    if (budget - used < 5 || selected.size >= 512) break
     const cost = estimate(line(i) + "\n")
-    if (cost > remaining) continue
-    const before = estimate(format([...selected]))
+    if (cost > budget - used) continue
     const after = estimate(format([...selected, i]))
     if (after <= budget) {
       selected.add(i)
-      remaining -= after - before
+      used = after
     }
   }
   const state = seal(

@@ -1,0 +1,49 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run benchmark
+      - run: node examples/report.mjs
+      - run: npm pack --dry-run --ignore-scripts
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: 2.4.6
+            digest: fea03236fe825c9fcdebe879dc227d88031580656769fb38742ccdd7cce90fa9
+          - version: 2.6.7
+            digest: 528ca8f31e1260ac12e3a1898227637fec5254fd0286f0b56dbe740b8ba87217
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Verify released binary and test the installed tarball
+        env:
+          VERSION: ${{ matrix.version }}
+          DIGEST: ${{ matrix.digest }}
+        run: |
+          curl -fsSL --retry 2 "https://github.com/anomalyco/opencode/releases/download/v$VERSION/opencode-linux-x64.tar.gz" -o "$RUNNER_TEMP/runtime.tar.gz"
+          echo "$DIGEST  $RUNNER_TEMP/runtime.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/runtime.tar.gz" -C "$RUNNER_TEMP"
+          npm run test:runtime -- "$RUNNER_TEMP/opencode"

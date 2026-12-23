@@ -105,6 +105,10 @@ const plugin: Plugin.Plugin = {
         }
         const { data } = await ctx.model.list()
         const model = data.find((m) => m.id === e.model.id && m.providerID === e.model.providerID)
+        const strategy =
+          model?.settings?.compaction ??
+          (await ctx.provider.get({ providerID: e.model.providerID })).data.settings?.compaction
+        if (strategy?.type === "native") return warn("native")
         const limit = model?.limit
         const contextWindow = Math.min(limit?.input || Infinity, limit?.context || Infinity)
         const result = compact(turns, {

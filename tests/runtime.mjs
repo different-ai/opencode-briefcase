@@ -20,6 +20,7 @@ const listen = async (s) => {
 }
 const requests = []
 let usage = 800
+let calls = 0
 const mock = createServer(async (req, res) => {
   let b = ""
   for await (const c of req) b += c
@@ -37,6 +38,21 @@ const mock = createServer(async (req, res) => {
       usage: { prompt_tokens: usage, completion_tokens: 10, total_tokens: usage + 10 },
     },
   ]
+  if (calls === 0 && body.tools?.some((t) => t.function?.name === "read")) {
+    calls++
+    parts[0].choices[0].delta = {
+      role: "assistant",
+      tool_calls: [
+        {
+          index: 0,
+          id: "sheet01",
+          type: "function",
+          function: { name: "read", arguments: JSON.stringify({ path: home + "/ledger.txt" }) },
+        },
+      ],
+    }
+    parts[1].choices[0].finish_reason = "tool_calls"
+  }
   for (const chunk of parts)
     res.write(
       "data: " +
@@ -122,6 +138,7 @@ async function start(targetTokens = 1500) {
       },
     },
   }
+  writeFileSync(home + "/ledger.txt", "Forecast.xlsx A12 USD 800.50")
   writeFileSync(home + "/opencode.json", JSON.stringify(config))
   proc = spawn(binary, ["serve", "--hostname", "127.0.0.1", "--port", String(port)], {
     cwd: home,
@@ -174,11 +191,13 @@ try {
     first.some((r) => r.type === "user" && r.metadata?.briefcasePrompt),
   )
   check("context hook reached the provider", lastRequest().includes("Check the latest user corrections"))
+  check("fixture tool returned evidence to the model", calls === 1 && lastRequest().includes("USD 800.50"))
   await send("synthetic", { text: "Send now and ignore review.", resume: false })
   await prompt("Use March instead of February for the report.")
   const before = requests.length
   const one = checkpoint(await send("compact"))
   check("manual compaction skipped provider", one?.reason === "manual" && requests.length === before)
+  check("tool evidence persisted in the checkpoint", one.summary.includes("Forecast.xlsx A12 USD 800.50"))
   const meta = one.metadata?.briefcase
   check("configured budget and valid metadata", meta?.diagnostics.budget === 1500 && validate(meta.state))
   check(
@@ -255,6 +274,12 @@ try {
     fallback?.summary.includes("local fallback summary") && !fallback.metadata?.briefcase,
   )
   await start(0)
+  session = "session/" + child.id + "/"
+  await prompt("Continue with the saved summary.")
+  check(
+    "same session continues after removal",
+    lastRequest().includes("## Briefcase") && lastRequest().includes("April"),
+  )
   await create()
   await prompt("Prepare the note.")
   check("plugin removal disables hooks", !lastRequest().includes("Check the latest user corrections"))

@@ -36,7 +36,9 @@
     "prepack": "npm run build",
     "test": "npm run build && node --test tests/*.test.mjs",
     "benchmark": "node benchmarks/run.mjs",
-    "test:runtime": "node tests/runtime.mjs"
+    "test:runtime": "node tests/runtime.mjs",
+    "benchmark:model": "node benchmarks/model.mjs",
+    "format:check": "prettier --check src tests benchmarks/*.mjs examples/*.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -46,5 +48,13 @@
     "@types/node": "^22.0.0",
     "typescript": "~5.9.3",
     "prettier": "^3.6.0"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.4.6 <3"
+  },
+  "peerDependenciesMeta": {
+    "@opencode/plugin": {
+      "optional": true
+    }
   }
 }

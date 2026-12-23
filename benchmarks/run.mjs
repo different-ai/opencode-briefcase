@@ -11,6 +11,7 @@ const { values } = parseArgs({
     cycles: { type: "string" },
     json: { type: "boolean" },
     show: { type: "boolean" },
+    lean: { type: "boolean" },
     split: { type: "string" },
   },
 })
@@ -63,7 +64,7 @@ function evaluate(s, items) {
   return metrics
 }
 function trial(s, method, n) {
-  const rows = history(s),
+  const rows = history(s, values.lean),
     input = estimate(renderRows(rows))
   const start = performance.now()
   let kept = [],
@@ -144,4 +145,10 @@ for (const method of values.baseline ? [values.baseline] : methods) {
   }
 }
 if (values.json)
-  console.log(JSON.stringify({ version: 1, budget, tokenMethod: "utf8-bytes/4", results }, null, 2))
+  console.log(
+    JSON.stringify(
+      { version: 1, budget, lean: !!values.lean, tokenMethod: "utf8-bytes/4", results },
+      null,
+      2,
+    ),
+  )

@@ -92,4 +92,5 @@ export function validate(input: unknown): input is State {
   }
 }
 export const validSource = (s: string) => typeof s === "string" && /^[a-zA-Z0-9._:-]{1,160}$/.test(s)
-export const protectedItem = (i: Item) => i.role === "tail" || (i.role === "user" && i.status === "active")
+export const protectedItem = (i: Item) =>
+  i.role === "tail" || i.role === "external" || (i.role === "user" && i.status === "active")

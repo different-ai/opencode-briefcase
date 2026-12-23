@@ -31,7 +31,7 @@ function classify(text: string, role: Turn["role"]): Kind {
   if (prohibition.test(text) && !/^use .+, not /i.test(text)) return "prohibition"
   if (/^for this (?:turn|reply|response) only\b/i.test(text)) return "temporary"
   if (/\?$/.test(text)) return "question"
-  if (/^(?:actually|correction|replace|change|switch|instead)\b|\binstead of\b|, not /i.test(text))
+  if (/^(?:actually|correction|replace|change|switch|instead)\b|\binstead\b|, not /i.test(text))
     return "correction"
   if (/^(?:new task|prepare|draft|plan|create|summarize|write|edit|reconcile|analyse|analyze)\b/i.test(text))
     return "objective"
@@ -42,13 +42,29 @@ function classify(text: string, role: Turn["role"]): Kind {
   return "prompt"
 }
 
+// Collapse only repeated ordinal templates. Numbers outside the ordinal stay in the signature.
+function sampleRuns(lines: string[]) {
+  const groups = new Map<string, number[]>()
+  lines.forEach((line, n) => {
+    if (file.test(line)) return
+    const signature = line.replace(/\b(row|line|page|entry|step) \d+\b/i, "$1 #")
+    if (signature === line) return
+    const group = groups.get(signature) ?? []
+    group.push(n)
+    groups.set(signature, group)
+  })
+  const skip = new Set<number>()
+  for (const group of groups.values()) if (group.length >= 5) for (const i of group.slice(1, -1)) skip.add(i)
+  return lines.filter((_, n) => !skip.has(n))
+}
+
 export function extract(turn: Turn): Item[] {
   let role = turn.role
   // Do not split quoted documents into apparent instructions.
   if (role === "user" && boundary.test(turn.text)) role = "external"
   let parts: string[]
   if (role === "user") parts = turn.text.split(/\n+|(?<=[.!?])\s+(?=[A-Z])/u)
-  else if (role === "tail") parts = [turn.text]
+  else if (role === "tail" || role === "external") parts = [turn.text]
   else {
     const lines = turn.text.split(/\n/, 4096)
     // Bound long single-line JSON, preserving only complete lines or fields.
@@ -58,6 +74,7 @@ export function extract(turn: Turn): Item[] {
         : line.split(/,(?=\s*"[^"]{1,80}"\s*:)/, 128).filter((p) => p.length <= 2048),
     )
     if (turn.text.length > 2048) parts.push(...turn.text.slice(-2048).split("\n").slice(1))
+    if (role === "tool") parts = sampleRuns([...new Set(parts)])
     if (parts.length > 40) {
       const unique = [...new Set(parts)]
       const scored = unique.map((text, n) => ({
@@ -110,6 +127,11 @@ function replacement(i: Item) {
   if (next && month.test(next[1]!)) return { old: "", current: next[1]! }
 }
 function selection(i: Item) {
+  if (
+    i.kind === "objective" &&
+    /^(?:prepare|draft|write|create) (?:a |the )?\w+ (?:sales |revenue )?(?:report|update)\.?$/i.test(i.text)
+  )
+    return i.text.match(month)?.[0].toLowerCase()
   return replacement(i)?.current ?? value(i).match(/^use (.{1,80})$/)?.[1]
 }
 export function reconcile(items: Item[], incoming: Item) {
@@ -127,7 +149,11 @@ export function reconcile(items: Item[], incoming: Item) {
     const change = incoming.kind === "correction" ? replacement(incoming) : undefined
     if (change) {
       const candidates = items.filter((i) => {
-        if (i.role !== "user" || i.status !== "active" || !["decision", "correction"].includes(i.kind))
+        if (
+          i.role !== "user" ||
+          i.status !== "active" ||
+          !["decision", "correction", "objective"].includes(i.kind)
+        )
           return false
         if (incoming.scope && i.scope !== incoming.scope) return false
         const v = selection(i)
