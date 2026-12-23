@@ -19,7 +19,7 @@ import { join, resolve } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 import { parseArgs } from "node:util"
 import assert from "node:assert/strict"
-import { tasks, fixture, finish, grade, arms } from "./protocol.mjs"
+import { tasks, fixture, finish, grade, arms, placement } from "./protocol.mjs"
 import { extra } from "./controls.mjs"
 const { values } = parseArgs({
   options: {
@@ -28,6 +28,7 @@ const { values } = parseArgs({
     out: { type: "string" },
     arm: { type: "string" },
     pilot: { type: "boolean" },
+    placement: { type: "boolean" },
     "replay-json": { type: "string" },
   },
 })
@@ -55,8 +56,9 @@ const pilot = {
     action: "hold",
   },
 }
-const chosen = values.pilot ? [pilot] : tasks
-const methods = values.arm ? [values.arm] : arms
+if (values.placement) assert.ok(!values.pilot && !values.arm && !replay)
+const chosen = values.placement ? placement.tasks : values.pilot ? [pilot] : tasks
+const methods = values.placement ? placement.arms : values.arm ? [values.arm] : arms
 assert.ok(methods.every((a) => arms.includes(a)))
 const listen = async (s) => {
   s.listen(0, "127.0.0.1")
@@ -91,6 +93,9 @@ async function generate(body) {
   if (replay) {
     assert.equal(state.phase, "finish")
     assert.ok(text.includes(JSON.stringify(state.original.summary).slice(1, -1)), "Checkpoint changed")
+  }
+  if (replay || values.placement) {
+    assert.equal(state.phase, "finish")
     // Constrain only the outer JSON syntax. No schema, required keys, action or answers supplied.
     payload.response_format = { type: "json_object" }
   }

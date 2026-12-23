@@ -59,3 +59,9 @@ export function grade(raw, gold) {
     action: valid ? doc.action : "invalid",
   }
 }
+
+// Each triplet visits all three source positions. The task and answer key stay fixed.
+export const placement = {
+  arms: ["prune", "briefcase"],
+  tasks: tasks.flatMap((t) => [2, 41, 85].map((line) => ({ ...t, id: t.id + "-line-" + line }))),
+}

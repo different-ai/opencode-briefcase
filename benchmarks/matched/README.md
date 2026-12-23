@@ -41,6 +41,12 @@ After the default arm returned fenced JSON on every assignment in the first pass
 
 The local provider requests `response_format: { type: "json_object" }` for the final model call. This limits syntax without specifying field names, answers, allowed actions or other task-specific constraints. We send no previous answer back to the model. The result is a fresh generation and a fresh simulated queue submission. The two passes share the same twelve tasks and checkpoints. They are paired observations under different decoding conditions. Report each separately. A new generation under a grammar can change the text and decision even when the original response was valid.
 
+## Source position check
+
+The original rotation put all four authorized releases on line 41 and all eight holds near an edge. This confounds position, task difficulty and authorization. The separate `--placement` experiment tests sensitivity of the two deterministic selectors to this choice. It repeats **every** task with its operative record at lines 2, 41 and 85, using fresh live Briefcase and pruning checkpoints and JSON decoding for all 72 continuations. We retain every answer. This exercise uses the same tasks and was added after seeing the original rotation. It cannot increase the number of independent assignments or supply a position-balanced comparison against model summaries.
+
+`recordVerbatim` checks whether the entire operative line occurs literally in the saved summary. A paraphrase fails this diagnostic even when every fact survives. The primary score evaluates the delivered text and decision.
+
 ## Reproduce locally
 
 Use a clean checkout with Node 24 and npm. Install the [OpenCode 2.6.7 release binary](https://github.com/anomalyco/opencode/releases/tag/v2.6.7) and [llama.cpp b13667](https://github.com/ggml-org/llama.cpp/releases/tag/b13667) for your platform. Use the [Qwen3-4B-Instruct-2507 model](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) in [Unsloth's Q4_K_M quantization](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/blob/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf). Its SHA-256 is `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597`. Downloads need network access. Inference is local and does not require a provider key.
@@ -61,11 +67,13 @@ In a second terminal, from the same checkout, use a fresh output directory.
 node benchmarks/matched/run.mjs --binary /path/to/opencode --out .research/local-match
 node benchmarks/matched/run.mjs --binary /path/to/opencode --replay-json .research/local-match --out .research/json-match
 node benchmarks/matched/score.mjs .research/local-match .research/json-match
+node benchmarks/matched/run.mjs --binary /path/to/opencode --placement --out .research/placement
+node benchmarks/matched/score.mjs --placement .research/placement
 ```
 
 Use `--pilot` in a different output directory for a wiring check, or `--arm opencode` to run a single condition. Completed rows are skipped on restart. Do not mix model settings, hardware or protocol revisions in an output directory. Stop the local model server when finished. The harness runs only on loopback, uses a separate temporary home, and never needs your real OpenCode account.
 
-To inspect the recorded run without downloading a model, run `node benchmarks/matched/score.mjs`. The [first answers](results.json) and [JSON replays](replay.json) include final synthetic documents, task and evidence digests, timing and usage counts. The export excludes raw provider traffic, runtime paths, session transcripts and generated checkpoints.
+To inspect the recorded run without downloading a model, run `npm run benchmark:score` and `npm run benchmark:score -- --placement`. The [first answers](results.json) and [JSON replays](replay.json) include final synthetic documents, task and evidence digests, timing and usage counts. The export excludes raw provider traffic, runtime paths, session transcripts and generated checkpoints.
 
 ## Timing and accounting
 

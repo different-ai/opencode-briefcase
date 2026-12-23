@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { tasks, fixture, grade, arms, finish } from "../benchmarks/matched/protocol.mjs"
+import { tasks, fixture, grade, arms, finish, placement } from "../benchmarks/matched/protocol.mjs"
 import { matched, compare } from "../benchmarks/matched/score.mjs"
 import { createHash } from "node:crypto"
 
@@ -84,4 +84,16 @@ test("paired scorer rejects unmatched traces and keeps a fenced answer out of st
   assert.throws(() => matched(rows.slice(1)))
   rows[1].toolDigest = "changed"
   assert.throws(() => matched(rows), /mismatched toolDigest/)
+})
+
+test("placement check moves only the register line for each task", () => {
+  assert.deepEqual(placement.arms, ["prune", "briefcase"])
+  assert.equal(placement.tasks.length, 36)
+  for (const [i, t] of placement.tasks.entries()) {
+    const original = tasks[Math.floor(i / 3)]
+    assert.deepEqual(t.gold, original.gold)
+    const { file, history } = fixture(t, i)
+    assert.equal(file.split("\n")[[1, 40, 84][i % 3]], original.record)
+    assert.deepEqual(history, fixture(original, 0).history)
+  }
 })

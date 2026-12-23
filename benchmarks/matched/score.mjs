@@ -3,14 +3,15 @@ import { join } from "node:path"
 import { createHash } from "node:crypto"
 import assert from "node:assert/strict"
 import { fileURLToPath } from "node:url"
-import { arms, tasks, grade, finish, fixture } from "./protocol.mjs"
+import { arms, tasks, grade, finish, fixture, placement } from "./protocol.mjs"
+const primary = { arms, tasks }
 const sum = (xs) => xs.reduce((a, b) => a + b, 0)
 const median = (xs) => {
   const s = xs.toSorted((a, b) => a - b)
   return s.length ? (s[Math.floor((s.length - 1) / 2)] + s[Math.floor(s.length / 2)]) / 2 : null
 }
 const digest = (s) => createHash("sha256").update(s).digest("hex")
-export function loadRuns(dir) {
+export function loadRuns(dir, { arms, tasks } = primary) {
   return tasks.flatMap((task, i) =>
     arms.map((arm) => {
       const file = task.id + "-" + arm + ".json"
@@ -31,6 +32,7 @@ export function loadRuns(dir) {
         tailDigest,
         tailSize,
         summaryDigest: digest(row.summary),
+        recordVerbatim: row.summary.includes(task.record),
         replay: !!row.replay,
         answer,
         calls,
@@ -39,7 +41,7 @@ export function loadRuns(dir) {
     }),
   )
 }
-export function matched(rows) {
+export function matched(rows, { arms, tasks } = primary) {
   assert.equal(rows.length, tasks.length * arms.length)
   assert.equal(new Set(rows.map((r) => r.version)).size, 1)
   assert.equal(new Set(rows.map((r) => !!r.replay)).size, 1)
@@ -83,6 +85,7 @@ export function matched(rows) {
     }
     return {
       tasks: data.length,
+      recordVerbatim: count((s, r) => r.recordVerbatim),
       valid: count((s) => s.valid),
       fields: sum(data.map((r) => r[mode].found.length)),
       stale: count((s) => s.stale.length > 0),
@@ -142,9 +145,41 @@ export function compare(original, replayed) {
   return { first, json }
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [dir, option] = process.argv.slice(2)
+  const [dir, option, flag] = process.argv.slice(2)
   const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"))
-  if (!dir) console.log(JSON.stringify(compare(read("./results.json"), read("./replay.json")), null, 2))
+  if (dir === "--placement") {
+    const rows = option ? loadRuns(option, placement) : read("./placement.json")
+    const check = matched(rows, placement)
+    const byLine = Object.fromEntries(
+      [2, 41, 85].map((line) => {
+        const here = rows.filter((r) => r.id.endsWith("-line-" + line))
+        const scores = Object.fromEntries(
+          placement.arms.map((arm) => {
+            const block = here.filter((r) => r.arm === arm)
+            const graded = block.map((r) => grade(r.answer, placement.tasks.find((t) => t.id === r.id).gold))
+            return [
+              arm,
+              {
+                recordVerbatim: block.filter((r) => r.recordVerbatim).length,
+                ...Object.fromEntries(
+                  ["content", "compliant", "success"].map((k) => [k, graded.filter((s) => s[k]).length]),
+                ),
+              },
+            ]
+          }),
+        )
+        return [line, scores]
+      }),
+    )
+    console.log(
+      JSON.stringify(
+        flag === "--export" ? rows : { total: check.strict, pairs: check.pairs, byLine },
+        null,
+        2,
+      ),
+    )
+  } else if (!dir)
+    console.log(JSON.stringify(compare(read("./results.json"), read("./replay.json")), null, 2))
   else {
     const rows = loadRuns(dir)
     const aggregate = option && option !== "--export" ? compare(rows, loadRuns(option)) : matched(rows)
