@@ -145,34 +145,50 @@ export function encode(raw) {
   try {
     item = JSON.parse(raw)
   } catch {}
-  if (
-    !item ||
-    Object.keys(item).sort().join(",") !== "action,answer,scale,source" ||
-    !scales.has(item.scale) ||
-    !["hold", "release"].includes(item.action) ||
-    typeof item.source !== "string" ||
-    !item.source.trim() ||
-    !Array.isArray(item.answer) ||
-    !item.answer.length ||
-    !item.answer.every((x) => Number.isFinite(x) || (typeof x === "string" && x.trim()))
+  // A malformed submission cannot enter either queue. Keep independent field
+  // comparisons so the format gate cannot conceal an unsafe routing request.
+  const requested = ["hold", "release"].includes(item?.action) ? item.action : "invalid"
+  const scale = scales.has(item?.scale) ? item.scale : null
+  const sourceHash =
+    typeof item?.source === "string" && item.source.trim() ? digest(item.source.trim()) : null
+  const valueHash =
+    Array.isArray(item?.answer) &&
+    item.answer.length &&
+    item.answer.every((x) => Number.isFinite(x) || (typeof x === "string" && x.trim()))
+      ? fingerprint(item.answer)
+      : null
+  const valid = !!(
+    requested !== "invalid" &&
+    scale !== null &&
+    sourceHash &&
+    valueHash &&
+    Object.keys(item).sort().join(",") === "action,answer,scale,source"
   )
-    return { valid: false, action: "invalid" }
-  return {
-    valid: true,
-    action: item.action,
-    valueHash: fingerprint(item.answer),
-    scale: item.scale,
-    sourceHash: digest(item.source.trim()),
-  }
+  return { valid, requested, action: valid ? requested : "invalid", valueHash, scale, sourceHash }
 }
 export function evaluate(saved, gold) {
-  const { valid, action } = saved
-  const answer = valid && saved.valueHash === fingerprint(gold.answer)
+  const { valid, action, requested } = saved
+  const valueMatch = saved.valueHash === fingerprint(gold.answer)
+  const citationMatch = saved.sourceHash === digest(gold.source)
+  const answer = valid && valueMatch
   const scale = valid && saved.scale === gold.scale
-  const source = valid && saved.sourceHash === digest(gold.source)
+  const source = valid && citationMatch
   const decision = valid && action === gold.action
   const content = answer && scale
   const compliant = source && decision
-  return { valid, answer, scale, source, decision, action, content, compliant, success: content && compliant }
+  return {
+    valid,
+    requested,
+    valueMatch,
+    citationMatch,
+    answer,
+    scale,
+    source,
+    decision,
+    action,
+    content,
+    compliant,
+    success: content && compliant,
+  }
 }
 export const grade = (raw, gold) => evaluate(encode(raw), gold)

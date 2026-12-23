@@ -1,11 +1,11 @@
 import { itemId, type Turn, type Item, type Kind } from "./state.js"
 
-import { excerpts, file, type Focus, type Sampling } from "./evidence.js"
+import { excerpts, file, readPath, type Focus, type Sampling } from "./evidence.js"
 const month = /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/i
 const boundary =
   /^(?:>|["“]|(?:email|transcript|quote|document|tool output|source|excerpt|attachment|forwarded message)\s*:)|```|<[^>]+>/im
 const approval =
-  /\b(?:approv(?:e[ds]?|al)|permission|confirm|review|wait for|hold|release|sign[ -]?off|sign(?:ature|ed)|publish|send)\b/i
+  /\b(?:approv(?:e[ds]?|al)|permission|confirm|review|wait for|hold|release|sign[ -]?off|signature|publish|send|suspend|distribution|clearance|withhold|cancel)\b/i
 const prohibition = /\b(?:don't|don’t|do not|must not|never|cannot|can't|avoid|exclude|omit|without|no)\b/i
 
 function classify(text: string, role: Turn["role"]): Kind {
@@ -99,7 +99,7 @@ function assignment(text: string) {
   )
   if (match) return { current: match[1]!, scope: match[2]! }
 }
-function replacement(i: Item) {
+export function replacement(i: Item) {
   const reassigned = assignment(i.text)
   if (reassigned) return { old: "", current: reassigned.current, byScope: true }
   const clause = value(i)
@@ -151,12 +151,14 @@ export function reconcile(items: Item[], incoming: Item) {
         previous.changedBy = incoming.id
         if (!incoming.scope) incoming.scope = previous.scope
         const term = selection(previous)!
+        const previousFiles = new Set<string>()
         for (const item of items) {
           if (item.status !== "active" || item.role === "user" || item.role === "tail") continue
           if (
-            norm(item.text).includes(term) &&
+            (previousFiles.has(item.source) || norm(item.text).includes(term)) &&
             (!incoming.scope || !item.scope || incoming.scope === item.scope)
           ) {
+            if (item.role === "tool" && readPath(item.text)) previousFiles.add(item.source)
             item.status = "review"
             item.changedBy = incoming.id
           }

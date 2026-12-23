@@ -1,7 +1,7 @@
 import { render, Layout } from "./render.js"
 import { Focus, readPath } from "./evidence.js"
 export { render }
-import { extract, reconcile } from "./extract.js"
+import { extract, reconcile, replacement } from "./extract.js"
 import {
   estimate,
   hash,
@@ -49,8 +49,8 @@ function rank(items: Item[], focus: Focus, options: Options) {
   for (const item of items) {
     if (item.role !== "tool") continue
     const path = readPath(item.text)
-    if (path) {
-      if (focus.named(path)) targets.add(item.source)
+    if (path && !headings.has(item.source)) {
+      if (item.status === "active" && focus.named(path)) targets.add(item.source)
       headings.set(item.source, item)
     }
   }
@@ -63,33 +63,38 @@ function rank(items: Item[], focus: Focus, options: Options) {
     error: -3,
   }
   return items
+    .filter((i) => !protectedItem(i))
     .map((i, n) => {
-      if (protectedItem(i)) return { i, weight: 0 }
-      const header = headings.get(i.source)
+      const header = i.role === "tool" ? headings.get(i.source) : undefined
       const title = header === i
       const column = header && /^\s*[12]:.*[|,\t]/.test(i.text)
       const priority =
         i.status === "review"
-          ? 16
+          ? header
+            ? 2
+            : 16
           : i.status === "superseded"
             ? 15
             : title
-              ? 25
+              ? 8
               : column
                 ? 16
                 : (weights[i.kind] ?? 1)
       const adjustment = options.relevance?.(Object.freeze({ ...i })) ?? 0
       const weight =
         (priority +
-          focus.hits(i.text) * 4 +
-          (targets.has(i.source) ? 20 : 0) +
+          focus.hits(i.text) * (i.status === "active" ? 10 : 2) +
           (4 * (n + 1)) / items.length +
           Math.max(-3, Math.min(3, Number.isFinite(adjustment) ? adjustment : 0))) /
         Math.pow(estimate(i.text) + 20, 0.4)
-      return { i, weight }
+      return {
+        i,
+        weight,
+        heading: title ? undefined : header,
+        named: !!header && targets.has(i.source) && i.status === "active",
+      }
     })
-    .filter(({ i }) => !protectedItem(i))
-    .sort((a, b) => b.weight - a.weight)
+    .sort((a, b) => Number(b.named) - Number(a.named) || b.weight - a.weight)
 }
 export function compact(turns: readonly Turn[], options: Options = {}): Result {
   const start = performance.now()
@@ -125,30 +130,19 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   if (!Number.isFinite(budget) || budget < 1 || turns.length > 10000) return fail("invalid-input")
   const prior = options.previous
   if (prior !== undefined && !validate(prior)) return fail("invalid-state")
-  const items: Item[] = prior?.items.map((i) => ({ ...i })) ?? []
+  let items: Item[] = prior?.items.map((i) => ({ ...i })) ?? []
   diagnostics.inputTokens = prior ? estimate(render(prior)) : 0
   let coverage = prior?.coverage ?? ""
-  const sources = new Set<string>(),
-    known = new Set(items.map((i) => i.id))
+  const sources = new Set<string>()
   const tools = new Set<string>()
-  // Learn the query before sampling. A question often follows the file that answers it.
+  // Reconcile a private copy of the prompts before sampling. A question can arrive
+  // after its evidence. A superseded filename must not compete with the current one.
   const focus = new Focus()
-  for (const item of items) focus.learn(item)
+  const plan = items.filter((i) => i.role === "user").map((i) => ({ ...i }))
   const prompts = new Map<string, Item[]>()
   for (const t of turns) {
-    if (!t || !validSource(t.id) || typeof t.text !== "string") return fail("invalid-input")
-    if (t.role !== "user") continue
-    if (estimate(t.text) > budget) return fail("overflow")
-    const parts = extract(t, focus, diagnostics)
-    for (const item of parts) focus.learn(item)
-    prompts.set(t.id, parts)
-  }
-  // Keep the file header with each distinct read, even across versions. Only
-  // unstructured tool bodies may share individual excerpts without that context.
-  const files = new Set(items.filter((i) => i.role === "tool" && readPath(i.text)).map((i) => i.source))
-  const excerpts = new Set(items.filter((i) => i.role === "tool" && !files.has(i.source)).map((i) => i.text))
-  for (const t of turns) {
     if (
+      !t ||
       !validSource(t.id) ||
       sources.has(t.id) ||
       typeof t.text !== "string" ||
@@ -156,31 +150,77 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     )
       return fail("invalid-input")
     sources.add(t.id)
+    if ((t.role === "user" || t.role === "tail") && estimate(t.text) > budget) return fail("overflow")
+    if (t.role !== "user") continue
+    const parts = extract(t, focus, diagnostics)
+    if (plan.length + parts.length > 4096) return fail("overflow")
+    for (const item of parts) if (item.role === "user") reconcile(plan, { ...item })
+    prompts.set(t.id, parts)
+  }
+  for (const item of plan)
+    focus.learn(item, item.kind === "correction" ? replacement(item)?.current : undefined)
+  // Keep distinct versions, including A -> B -> A. A fresh read can restore rows
+  // that the last checkpoint lost, so replace that copy rather than skipping it.
+  const reads = new Map<string, { fingerprint?: string; source: string; fromPrior: boolean }>()
+  const files = new Set<string>()
+  for (const i of items) {
+    if (i.role !== "tool") continue
+    const path = readPath(i.text)
+    if (!path) continue
+    files.add(i.source)
+    reads.set(path, { fingerprint: i.readDigest, source: i.source, fromPrior: true })
+  }
+  const excerpts = new Set(items.filter((i) => i.role === "tool" && !files.has(i.source)).map((i) => i.text))
+  const known = new Set(items.map((i) => i.id))
+  for (const t of turns) {
     diagnostics.inputTokens += estimate(t.text)
     const fingerprint = hash(t.text)
     coverage = hash(JSON.stringify([coverage, t.id, t.role, fingerprint]))
+    let path: string | undefined
     if (t.role === "tool") {
-      if (tools.has(fingerprint)) {
-        diagnostics.duplicateTools++
-        continue
+      path = readPath(t.text.split("\n", 1)[0]!.trim())
+      if (path) {
+        const last = reads.get(path)
+        if (last?.fingerprint === fingerprint) {
+          diagnostics.duplicateTools++
+          if (!last.fromPrior) continue
+          items = items.filter((i) => i.role !== "tool" || i.source !== last.source)
+        }
+        reads.set(path, { fingerprint, source: t.id, fromPrior: false })
+      } else {
+        if (tools.has(fingerprint)) {
+          diagnostics.duplicateTools++
+          continue
+        }
+        tools.add(fingerprint)
       }
-      tools.add(fingerprint)
     }
-    if ((t.role === "user" || t.role === "tail") && estimate(t.text) > budget) return fail("overflow")
     const parts = prompts.get(t.id) ?? extract(t, focus, diagnostics)
-    const numbered = t.role === "tool" && readPath(parts[0]?.text ?? "")
+    if (path && parts[0] && readPath(parts[0].text) === path) parts[0].readDigest = fingerprint
     for (const item of parts) {
       if (known.has(item.id)) continue
-      if (item.role === "tool" && !numbered) {
+      if (item.role === "tool" && !path) {
         if (excerpts.has(item.text)) {
           diagnostics.duplicateExcerpts++
           continue
         }
+        // A bounded deduplication window cannot crowd out actual evidence.
+        if (excerpts.size === 4096) excerpts.clear()
         excerpts.add(item.text)
       }
-      known.add(item.id)
       reconcile(items, item)
-      if (items.length > 16000) return fail("overflow")
+    }
+    if (items.length > 4096) {
+      // Keep space for late turns and keep every user item until reconciliation
+      // is complete. Compact optional candidates in batches, without summaries.
+      const keep = new Set(items.filter((i) => protectedItem(i) || i.role === "user"))
+      if (keep.size > 4096) return fail("overflow")
+      for (const { i, heading } of rank(items, focus, options).slice(0, 768)) {
+        keep.add(i)
+        if (heading) keep.add(heading)
+      }
+      diagnostics.omitted += items.length - keep.size
+      items = items.filter((i) => keep.has(i))
     }
   }
   const protectedItems = items.filter(protectedItem)
@@ -193,9 +233,15 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     return fail("overflow")
   const selected = new Set(protectedItems)
   const ranked = rank(items, focus, options)
-  for (const { i } of ranked) {
+  for (const { i, heading } of ranked) {
     if (layout.tokens >= budget || selected.size >= 512) break
-    if (layout.add(i, budget)) selected.add(i)
+    if (selected.has(i)) continue
+    const required = heading && !selected.has(heading) ? heading : undefined
+    if (required && selected.size >= 511) continue
+    if (layout.add(i, budget, required)) {
+      if (required) selected.add(required)
+      selected.add(i)
+    }
   }
   const state = seal(
     coverage,
@@ -211,7 +257,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   ).length
   diagnostics.documents = state.items.filter((i) => i.kind === "document").length
   diagnostics.review = state.items.filter((i) => i.status === "review").length
-  diagnostics.omitted = items.length - state.items.length
+  diagnostics.omitted += items.length - state.items.length
   diagnostics.valid = true
   diagnostics.durationMs = performance.now() - start
   return { ok: true, summary, state, diagnostics }

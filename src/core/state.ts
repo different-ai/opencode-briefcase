@@ -35,6 +35,8 @@ export interface Item {
   text: string
   scope: string
   status: "active" | "review" | "superseded" | "expired"
+  /** Present on a v2 file heading, for recognizing an identical reread. */
+  readDigest?: string
   changedBy?: string
 }
 export interface State {
@@ -84,6 +86,8 @@ export function validate(input: unknown): input is State {
         i.id !== itemId(i.source, i.role, i.text) ||
         seen.has(i.id) ||
         !["active", "review", "superseded", "expired"].includes(i.status) ||
+        (i.readDigest !== undefined &&
+          (s.version !== 2 || i.role !== "tool" || !/^[a-f0-9]{64}$/.test(i.readDigest))) ||
         (i.changedBy !== undefined && !/^[a-f0-9]{24}$/.test(i.changedBy))
       )
         return false

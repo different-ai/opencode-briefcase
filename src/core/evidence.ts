@@ -17,10 +17,10 @@ const filenames = (text: string) =>
 export class Focus {
   private keys = new Set<string>()
   private files = new Set<string>()
-  learn(i: Item) {
+  learn(i: Item, selected?: string) {
     if (i.role !== "user" || i.status !== "active" || i.kind === "background") return
-    for (const term of terms(i.text)) if (!stop.has(term)) this.keys.add(term)
-    if (i.kind !== "prohibition") for (const path of filenames(i.text)) this.files.add(path)
+    for (const term of terms(selected ?? i.text)) if (!stop.has(term)) this.keys.add(term)
+    if (i.kind !== "prohibition") for (const path of filenames(selected ?? i.text)) this.files.add(path)
   }
   hits(text: string) {
     const seen = new Set<string>()

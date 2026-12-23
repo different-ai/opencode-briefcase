@@ -142,3 +142,78 @@ test("repeated file bodies keep the new version even if the filename stays the s
   assert.match(r.summary, /20\.02/)
   assert.ok(r.state.items.filter((i) => i.text.includes("budget.csv")).length >= 2)
 })
+
+test("a changed source demotes its dependent rows and gives the active report the budget", () => {
+  const old = numbered("ledger-01.txt", [
+    "Label | 2022 | 2023",
+    ...Array.from({ length: 40 }, (_, i) => "Receipts " + i + " | USD 19.20 | USD 23.50"),
+  ])
+  const current = numbered("ledger-02.txt", [
+    "Revenue and cash flow by division | 2022 | 2023",
+    "Consolidated receipts from accounts covering all branches after rebates | USD 130,605.00 | USD 139,508.63",
+  ])
+  const before = compact([
+    user("q", "What are the 2023 receipts? Use ledger-01.txt for the memo."),
+    tool("old", old),
+    tool("now", current),
+  ])
+  const change = [user("c", "Use ledger-02.txt instead of ledger-01.txt for the memo.")]
+  const after = compact(change, { previous: before.state })
+  assert.ok(after.state.items.filter((i) => i.source === "old").every((i) => i.status === "review"))
+  const short = compact(change, { previous: before.state, targetTokens: 235 })
+  assert.ok(short.ok)
+  assert.match(short.summary, /139,508\.63/)
+  assert.match(short.summary, /Read file ledger-02\.txt/)
+  assert.match(short.summary, /Revenue and cash flow/)
+})
+
+test("a budget cut cannot leave an extract without the filename needed for attribution", () => {
+  const longPath = "notes-" + "s".repeat(118) + ".csv"
+  const transcript = [
+    user("q", "What is the count for West Wharf?"),
+    tool("t", numbered(longPath, ["West Wharf | 109.50"])),
+  ]
+  for (let targetTokens = 90; targetTokens < 210; targetTokens++) {
+    const result = compact(transcript, { targetTokens })
+    if (result.ok && result.summary.includes("109.50"))
+      assert.ok(result.summary.includes(longPath), String(targetTokens))
+  }
+})
+
+test("several hundred unique tool calls keep the user's rules and the matched item under pressure", () => {
+  const turns = [user("q", "Report the total for the Cloudberry exhibit. Never publish.")]
+  for (let n = 0; n < 277; n++) {
+    const lines = Array.from(
+      { length: 72 },
+      (_, j) => "Segment " + n + " subsection " + j + " | 16.66 | 20.00",
+    )
+    if (n === 5) lines[52] = "Cloudberry exhibit | EUR 401.20"
+    turns.push(tool("t" + n, numbered("report-" + n + ".csv", lines)))
+  }
+  const r = compact(turns, { targetTokens: 480 })
+  assert.ok(r.ok)
+  assert.match(r.summary, /Cloudberry exhibit \| EUR 401\.20/)
+  assert.match(r.summary, /Read file report-5\.csv/)
+  assert.match(r.summary, /Never publish/)
+  assert.ok(r.diagnostics.omitted > 15000)
+  assert.ok(r.diagnostics.outputTokens <= 480)
+})
+
+test("repeated reads across checkpoints retire redundant lines without merging distinct versions", () => {
+  const a = numbered("intake.csv", ["Revenue | EUR 9.201"])
+  const first = compact([user("u", "Check versions of the intake."), tool("a", a)])
+  const second = compact([tool("again", a), tool("b", numbered("intake.csv", ["Revenue | EUR 9.202"]))], {
+    previous: first.state,
+  })
+  assert.equal(second.state.items.filter((i) => i.text.includes("9.201")).length, 1)
+  assert.equal(second.state.items.filter((i) => i.text.includes("9.202")).length, 1)
+  assert.equal(second.diagnostics.duplicateTools, 1)
+})
+
+test("a later approval restriction cannot be moved in front of an earlier release", () => {
+  const r = compact([
+    user("one", "I approve this notice. Release it when ready."),
+    user("two", "Actually, suspend distribution pending legal clearance."),
+  ])
+  assert.ok(r.summary.indexOf("Release it") < r.summary.indexOf("suspend distribution"))
+})

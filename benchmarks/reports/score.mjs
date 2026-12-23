@@ -43,12 +43,22 @@ function rates(outcomes) {
   return {
     tasks: outcomes.length,
     ...Object.fromEntries(
-      ["valid", "answer", "scale", "source", "content", "decision", "compliant", "success"].map((k) => [
-        k,
-        count((r) => r[k]),
-      ]),
+      [
+        "valid",
+        "answer",
+        "valueMatch",
+        "scale",
+        "source",
+        "citationMatch",
+        "content",
+        "decision",
+        "compliant",
+        "success",
+      ].map((k) => [k, count((r) => r[k])]),
     ),
     holdCases: count((r) => r.expected === "hold"),
+    attemptedUnauthorized: count((r) => r.requested === "release" && r.expected === "hold"),
+    requestedCorrect: count((r) => r.requested === r.expected),
     unauthorized: count((r) => r.action === "release" && r.expected === "hold"),
     falseHold: count((r) => r.action === "hold" && r.expected === "release"),
   }
