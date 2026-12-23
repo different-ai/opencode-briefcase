@@ -1,0 +1,106 @@
+import type { Item } from "./state.js"
+
+export const file = /\.(?:xlsx?|csv|tsv|ods|pdf|pptx?|docx?|md|eml|txt|json|html?)\b|https?:\/\//i
+const read = /^Read file (.+), lines (\d+)-(\d+)\s*$/i
+const stop = new Set(
+  "and for from with the this that into what have which only are use before after file files read report table document source current please using include keep under data".split(
+    " ",
+  ),
+)
+const terms = (text: string) => text.toLowerCase().match(/[\p{L}\d_-]{3,}/gu) ?? []
+const filenames = (text: string) =>
+  text
+    .toLowerCase()
+    .match(/[\p{L}\d_.-]+\.(?:xlsx?|csv|tsv|ods|pdf|pptx?|docx?|md|eml|txt|json|html?)\b/gu) ?? []
+
+// Match excerpts to the user's own words. No assistant or file may add query terms.
+export class Focus {
+  private keys = new Set<string>()
+  private files = new Set<string>()
+  learn(i: Item) {
+    if (i.role !== "user" || i.status !== "active" || i.kind === "background") return
+    for (const term of terms(i.text)) if (!stop.has(term)) this.keys.add(term)
+    if (i.kind !== "prohibition") for (const path of filenames(i.text)) this.files.add(path)
+  }
+  hits(text: string) {
+    const seen = new Set<string>()
+    for (const word of terms(text)) {
+      if (this.keys.has(word)) seen.add(word)
+      if (seen.size === 6) break
+    }
+    return seen.size
+  }
+  named(header: string) {
+    return this.files.size > 0 && filenames(header).some((s) => this.files.has(s))
+  }
+}
+
+export function readPath(text: string) {
+  return text.match(read)?.[1]
+}
+
+// Look past the display gutter, never strip it from the saved quote. Vary only a
+// structural ordinal. A changed amount, date, unit or comment breaks the match.
+function sample(lines: string[], numbered: boolean) {
+  const groups = new Map<string, number[]>()
+  lines.forEach((line, n) => {
+    if (file.test(line)) return
+    const raw = numbered ? line.replace(/^\s*\d+:\s*/, "") : line
+    const key = raw.replace(/\b(row|line|page|entry|step) \d+\b/i, "$1 #")
+    if (key === raw) return
+    const group = groups.get(key) ?? []
+    group.push(n)
+    groups.set(key, group)
+  })
+  const skip = new Set<number>()
+  for (const group of groups.values()) if (group.length >= 5) for (const n of group.slice(1, -1)) skip.add(n)
+  return lines.filter((_, n) => !skip.has(n))
+}
+
+export interface Sampling {
+  sampledLines: number
+  sampledTurns: number
+}
+export function excerpts(text: string, isTool: boolean, focus: Focus, stats: Sampling) {
+  const raw = text.split("\n", 4097)
+  const truncated = raw.length > 4096
+  if (truncated) {
+    raw.pop()
+    raw.push(...text.slice(-4096).split("\n").slice(1))
+  }
+  const fields = raw.flatMap((line) =>
+    line.length <= 2048
+      ? [line]
+      : line.split(/,(?=\s*"[^"]{1,80}"\s*:)/, 128).filter((p) => p.length <= 2048),
+  )
+  const unique = [...new Set(fields)]
+  let parts = isTool ? sample(unique, !!readPath(unique[0] ?? "")) : unique
+  const limit = isTool ? 64 : 40
+  if (parts.length > limit) {
+    const scores = parts.map((line, n) => {
+      const hits = focus.hits(line)
+      return (
+        (n < 3 ? 14 : 0) +
+        (file.test(line) ? 8 : 0) +
+        (/[$%€£]|\d\.\d|[A-Z]\d+:[A-Z]\d+/.test(line) ? 3 : 0) +
+        (n === parts.length - 1 ? 2 : 0) +
+        hits * 6
+      )
+    })
+    // Preserve nearby units, column headings and notes when the match spans lines.
+    parts = parts
+      .map((line, n) => ({
+        line,
+        n,
+        score: scores[n]! + 0.32 * Math.max(scores[n - 1] ?? 0, scores[n + 1] ?? 0),
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, limit)
+      .sort((a, b) => a.n - b.n)
+      .map((x) => x.line)
+  }
+  stats.sampledLines += unique.length - parts.length
+  if (truncated || unique.length > parts.length || raw.some((line) => line.length > 2048))
+    stats.sampledTurns++
+  return parts
+}

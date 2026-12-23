@@ -1,10 +1,11 @@
 import { itemId, type Turn, type Item, type Kind } from "./state.js"
 
-const file = /\.(?:xlsx?|csv|ods|pdf|pptx?|docx?|md|eml|txt|json|html?)\b|https?:\/\//i
+import { excerpts, file, type Focus, type Sampling } from "./evidence.js"
 const month = /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/i
 const boundary =
   /^(?:>|["“]|(?:email|transcript|quote|document|tool output|source|excerpt|attachment|forwarded message)\s*:)|```|<[^>]+>/im
-const approval = /\b(?:approve|approval|permission|confirm|review|wait for|sign.off)\b/i
+const approval =
+  /\b(?:approv(?:e[ds]?|al)|permission|confirm|review|wait for|hold|release|sign[ -]?off|sign(?:ature|ed)|publish|send)\b/i
 const prohibition = /\b(?:don't|don’t|do not|must not|never|cannot|can't|avoid|exclude|omit|without|no)\b/i
 
 function classify(text: string, role: Turn["role"]): Kind {
@@ -27,12 +28,28 @@ function classify(text: string, role: Turn["role"]): Kind {
     if (/\b(?:finished|completed|verified|done)\b/i.test(text)) return "reported"
     return "progress"
   }
-  if (approval.test(text)) return "approval"
-  if (prohibition.test(text) && !/^use .+, not /i.test(text)) return "prohibition"
+  if (prohibition.test(text) && !/^use .+,? not /i.test(text)) return "prohibition"
+  if (approval.test(text) && !/^(?:use|switch|replace|change) /i.test(text)) return "approval"
   if (/^for this (?:turn|reply|response) only\b/i.test(text)) return "temporary"
   if (/\?$/.test(text)) return "question"
-  if (/^(?:actually|correction|replace|change|switch|instead)\b|\binstead\b|, not /i.test(text))
+  if (
+    /^(?:actually|correction|replace|change|switch|instead|move|update)\b|\b(?:instead|replaces|supersedes|voided|no longer valid)\b|, not /i.test(
+      text,
+    )
+  )
     return "correction"
+  // Historical descriptions remain protected, including details left unchanged.
+  // Imperatives, questions and rules must not be demoted by a stray "old".
+  if (
+    /^(?:(?:the|our|a) )?(?:(?:old|original|earlier|existing|prior|previous|preliminary|initial|first|early|provisional|cancelled|canceled|superseded|former|outdated)\b|(?:[\w-]+ ){0,2}(?:proof|draft)\b)/i.test(
+      text,
+    ) &&
+    /\b(?:was|were|had|read|showed|listed|lists|named|assigned|used|included|quoted|reserved|mentioned|said|stated|reported|gave|contained|scheduled|recorded|specified|placed|estimated|indicated)\b/i.test(
+      text,
+    ) &&
+    !/\b(?:keep|must|should|retain|preserve|always|please|use|require)\b/i.test(text)
+  )
+    return "background"
   if (/^(?:new task|prepare|draft|plan|create|summarize|write|edit|reconcile|analyse|analyze)\b/i.test(text))
     return "objective"
   if (/^(?:i prefer|prefer|always|please prefer)\b/i.test(text)) return "preference"
@@ -42,69 +59,28 @@ function classify(text: string, role: Turn["role"]): Kind {
   return "prompt"
 }
 
-// Collapse only repeated ordinal templates. Numbers outside the ordinal stay in the signature.
-function sampleRuns(lines: string[]) {
-  const groups = new Map<string, number[]>()
-  lines.forEach((line, n) => {
-    if (file.test(line)) return
-    const signature = line.replace(/\b(row|line|page|entry|step) \d+\b/i, "$1 #")
-    if (signature === line) return
-    const group = groups.get(signature) ?? []
-    group.push(n)
-    groups.set(signature, group)
-  })
-  const skip = new Set<number>()
-  for (const group of groups.values()) if (group.length >= 5) for (const i of group.slice(1, -1)) skip.add(i)
-  return lines.filter((_, n) => !skip.has(n))
-}
-
-export function extract(turn: Turn): Item[] {
+export function extract(turn: Turn, focus: Focus, stats: Sampling): Item[] {
   let role = turn.role
   // Do not split quoted documents into apparent instructions.
   if (role === "user" && boundary.test(turn.text)) role = "external"
   let parts: string[]
   if (role === "user") parts = turn.text.split(/\n+|(?<=[.!?])\s+(?=[A-Z])/u)
   else if (role === "tail" || role === "external") parts = [turn.text]
-  else {
-    const lines = turn.text.split(/\n/, 4096)
-    // Bound long single-line JSON, preserving only complete lines or fields.
-    parts = lines.flatMap((line) =>
-      line.length <= 2048
-        ? [line]
-        : line.split(/,(?=\s*"[^"]{1,80}"\s*:)/, 128).filter((p) => p.length <= 2048),
-    )
-    if (turn.text.length > 2048) parts.push(...turn.text.slice(-2048).split("\n").slice(1))
-    if (role === "tool") parts = sampleRuns([...new Set(parts)])
-    if (parts.length > 40) {
-      const unique = [...new Set(parts)]
-      const scored = unique.map((text, n) => ({
-        text,
-        n,
-        score:
-          (file.test(text) ? 8 : 0) +
-          (/[$%€£]|\d\.\d|[A-Z]\d+:[A-Z]\d+/.test(text) ? 4 : 0) +
-          (n === 0 || n === unique.length - 1 ? 2 : 0),
-      }))
-      parts = scored
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 40)
-        .sort((a, b) => a.n - b.n)
-        .map((x) => x.text)
-    }
-  }
+  else parts = excerpts(turn.text, role === "tool", focus, stats)
   const items: Item[] = []
   for (const raw of new Set(parts)) {
     const text = raw.trim()
     if (!text) continue
     const kind = classify(text, role)
     const scope = text.match(/\bfor (?:the )?([\w-]+(?: [\w-]+){0,3})[.!?]?$/i)?.[1]?.toLowerCase() ?? ""
+    const reassign = kind === "correction" ? assignment(text) : undefined
     items.push({
       id: itemId(turn.id, role, text),
       source: turn.id,
       role,
       text,
       kind,
-      scope,
+      scope: reassign?.scope ?? scope,
       status: "active",
     })
   }
@@ -117,7 +93,15 @@ const norm = (s: string) =>
     .replace(/[.!?]$/, "")
     .toLowerCase()
 const value = (i: Item) => norm(i.text).replace(/ for (?:the )?[\w-]+(?: [\w-]+){0,3}$/, "")
+function assignment(text: string) {
+  const match = norm(text).match(
+    /^(?:actually,? |correction:? )?make ([\w-]+(?: [\w-]+){0,3}) the ([\w-]+(?: [\w-]+){0,3})$/,
+  )
+  if (match) return { current: match[1]!, scope: match[2]! }
+}
 function replacement(i: Item) {
+  const reassigned = assignment(i.text)
+  if (reassigned) return { old: "", current: reassigned.current, byScope: true }
   const clause = value(i)
   const change = clause.match(/^(?:replace|switch|change) (.{1,80}?) (?:with|to) (.{1,80})$/)
   if (change) return { old: change[1]!, current: change[2]! }
@@ -157,7 +141,9 @@ export function reconcile(items: Item[], incoming: Item) {
           return false
         if (incoming.scope && i.scope !== incoming.scope) return false
         const v = selection(i)
-        return v && v !== change.current && (change.old ? v === change.old : month.test(v))
+        return (
+          v && v !== change.current && (change.old ? v === change.old : "byScope" in change || month.test(v))
+        )
       })
       if (candidates.length === 1) {
         const previous = candidates[0]!

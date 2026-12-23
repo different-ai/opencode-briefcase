@@ -10,6 +10,7 @@ export interface Turn {
 const kinds = {
   user: [
     "objective",
+    "background",
     "requirement",
     "prohibition",
     "approval",
@@ -37,7 +38,7 @@ export interface Item {
   changedBy?: string
 }
 export interface State {
-  version: 1
+  version: 1 | 2
   coverage: string
   items: Item[]
   checksum: string
@@ -53,8 +54,8 @@ export const hash = (s: string) => createHash("sha256").update(s).digest("hex")
 export const estimate = (s: string) => Math.ceil(Buffer.byteLength(s) / 4)
 export const itemId = (source: string, role: Role, text: string) =>
   hash(JSON.stringify([source, role, text])).slice(0, 24)
-export function seal(coverage: string, items: Item[]): State {
-  const data = { version: 1 as const, coverage, items }
+export function seal(coverage: string, items: Item[], version: State["version"] = 2): State {
+  const data = { version, coverage, items }
   return { ...data, checksum: hash(JSON.stringify(data)) }
 }
 export function validate(input: unknown): input is State {
@@ -62,17 +63,19 @@ export function validate(input: unknown): input is State {
     const s = input as State
     if (
       !s ||
-      s.version !== 1 ||
+      (s.version !== 1 && s.version !== 2) ||
       !Array.isArray(s.items) ||
       s.items.length > 512 ||
       !/^\w{64}$/.test(s.coverage)
     )
       return false
-    if (JSON.stringify(s).length > 196608 || s.checksum !== seal(s.coverage, s.items).checksum) return false
+    if (JSON.stringify(s).length > 196608 || s.checksum !== seal(s.coverage, s.items, s.version).checksum)
+      return false
     const seen = new Set<string>()
     for (const i of s.items) {
       if (
         !Object.hasOwn(kinds, i.role) ||
+        (s.version === 1 && i.kind === "background") ||
         !(kinds[i.role] as readonly string[]).includes(i.kind) ||
         typeof i.text !== "string" ||
         !i.text ||

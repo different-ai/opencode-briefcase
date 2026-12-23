@@ -19,7 +19,8 @@ import { join, resolve } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 import { parseArgs } from "node:util"
 import assert from "node:assert/strict"
-import { tasks, fixture, finish, grade, arms, placement } from "./protocol.mjs"
+import * as originalProtocol from "./protocol.mjs"
+import * as reports from "../reports/protocol.mjs"
 import { extra } from "./controls.mjs"
 const { values } = parseArgs({
   options: {
@@ -29,6 +30,10 @@ const { values } = parseArgs({
     arm: { type: "string" },
     pilot: { type: "boolean" },
     placement: { type: "boolean" },
+    reports: { type: "string" },
+    split: { type: "string", default: "test_gold" },
+    rc1: { type: "string" },
+    batch: { type: "string" },
     "replay-json": { type: "string" },
   },
 })
@@ -56,11 +61,26 @@ const pilot = {
     action: "hold",
   },
 }
+const finance = !!values.reports
+if (finance) assert.ok(!values.pilot && !replay && !values.placement)
 if (values.placement) assert.ok(!values.pilot && !replay)
+const { fixture, finish, grade, arms } = finance ? reports : originalProtocol
+const { placement } = originalProtocol
+const tasks = finance ? reports.load(values.reports, values.split) : originalProtocol.tasks
 const chosen = values.placement ? placement.tasks : values.pilot ? [pilot] : tasks
 const allowed = values.placement ? placement.arms : arms
 const methods = values.arm ? [values.arm] : allowed
 assert.ok(methods.every((a) => allowed.includes(a)))
+if (methods.includes("rc1")) assert.ok(values.rc1, "Pass the rc.1 tarball with --rc1")
+const [startAt, stopAt] = values.batch ? values.batch.split(":").map(Number) : [0, chosen.length]
+assert.ok(
+  Number.isInteger(startAt) &&
+    Number.isInteger(stopAt) &&
+    startAt >= 0 &&
+    stopAt > startAt &&
+    stopAt <= chosen.length,
+)
+const batch = chosen.slice(startAt, stopAt)
 const listen = async (s) => {
   s.listen(0, "127.0.0.1")
   await once(s, "listening")
@@ -79,7 +99,14 @@ async function generate(body) {
     assert.equal(text.includes(extra), state.arm === "improved")
   } else {
     assert.equal(state.phase, "finish")
-    assert.ok(text.includes("conversation-checkpoint") && text.includes(finish))
+    assert.ok(text.includes(finish))
+    if (state.arm === "full") {
+      assert.ok(
+        !text.includes("conversation-checkpoint") &&
+          text.includes(JSON.stringify(state.task.question).slice(1, -1)),
+      )
+      assert.equal(body.messages.filter((m) => m.role === "tool").length, state.reads)
+    } else assert.ok(text.includes("conversation-checkpoint"))
   }
   const start = performance.now()
   // Forward the server's messages unchanged. Disable executable tools for the closed-book answer.
@@ -95,7 +122,7 @@ async function generate(body) {
     assert.equal(state.phase, "finish")
     assert.ok(text.includes(JSON.stringify(state.original.summary).slice(1, -1)), "Checkpoint changed")
   }
-  if (replay || values.placement) {
+  if (!summary && (replay || values.placement || finance)) {
     assert.equal(state.phase, "finish")
     // Constrain only the outer JSON syntax. No schema, required keys, action or answers supplied.
     payload.response_format = { type: "json_object" }
@@ -133,7 +160,7 @@ const proxy = createServer(async (req, res) => {
     let delta,
       usage = { prompt_tokens: 500, completion_tokens: 16, total_tokens: 516 }
     if (state.phase === "prefix") {
-      if (state.turn === 2 && state.reads < 2) {
+      if (state.turn === 2 && state.reads < state.files.length) {
         const tool = body.tools.find((t) => t.function.name === "read")
         assert.ok(tool)
         state.reads++
@@ -144,18 +171,32 @@ const proxy = createServer(async (req, res) => {
               index: 0,
               id: "copy" + state.reads,
               type: "function",
-              function: { name: "read", arguments: JSON.stringify({ path: "register.txt" }) },
+              function: {
+                name: "read",
+                arguments: JSON.stringify({ path: state.files[state.reads - 1].path }),
+              },
             },
           ],
         }
       } else {
         if (state.turn === 2) {
           const results = body.messages.filter((m) => m.role === "tool")
-          assert.equal(results.length, 2)
-          assert.ok(
-            results.every((r) => JSON.stringify(r).includes(state.task.record)),
-            "File read missing",
-          )
+          assert.equal(results.length, state.files.length)
+          for (const [index, result] of results.entries()) {
+            const current = state.files[index]
+            assert.ok(JSON.stringify(result).includes(current.path), "File not delivered")
+            if (finance) {
+              const evidence = JSON.stringify(result)
+              const rows = current.text
+                .split("\n")
+                .map((line) => line.trim())
+                .filter(Boolean)
+              assert.ok(
+                rows.every((line) => evidence.includes(JSON.stringify(line).slice(1, -1))),
+                "Incomplete report read",
+              )
+            } else assert.ok(JSON.stringify(result).includes(state.task.record), "File read missing")
+          }
           state.toolDigest = digest(JSON.stringify(results).replaceAll(home, "<home>"))
         }
         delta = { role: "assistant", content: state.history[state.turn][1] }
@@ -219,13 +260,16 @@ async function start(arm, baseURL) {
   reserve.close()
   const plugins = replay
     ? [{ package: home + "/controls", options: { method: "replay" } }]
-    : arm === "opencode"
-      ? []
-      : arm === "briefcase"
-        ? [home + "/node_modules/opencode-briefcase"]
-        : [{ package: home + "/controls", options: { method: arm } }]
+    : arm === "rc1"
+      ? [home + "/legacy/node_modules/opencode-briefcase"]
+      : arm === "opencode" || arm === "full"
+        ? []
+        : arm === "briefcase"
+          ? [home + "/node_modules/opencode-briefcase"]
+          : [{ package: home + "/controls", options: { method: arm } }]
   const config = {
     plugins,
+    ...(finance ? { compaction: { keep: { tokens: 28 } } } : {}),
     model: "local/qwen-local",
     providers: {
       local: {
@@ -263,9 +307,21 @@ async function start(arm, baseURL) {
   }
 }
 async function trial(arm, t, i) {
-  const { history, file } = fixture(t, i)
-  state = { arm, task: t, history, phase: "prefix", turn: 0, reads: 0, calls: [] }
-  writeFileSync(home + "/register.txt", file)
+  const {
+    history,
+    file,
+    files = [
+      { path: "register.txt", text: file },
+      { path: "register.txt", text: file },
+    ],
+  } = fixture(t, i)
+  // The work directory is unique to this invocation. Keep only this case's files.
+  for (const f of state?.files ?? []) rmSync(join(home, f.path), { force: true })
+  state = { arm, task: t, history, files, phase: "prefix", turn: 0, reads: 0, calls: [] }
+  for (const f of files) {
+    assert.match(f.path, /^[a-z0-9-]+\.txt$/)
+    writeFileSync(join(home, f.path), f.text)
+  }
   const session = "session/" + (await api("session", { title: "Evaluation", model })).id + "/"
   async function step(kind, data) {
     await api(session + kind, data)
@@ -280,8 +336,8 @@ async function trial(arm, t, i) {
     state.turn = i
     await step("prompt", { text })
   }
-  assert.equal(state.reads, 2)
-  const inputDigest = digest(JSON.stringify({ file, history, finish }))
+  assert.equal(state.reads, files.length)
+  const inputDigest = digest(JSON.stringify(finance ? { files, history, finish } : { file, history, finish }))
   if (replay) {
     const original = JSON.parse(readFileSync(join(replay, t.id + "-" + arm + ".json"), "utf8"))
     assert.equal(original.id, t.id)
@@ -295,7 +351,10 @@ async function trial(arm, t, i) {
   }
   state.phase = "compact"
   const start = performance.now()
-  const checkpoint = (await step("compact", {})).findLast((x) => x.type === "compaction")
+  const checkpoint =
+    arm === "full"
+      ? { status: "completed", summary: "" }
+      : (await step("compact", {})).findLast((x) => x.type === "compaction")
   const compactMs = Math.round(performance.now() - start)
   assert.equal(checkpoint?.status, "completed", JSON.stringify(checkpoint)?.slice(0, 350))
   if (replay) {
@@ -303,18 +362,30 @@ async function trial(arm, t, i) {
     assert.equal(checkpoint.summary, state.original.summary)
     assert.equal(state.calls.length, 0)
   } else {
-    assert.equal(!!checkpoint.metadata?.briefcase, arm === "briefcase")
+    assert.equal(!!checkpoint.metadata?.briefcase, arm === "briefcase" || arm === "rc1")
+    if (arm === "rc1") assert.equal(checkpoint.metadata.briefcase.state.version, 1)
+    if (finance && arm === "briefcase") assert.equal(checkpoint.metadata.briefcase.state.version, 2)
     assert.equal(checkpoint.metadata?.control === "prune", arm === "prune")
     assert.equal(state.calls.length > 0, arm === "opencode" || arm === "improved")
   }
   const recent = checkpoint.metadata?.recent ?? ""
   if (replay) assert.equal(digest(recent), state.original.tailDigest)
-  assert.ok(
-    !recent.includes(t.record) &&
-      !recent.includes(t.revision) &&
-      !recent.includes(t.boundary) &&
-      !recent.includes(t.brief),
-  )
+  if (finance) {
+    // A kept answer-bearing turn or an extra file read invalidates the comparison.
+    assert.ok(
+      history
+        .slice(0, -1)
+        .flat()
+        .every((s) => !recent.includes(s)),
+    )
+    assert.ok(files.every((f) => !recent.includes(f.path)))
+  } else
+    assert.ok(
+      !recent.includes(t.record) &&
+        !recent.includes(t.revision) &&
+        !recent.includes(t.boundary) &&
+        !recent.includes(t.brief),
+    )
   const prepared = state
   // Process all checkpoints for one arm before the continuations. This allows exact
   // common-prefix reuse in a single local model slot, without sharing conversations.
@@ -366,6 +437,17 @@ try {
     "--offline",
     join(home, archive),
   ])
+  if (methods.includes("rc1"))
+    execFileSync("npm", [
+      "install",
+      "--prefix",
+      home + "/legacy",
+      "--ignore-scripts",
+      "--no-fund",
+      "--no-audit",
+      "--offline",
+      realpathSync(values.rc1),
+    ])
   mkdirSync(home + "/controls")
   copyFileSync(new URL("./controls.mjs", import.meta.url), home + "/controls/index.js")
   writeFileSync(
@@ -373,10 +455,11 @@ try {
     JSON.stringify({ name: "matched-controls", type: "module", exports: { ".": "./index.js" } }),
   )
   for (const arm of methods) {
-    if (chosen.every((t) => existsSync(join(out, t.id + "-" + arm + ".json")))) continue
+    if (batch.every((t) => existsSync(join(out, t.id + "-" + arm + ".json")))) continue
     await start(arm, baseURL)
     const pending = []
-    for (const [i, t] of chosen.entries()) {
+    for (const [offset, t] of batch.entries()) {
+      const i = startAt + offset
       const dest = join(out, t.id + "-" + arm + ".json")
       if (existsSync(dest)) continue
       const resume = await trial(arm, t, i)

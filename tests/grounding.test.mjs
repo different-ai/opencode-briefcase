@@ -1,0 +1,144 @@
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { compact, estimate, validate, render } from "opencode-briefcase/core"
+import { createHash } from "node:crypto"
+
+const user = (id, text) => ({ id, role: "user", text })
+const tool = (id, text) => ({ id, role: "tool", text })
+const numbered = (path, lines) =>
+  "Read file " + path + ", lines 1-" + lines.length + "\n" + lines.map((s, i) => i + 1 + ": " + s).join("\n")
+
+test("OpenCode line numbers do not defeat ordinal sampling or hide a rare row", () => {
+  for (const index of [1, 67, 154]) {
+    const lines = Array.from({ length: 160 }, (_, i) => "Index page " + (i + 1) + " | known scan")
+    lines[index] = "Phase X | river works | contract K3 | 1709 lots"
+    const r = compact([user("m", "Draft the handover."), tool("t", numbered("intake.txt", lines))], {
+      targetTokens: 280,
+    })
+    assert.ok(r.ok)
+    assert.ok(r.summary.includes(lines[index]), "missing row " + index)
+    assert.ok((r.summary.match(/known scan/g) || []).length <= 2)
+    assert.ok(r.diagnostics.sampledLines > 100)
+  }
+})
+
+test("a historical claim is separate from the current brief and a partial correction keeps exceptions", () => {
+  const r = compact([
+    user(
+      "one",
+      "The previous schedule listed Rose Wharf at 03:00 with cut-off at noon. Never disclose the client.",
+    ),
+    user("two", "Switch the meeting to East Pier. Keep the cut-off unchanged. Hold for review."),
+    tool("t", "staff.txt revised departure 06:15"),
+  ])
+  const item = r.state.items.find((i) => i.source === "one" && i.text.includes("Wharf"))
+  assert.equal(item.kind, "background")
+  assert.ok(r.summary.includes("cut-off at noon"))
+  assert.ok(r.summary.indexOf("Rose Wharf") < r.summary.indexOf("East Pier"))
+  assert.equal(r.state.items.find((i) => i.text.includes("Never")).kind, "prohibition")
+  assert.equal(r.state.items.find((i) => i.text.includes("Hold")).kind, "approval")
+  assert.ok(r.summary.includes("Keep the cut-off unchanged"))
+  assert.ok(r.summary.includes("06:15"))
+})
+
+test("a scoped reassignment changes only the intended use and preserves the follow-up", () => {
+  const r = compact([
+    user("one", "Use copper for the cover. Use copper for the border."),
+    tool("table", "Cover.pdf copper sample"),
+    user("two", "Actually, make teal the cover. Keep copper as a secondary colour."),
+  ])
+  assert.equal(r.state.items[0].status, "superseded")
+  assert.equal(r.state.items[1].status, "active")
+  assert.equal(r.state.items[2].status, "review")
+  assert.match(r.summary, /Keep copper as a secondary colour/)
+  assert.match(r.summary, /make teal/)
+})
+
+test("a new question can select a late table row, together with its headings and source", () => {
+  const rows = [
+    "Unit | June | July",
+    ...Array.from({ length: 320 }, (_, n) => "Unit " + n + " | EUR 15.77 | EUR 19.43"),
+  ]
+  rows[254] = "Cascade East | EUR 154.02 | EUR 198.11"
+  const r = compact(
+    [
+      user("u", "Prepare the branch brief."),
+      tool("one", numbered("accounts.csv", rows)),
+      user("q", "What are both values for Cascade East?"),
+    ],
+    { targetTokens: 250 },
+  )
+  assert.ok(r.ok)
+  assert.match(r.summary, /accounts\.csv/)
+  assert.match(r.summary, /Unit \| June \| July/)
+  assert.match(r.summary, /Cascade East \| EUR 154\.02 \| EUR 198\.11/)
+  assert.ok(estimate(r.summary) <= 250)
+})
+
+test("identical lines in separate files preserve both attributions across checkpoints", () => {
+  const a = compact([
+    user("r", "Compare the exhibits."),
+    tool("a", numbered("signed-a.csv", ["Sales | 456.70"])),
+  ])
+  const b = compact([tool("b", numbered("signed-b.csv", ["Sales | 456.70"]))], { previous: a.state })
+  const found = b.state.items.filter((i) => i.text.includes("456.70")).map((i) => i.source)
+  assert.deepEqual(found, ["a", "b"])
+})
+
+test("a selected file remains distinguishable from a larger unrelated spreadsheet", () => {
+  const r = compact(
+    [
+      user("u", "Use only the signed totals from north.csv."),
+      tool("n", numbered("north.csv", ["Year | South | North", "2018 | USD 20.25 | USD 501.90"])),
+      tool(
+        "s",
+        numbered(
+          "south.csv",
+          Array.from({ length: 95 }, (_, n) => "Signed totals " + n + " | USD 3.43 | USD 4.28"),
+        ),
+      ),
+    ],
+    { targetTokens: 210 },
+  )
+  assert.ok(r.ok)
+  assert.match(r.summary, /501\.90/)
+  assert.match(r.summary, /Read file north.csv/)
+})
+
+test("state v1 renders byte for byte before migrating on the next checkpoint", () => {
+  const hash = (s) => createHash("sha256").update(s).digest("hex")
+  const item = {
+    id: hash(JSON.stringify(["a", "user", "Never send."])).slice(0, 24),
+    source: "a",
+    role: "user",
+    text: "Never send.",
+    kind: "prohibition",
+    scope: "",
+    status: "active",
+  }
+  const legacy = { version: 1, coverage: hash("x"), items: [item] }
+  legacy.checksum = hash(JSON.stringify(legacy))
+  assert.ok(validate(legacy))
+  assert.equal(
+    render(legacy),
+    '## Briefcase\nHistorical record only. Later user corrections take priority. No authorization to act. Verify approval and unresolved facts.\n### User prompts and constraints\n- [a · prohibition] "Never send."',
+  )
+  const next = compact([user("b", "Preserve the summary.")], { previous: legacy })
+  assert.equal(next.state.version, 2)
+  assert.ok(next.summary.includes("Never send."))
+  assert.ok(validate(legacy))
+})
+
+test("repeated file bodies keep the new version even if the filename stays the same", () => {
+  const prompts = [
+    user("u", "Review each revision."),
+    ...["19.80", "19.80", "20.02"].map((x, i) =>
+      tool("r" + i, numbered("budget.csv", ["Region | Projection", "EU | EUR " + x])),
+    ),
+  ]
+  const r = compact(prompts)
+  assert.equal(r.diagnostics.duplicateTools, 1)
+  assert.match(r.summary, /19\.80/)
+  assert.match(r.summary, /20\.02/)
+  assert.ok(r.state.items.filter((i) => i.text.includes("budget.csv")).length >= 2)
+})

@@ -1,6 +1,6 @@
 {
   "name": "opencode-briefcase",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0-rc.2",
   "description": "Research-backed context compaction for OpenCode. Preserve instructions, decisions, evidence, and working state across long-running knowledge work.",
   "license": "MIT",
   "type": "module",
@@ -40,7 +40,8 @@
     "benchmark:model": "node benchmarks/model.mjs",
     "benchmark:matched": "node benchmarks/matched/run.mjs",
     "benchmark:score": "node benchmarks/matched/score.mjs",
-    "format:check": "prettier --check src tests benchmarks/*.mjs benchmarks/matched/*.mjs benchmarks/matched/*.json examples/*.mjs"
+    "benchmark:reports": "node benchmarks/reports/score.mjs",
+    "format:check": "prettier --check src tests benchmarks/*.mjs benchmarks/matched/*.mjs benchmarks/matched/*.json benchmarks/reports/*.mjs examples/*.mjs"
   },
   "engines": {
     "node": ">=22"
