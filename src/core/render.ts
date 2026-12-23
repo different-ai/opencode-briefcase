@@ -67,6 +67,8 @@ function section(i: Item): Section {
 }
 
 function serialize(i: Item, source: string) {
+  if (i.kind === "approval" && i.status === "superseded")
+    return "- [" + source + " · superseded distribution statement]"
   if (i.kind === "background" && i.status === "superseded") return "- [" + source + " · retired description]"
   if (i.role === "tool" && i.status === "active") return "- [" + source + "] " + escape(i.text)
   return line(i, source)

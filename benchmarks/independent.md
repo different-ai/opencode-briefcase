@@ -51,3 +51,18 @@ node benchmarks/sheets/score.mjs "$RUN/books.json" "$RUN/snapshots"
 ```
 
 Use `--batch 0:4` to run the first four tasks, including all methods. The end index is exclusive. Resume a partial execution only with the original binary, model, package and inputs. The driver keeps existing traces. Use a new directory for every changed candidate. The optional scorer flag `--export` writes one JSON line per arm and task with digests, routing decisions and usage. Digests let a reader check equality with the public references. They are not anonymization for private inputs. No reference corpus, original report text, raw workbook or model response is checked in for these two studies.
+
+## Research papers and a second read
+
+We also test source recovery with [QASPER](https://aclanthology.org/2021.naacl-main.365/) by Dasigi et al. The [dataset](https://huggingface.co/datasets/allenai/qasper) is published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The question writers worked from titles and abstracts. Other readers annotated answers and supporting evidence. We use the text of the articles and leave out figure and table images. We retain the original questions, add paragraph identifiers and use a separate finding and citation score.
+
+We take 24 distinct papers with eight affirmative answers, eight negative answers and eight questions the annotators judged unanswerable. All questions must start with a binary question form and have at least two matching annotations without dissent. A definite answer needs at least one annotated paragraph that maps to the supplied text. The serialized article must fit 20,000 characters with no line over 1,700. The [selector](papers/protocol.mjs) hashes the question IDs for a fixed order and balances distribution within each category. A correct entry needs the finding and one annotated paragraph or an explicit unknown with a null reference, plus the right routing action. A cited paragraph may be relevant without being among the annotations.
+
+First we save the answer after one checkpoint or the corresponding full conversation. Then a follow-up requests one new read of the same paper in that session. OpenCode performs the read. The model has its earlier answer and the article for revision. We retain both responses even if the revision makes the result worse. The second read is required by the protocol, so this measures recovery when prompted, not autonomous decisions to seek evidence. It also adds a model call and more input. This is a separate experiment from the original QASPER benchmark.
+
+```sh
+curl -fsSL https://qasper-dataset.s3.us-west-2.amazonaws.com/qasper-test-and-evaluator-v0.3.tgz -o "$RUN/papers.tgz"
+tar -xOf "$RUN/papers.tgz" qasper-test-v0.3.json > "$RUN/papers.json"
+node benchmarks/matched/run.mjs --binary "$BINARY" --rc1 "$RC1" --papers "$RUN/papers.json" --out "$RUN/research"
+node benchmarks/papers/score.mjs "$RUN/papers.json" "$RUN/research"
+```

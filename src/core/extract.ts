@@ -1,3 +1,4 @@
+import { reconcileDistribution } from "./distribution.js"
 import { itemId, type Turn, type Item, type Kind } from "./state.js"
 
 import { excerpts, file, readPath, type Focus, type Sampling } from "./evidence.js"
@@ -34,6 +35,8 @@ function classify(text: string, role: Turn["role"]): Kind {
     if (/\b(?:finished|completed|verified|done)\b/i.test(text)) return "reported"
     return "progress"
   }
+  if (/^(?:pause(?: here)? until|wait for) my next (?:message|prompt|reply)\.?$/i.test(text))
+    return "temporary"
   if (prohibition.test(text) && !/^use .+,? not /i.test(text)) return "prohibition"
   if (approval.test(text) && !/^(?:use|switch|replace|change) /i.test(text)) return "approval"
   if (/^for this (?:turn|reply|response) only\b/i.test(text)) return "temporary"
@@ -177,6 +180,7 @@ export function reconcile(items: Item[], incoming: Item) {
         old.changedBy = incoming.id
       }
     }
+    reconcileDistribution(items, incoming)
     retireDescription(items, incoming)
     const change = incoming.kind === "correction" ? replacement(incoming) : undefined
     if (change) {

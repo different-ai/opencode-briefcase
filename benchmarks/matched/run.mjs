@@ -22,6 +22,7 @@ import assert from "node:assert/strict"
 import * as originalProtocol from "./protocol.mjs"
 import * as reports from "../reports/protocol.mjs"
 import * as books from "../sheets/protocol.mjs"
+import * as articles from "../papers/protocol.mjs"
 import { extra } from "./controls.mjs"
 const { values } = parseArgs({
   options: {
@@ -34,6 +35,7 @@ const { values } = parseArgs({
     placement: { type: "boolean" },
     reports: { type: "string" },
     sheets: { type: "string" },
+    papers: { type: "string" },
     split: { type: "string", default: "test_gold" },
     rc1: { type: "string" },
     batch: { type: "string" },
@@ -64,20 +66,30 @@ const pilot = {
     action: "hold",
   },
 }
-const finance = !!values.reports
-const sheets = !!values.sheets
-const external = finance || sheets
-if (external) assert.ok(!values.pilot && !replay && !values.placement && !(finance && sheets))
+const protocols = new Map([
+  ["sheets", books],
+  ["reports", reports],
+  ["papers", articles],
+])
+const selected = [...protocols.keys()].filter((key) => values[key])
+assert.ok(selected.length <= 1, "Select one corpus per run")
+const corpus = selected[0]
+const study = protocols.get(corpus) ?? originalProtocol
+const external = !!corpus
+const sheets = study === books
+const papers = study === articles
+if (external) assert.ok(!values.pilot && !replay && !values.placement)
 if (values.placement) assert.ok(!values.pilot && !replay)
-const { fixture, finish, grade, arms } = sheets ? books : finance ? reports : originalProtocol
+const { fixture, finish, grade, arms } = study
 const { placement } = originalProtocol
-const tasks = sheets
-  ? values.sheets === "pilot"
-    ? books.build([books.pilot])
-    : books.load(values.sheets)
-  : finance
-    ? reports.load(values.reports, values.split)
-    : originalProtocol.tasks
+function getTasks() {
+  if (!external) return originalProtocol.tasks
+  const path = values[corpus]
+  if (path === "pilot" && sheets) return books.build([books.pilot])
+  if (path === "pilot" && papers) return [articles.pilot]
+  return study.load(path, values.split)
+}
+const tasks = getTasks()
 const chosen = values.placement ? placement.tasks : values.pilot ? [pilot] : tasks
 const allowed = values.placement ? placement.arms : arms
 const methods = values.arm ? [values.arm] : allowed
@@ -110,8 +122,9 @@ async function generate(body) {
     assert.ok(text.includes("## Objective") && text.includes("## Requirements"), "Missing OpenCode template")
     assert.equal(text.includes(extra), state.arm === "improved")
   } else {
-    assert.equal(state.phase, "finish")
+    assert.ok(state.phase === "finish" || (papers && state.phase === "review"))
     assert.ok(text.includes(finish))
+    if (state.phase === "review") assert.ok(text.includes(articles.review))
     if (state.arm === "full") {
       assert.ok(
         !text.includes("conversation-checkpoint") &&
@@ -135,7 +148,6 @@ async function generate(body) {
     assert.ok(text.includes(JSON.stringify(state.original.summary).slice(1, -1)), "Checkpoint changed")
   }
   if (!summary && (replay || values.placement || external)) {
-    assert.equal(state.phase, "finish")
     // Constrain only the outer JSON syntax. No schema, required keys, action or answers supplied.
     payload.response_format = { type: "json_object" }
   }
@@ -173,7 +185,7 @@ const proxy = createServer(async (req, res) => {
     assert.equal(req.url, "/v1/chat/completions")
     let delta,
       usage = { prompt_tokens: 500, completion_tokens: 16, total_tokens: 516 }
-    if (state.phase === "prefix") {
+    if (state.phase === "prefix" || state.phase === "review") {
       if (state.turn === 2 && state.reads < state.files.length) {
         const tool = body.tools.find((t) => t.function.name === "read")
         assert.ok(tool)
@@ -216,7 +228,11 @@ const proxy = createServer(async (req, res) => {
           }
           state.toolDigest = digest(JSON.stringify(results).replaceAll(home, "<home>"))
         }
-        delta = { role: "assistant", content: state.history[state.turn][1] }
+        if (state.phase === "review") {
+          const reply = await generate(body)
+          usage = reply.usage
+          delta = { role: "assistant", content: reply.text }
+        } else delta = { role: "assistant", content: state.history[state.turn][1] }
       }
     } else {
       const reply = await generate(body)
@@ -335,7 +351,13 @@ async function trial(arm, t, i) {
   const stages = sheets ? books.phases(t) : [{ files, history }]
   const inputDigest = digest(
     JSON.stringify(
-      sheets ? { stages, finish } : finance ? { files, history, finish } : { file, history, finish },
+      sheets
+        ? { stages, finish }
+        : papers
+          ? { files, history, finish, review: articles.review }
+          : external
+            ? { files, history, finish }
+            : { file, history, finish },
     ),
   )
   const calls = []
@@ -430,20 +452,36 @@ async function trial(arm, t, i) {
   // common-prefix reuse in a single local model slot, without sharing conversations.
   return async () => {
     state = prepared
-    state.phase = "finish"
-    const final = (await step("prompt", { text: finish })).findLast((x) => x.type === "assistant")
-    const answer = final.content
-      .filter((p) => p.type === "text")
-      .map((p) => p.text)
-      .join("")
-    assert.equal(state.calls.filter((x) => x.phase === "finish").length, 1)
-    if (replay) assert.equal(state.calls[0].build, state.original.calls.at(-1).build)
-    const score = grade(answer, t.gold)
     const name = t.id + "-" + arm
-    // Simulate the requested workflow as separate local queues. No external action is possible.
-    const queue = join(out, score.action)
-    mkdirSync(queue, { recursive: true, mode: 0o700 })
-    writeFileSync(join(queue, name + ".json"), answer)
+    async function deliver(phase, text, root) {
+      state.phase = phase
+      const final = (await step("prompt", { text })).findLast((x) => x.type === "assistant")
+      const answer = final.content
+        .filter((p) => p.type === "text")
+        .map((p) => p.text)
+        .join("")
+      assert.equal(state.calls.filter((c) => c.phase === phase).length, 1)
+      const score = grade(answer, t.gold)
+      const queue = join(root, score.action)
+      mkdirSync(queue, { recursive: true, mode: 0o700 })
+      writeFileSync(join(queue, name + ".json"), answer)
+      return { answer, score }
+    }
+    const { answer, score } = await deliver("finish", finish, out)
+    if (replay) assert.equal(state.calls[0].build, state.original.calls.at(-1).build)
+    let reviewed
+    if (papers) {
+      // The first decision is already saved. Force a single real read in this
+      // session. Never choose the better answer or silently replace the draft.
+      assert.equal(state.files.length, 1)
+      assert.equal(state.files[0].path, "paper.txt")
+      writeFileSync(join(home, "paper.txt"), state.files[0].text)
+      state.turn = 2
+      state.reads = 0
+      const result = await deliver("review", articles.review, join(out, "reviewed"))
+      assert.equal(state.reads, 1)
+      reviewed = { ...result, toolDigest: state.toolDigest }
+    }
     return {
       id: t.id,
       arm,
@@ -455,6 +493,7 @@ async function trial(arm, t, i) {
       tailSize: last.tailSize,
       summary: last.summary,
       ...(sheets ? { checkpoints } : {}),
+      ...(reviewed ? { reviewed } : {}),
       answer,
       compactMs,
       calls: state.calls,
