@@ -142,7 +142,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!dataset)
     throw Error("Pass the pinned TAT-QA test file, then optionally the raw run directory and --export")
   const tasks = load(dataset)
-  const rows = dir ? collect(dir, tasks) : read(new URL("./results.json", import.meta.url))
+  const rows = dir
+    ? collect(dir, tasks)
+    : readFileSync(new URL("./results.jsonl", import.meta.url), "utf8")
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line))
   const result = summarize(rows, tasks)
-  console.log(JSON.stringify(mode === "--export" ? rows : result, null, 2))
+  console.log(
+    mode === "--export" ? rows.map((row) => JSON.stringify(row)).join("\n") : JSON.stringify(result, null, 2),
+  )
 }

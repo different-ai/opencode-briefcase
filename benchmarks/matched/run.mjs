@@ -21,6 +21,7 @@ import { parseArgs } from "node:util"
 import assert from "node:assert/strict"
 import * as originalProtocol from "./protocol.mjs"
 import * as reports from "../reports/protocol.mjs"
+import * as books from "../sheets/protocol.mjs"
 import { extra } from "./controls.mjs"
 const { values } = parseArgs({
   options: {
@@ -31,6 +32,7 @@ const { values } = parseArgs({
     pilot: { type: "boolean" },
     placement: { type: "boolean" },
     reports: { type: "string" },
+    sheets: { type: "string" },
     split: { type: "string", default: "test_gold" },
     rc1: { type: "string" },
     batch: { type: "string" },
@@ -62,11 +64,19 @@ const pilot = {
   },
 }
 const finance = !!values.reports
-if (finance) assert.ok(!values.pilot && !replay && !values.placement)
+const sheets = !!values.sheets
+const external = finance || sheets
+if (external) assert.ok(!values.pilot && !replay && !values.placement && !(finance && sheets))
 if (values.placement) assert.ok(!values.pilot && !replay)
-const { fixture, finish, grade, arms } = finance ? reports : originalProtocol
+const { fixture, finish, grade, arms } = sheets ? books : finance ? reports : originalProtocol
 const { placement } = originalProtocol
-const tasks = finance ? reports.load(values.reports, values.split) : originalProtocol.tasks
+const tasks = sheets
+  ? values.sheets === "pilot"
+    ? books.build([books.pilot])
+    : books.load(values.sheets)
+  : finance
+    ? reports.load(values.reports, values.split)
+    : originalProtocol.tasks
 const chosen = values.placement ? placement.tasks : values.pilot ? [pilot] : tasks
 const allowed = values.placement ? placement.arms : arms
 const methods = values.arm ? [values.arm] : allowed
@@ -105,7 +115,7 @@ async function generate(body) {
         !text.includes("conversation-checkpoint") &&
           text.includes(JSON.stringify(state.task.question).slice(1, -1)),
       )
-      assert.equal(body.messages.filter((m) => m.role === "tool").length, state.reads)
+      assert.equal(body.messages.filter((m) => m.role === "tool").length, state.totalReads)
     } else assert.ok(text.includes("conversation-checkpoint"))
   }
   const start = performance.now()
@@ -122,7 +132,7 @@ async function generate(body) {
     assert.equal(state.phase, "finish")
     assert.ok(text.includes(JSON.stringify(state.original.summary).slice(1, -1)), "Checkpoint changed")
   }
-  if (!summary && (replay || values.placement || finance)) {
+  if (!summary && (replay || values.placement || external)) {
     assert.equal(state.phase, "finish")
     // Constrain only the outer JSON syntax. No schema, required keys, action or answers supplied.
     payload.response_format = { type: "json_object" }
@@ -164,12 +174,13 @@ const proxy = createServer(async (req, res) => {
         const tool = body.tools.find((t) => t.function.name === "read")
         assert.ok(tool)
         state.reads++
+        state.totalReads++
         delta = {
           role: "assistant",
           tool_calls: [
             {
               index: 0,
-              id: "copy" + state.reads,
+              id: "copy" + state.totalReads,
               type: "function",
               function: {
                 name: "read",
@@ -180,12 +191,14 @@ const proxy = createServer(async (req, res) => {
         }
       } else {
         if (state.turn === 2) {
-          const results = body.messages.filter((m) => m.role === "tool")
+          const seen = body.messages.filter((m) => m.role === "tool")
+          assert.equal(seen.length, state.arm === "full" ? state.totalReads : state.files.length)
+          const results = seen.slice(-state.files.length)
           assert.equal(results.length, state.files.length)
           for (const [index, result] of results.entries()) {
             const current = state.files[index]
             assert.ok(JSON.stringify(result).includes(current.path), "File not delivered")
-            if (finance) {
+            if (external) {
               const evidence = JSON.stringify(result)
               const rows = current.text
                 .split("\n")
@@ -269,7 +282,7 @@ async function start(arm, baseURL) {
           : [{ package: home + "/controls", options: { method: arm } }]
   const config = {
     plugins,
-    ...(finance ? { compaction: { keep: { tokens: 28 } } } : {}),
+    ...(external ? { compaction: { keep: { tokens: 28 } } } : {}),
     model: "local/qwen-local",
     providers: {
       local: {
@@ -315,13 +328,16 @@ async function trial(arm, t, i) {
       { path: "register.txt", text: file },
     ],
   } = fixture(t, i)
-  // The work directory is unique to this invocation. Keep only this case's files.
-  for (const f of state?.files ?? []) rmSync(join(home, f.path), { force: true })
-  state = { arm, task: t, history, files, phase: "prefix", turn: 0, reads: 0, calls: [] }
-  for (const f of files) {
-    assert.match(f.path, /^[a-z0-9-]+\.txt$/)
-    writeFileSync(join(home, f.path), f.text)
-  }
+  const stages = sheets ? books.phases(t) : [{ files, history }]
+  const inputDigest = digest(
+    JSON.stringify(
+      sheets ? { stages, finish } : finance ? { files, history, finish } : { file, history, finish },
+    ),
+  )
+  const calls = []
+  const checkpoints = []
+  let totalReads = 0
+  let compactMs = 0
   const session = "session/" + (await api("session", { title: "Evaluation", model })).id + "/"
   async function step(kind, data) {
     await api(session + kind, data)
@@ -332,60 +348,79 @@ async function trial(arm, t, i) {
     if (error) throw Error(JSON.stringify(error.error).slice(0, 300))
     return rows
   }
-  for (const [i, [text]] of history.entries()) {
-    state.turn = i
-    await step("prompt", { text })
+  for (const { history, files } of stages) {
+    for (const f of state?.files ?? []) rmSync(join(home, f.path), { force: true })
+    state = { arm, task: t, history, files, phase: "prefix", turn: 0, reads: 0, totalReads, calls }
+    for (const f of files) {
+      assert.match(f.path, /^[a-z0-9-]+\.txt$/)
+      writeFileSync(join(home, f.path), f.text)
+    }
+    for (const [i, [text]] of history.entries()) {
+      state.turn = i
+      await step("prompt", { text })
+    }
+    assert.equal(state.reads, files.length)
+    totalReads = state.totalReads
+    if (replay) {
+      const original = JSON.parse(readFileSync(join(replay, t.id + "-" + arm + ".json"), "utf8"))
+      assert.equal(original.id, t.id)
+      assert.equal(original.arm, arm)
+      assert.equal(original.version, version)
+      assert.equal(original.inputDigest, inputDigest)
+      assert.equal(original.toolDigest, state.toolDigest)
+      assert.ok(!original.replay && original.summary)
+      state.original = original
+      writeFileSync(home + "/controls/checkpoint.txt", original.summary)
+    }
+    state.phase = "compact"
+    const before = calls.length
+    const start = performance.now()
+    const checkpoint =
+      arm === "full"
+        ? { status: "completed", summary: "" }
+        : (await step("compact", {})).findLast((x) => x.type === "compaction")
+    compactMs += Math.round(performance.now() - start)
+    assert.equal(checkpoint?.status, "completed", JSON.stringify(checkpoint)?.slice(0, 350))
+    if (replay) {
+      assert.equal(checkpoint.metadata?.control, "replay")
+      assert.equal(checkpoint.summary, state.original.summary)
+      assert.equal(state.calls.length, 0)
+    } else {
+      assert.equal(!!checkpoint.metadata?.briefcase, arm === "briefcase" || arm === "rc1")
+      if (arm === "rc1") assert.equal(checkpoint.metadata.briefcase.state.version, 1)
+      if (external && arm === "briefcase") assert.equal(checkpoint.metadata.briefcase.state.version, 2)
+      assert.equal(checkpoint.metadata?.control === "prune", arm === "prune")
+      assert.equal(calls.length > before, arm === "opencode" || arm === "improved")
+    }
+    const recent = checkpoint.metadata?.recent ?? ""
+    if (replay) assert.equal(digest(recent), state.original.tailDigest)
+    if (external) {
+      // A kept answer-bearing turn or an extra file read invalidates the comparison.
+      assert.ok(
+        history
+          .slice(0, -1)
+          .flat()
+          .every((s) => !recent.includes(s)),
+      )
+      assert.ok(files.every((f) => !recent.includes(f.path)))
+    } else
+      assert.ok(
+        !recent.includes(t.record) &&
+          !recent.includes(t.revision) &&
+          !recent.includes(t.boundary) &&
+          !recent.includes(t.brief),
+      )
+    if (arm !== "full") assert.ok(checkpoint.summary && !checkpoints.some((row) => row.id === checkpoint.id))
+    checkpoints.push({
+      id: checkpoint.id,
+      toolDigest: state.toolDigest,
+      tailDigest: digest(recent),
+      tailSize: recent.length,
+      summary: checkpoint.summary,
+      calls: calls.length - before,
+    })
   }
-  assert.equal(state.reads, files.length)
-  const inputDigest = digest(JSON.stringify(finance ? { files, history, finish } : { file, history, finish }))
-  if (replay) {
-    const original = JSON.parse(readFileSync(join(replay, t.id + "-" + arm + ".json"), "utf8"))
-    assert.equal(original.id, t.id)
-    assert.equal(original.arm, arm)
-    assert.equal(original.version, version)
-    assert.equal(original.inputDigest, inputDigest)
-    assert.equal(original.toolDigest, state.toolDigest)
-    assert.ok(!original.replay && original.summary)
-    state.original = original
-    writeFileSync(home + "/controls/checkpoint.txt", original.summary)
-  }
-  state.phase = "compact"
-  const start = performance.now()
-  const checkpoint =
-    arm === "full"
-      ? { status: "completed", summary: "" }
-      : (await step("compact", {})).findLast((x) => x.type === "compaction")
-  const compactMs = Math.round(performance.now() - start)
-  assert.equal(checkpoint?.status, "completed", JSON.stringify(checkpoint)?.slice(0, 350))
-  if (replay) {
-    assert.equal(checkpoint.metadata?.control, "replay")
-    assert.equal(checkpoint.summary, state.original.summary)
-    assert.equal(state.calls.length, 0)
-  } else {
-    assert.equal(!!checkpoint.metadata?.briefcase, arm === "briefcase" || arm === "rc1")
-    if (arm === "rc1") assert.equal(checkpoint.metadata.briefcase.state.version, 1)
-    if (finance && arm === "briefcase") assert.equal(checkpoint.metadata.briefcase.state.version, 2)
-    assert.equal(checkpoint.metadata?.control === "prune", arm === "prune")
-    assert.equal(state.calls.length > 0, arm === "opencode" || arm === "improved")
-  }
-  const recent = checkpoint.metadata?.recent ?? ""
-  if (replay) assert.equal(digest(recent), state.original.tailDigest)
-  if (finance) {
-    // A kept answer-bearing turn or an extra file read invalidates the comparison.
-    assert.ok(
-      history
-        .slice(0, -1)
-        .flat()
-        .every((s) => !recent.includes(s)),
-    )
-    assert.ok(files.every((f) => !recent.includes(f.path)))
-  } else
-    assert.ok(
-      !recent.includes(t.record) &&
-        !recent.includes(t.revision) &&
-        !recent.includes(t.boundary) &&
-        !recent.includes(t.brief),
-    )
+  const last = checkpoints.at(-1)
   const prepared = state
   // Process all checkpoints for one arm before the continuations. This allows exact
   // common-prefix reuse in a single local model slot, without sharing conversations.
@@ -411,10 +446,11 @@ async function trial(arm, t, i) {
       version,
       inputDigest,
       ...(replay ? { replay: true } : {}),
-      toolDigest: state.toolDigest,
-      tailDigest: digest(recent),
-      tailSize: recent.length,
-      summary: checkpoint.summary,
+      toolDigest: last.toolDigest,
+      tailDigest: last.tailDigest,
+      tailSize: last.tailSize,
+      summary: last.summary,
+      ...(sheets ? { checkpoints } : {}),
       answer,
       compactMs,
       calls: state.calls,
