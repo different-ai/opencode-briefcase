@@ -45,7 +45,7 @@
     "benchmark:scale": "node benchmarks/scale.mjs",
     "benchmark:papers": "node benchmarks/papers/score.mjs",
     "benchmark:iterations": "node benchmarks/matched/iterations.mjs",
-    "format:check": "prettier --check src tests benchmarks/*.mjs benchmarks/matched/*.mjs benchmarks/matched/*.json benchmarks/reports/*.mjs benchmarks/sheets/*.mjs benchmarks/papers/*.mjs examples/*.mjs"
+    "format:check": "prettier --check src tests benchmarks/*.mjs benchmarks/matched/*.mjs benchmarks/matched/*.json benchmarks/reports/*.mjs benchmarks/sheets/*.mjs benchmarks/papers/*.mjs benchmarks/vintages/*.mjs examples/*.mjs"
   },
   "engines": {
     "node": ">=22"

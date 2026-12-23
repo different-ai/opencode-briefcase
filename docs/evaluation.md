@@ -2,7 +2,7 @@
 
 For actual model-generated documents, compliance decisions and the four-way comparison with stock OpenCode, see the [matched local model evaluation](matched-model.md).
 
-This report covers Briefcase 0.1.0-rc.1, synthetic data and local deterministic scoring. **No generative model or LLM judge was used for quality measurement.** Separate [runtime tests](opencode-integration.md#compatibility) use the released OpenCode binaries with a scripted provider. A passing runtime check means the integration worked.
+The original report covers Briefcase 0.1.0-rc.1, with a separate rc.2 replication below. Both use synthetic data and local deterministic scoring. **No generative model or LLM judge was used for quality measurement.** Separate [runtime tests](opencode-integration.md#compatibility) use the released OpenCode binaries with a scripted provider. A passing runtime check means the integration worked.
 
 ## Reproduce
 
@@ -33,7 +33,13 @@ Split each history into 1, 3 or 5 consecutive chunks of roughly equal message co
 - **Values** checks exact presence of expected values, including units or formulas. **Sources** also requires the original source ID and the full evidence line. **Docs** checks exact document identifiers. These are positive presence tests. They do not rule out contradictory claims, establish source authority or score real arithmetic.
 - **Open** counts the retained question. **Next** checks for the annotated action in an assistant next-step line. The [routing slip](../benchmarks/handoff.mjs) separately reads just the rendered text, using a small fixed grammar to fill in the revised choice, a hold flag, the next action and the open question. All four must match for success. A hold is a conservative textual trigger. This consumer tests a narrow downstream use, not actual model compliance or successful delivery.
 
-## Fixed-target results
+## Replication on rc.2
+
+On [the frozen build](https://github.com/different-ai/opencode-briefcase/tree/8f16ebc9b2e85a7e0055343c54ac1693fea9b4f9) using Node 24.11.1 on macOS arm64, all three checkpoint schedules retained 48/49 exact active spans, 10/10 holds, 14/14 values with sources, 12/12 documents and 12/12 review flags. All three produced 3,219 estimated output tokens from 275,917. The slip passed 9/10 and the exact update metric passed 11/12. The classifier now retires the earlier theme and flags the matrix in customer research. It still splits a single expected instruction into two spans and the slip does not parse that correction form. We kept the scorer unchanged.
+
+At five cycles without noise the new build expanded 1,184 estimates to 2,339. The 180-token target retained 6/14 values, 3/12 exact updates and only 5/10 slips. The original build did better on two of those three metrics. Reducing the target to fit a tiny window can hurt even when active user text fits. Neither of these runs used inference.
+
+## Fixed-target results for rc.1
 
 Ten histories total 275,917 estimated input tokens. Each cell shows successes over opportunities. No fallbacks occurred at this target. All methods retained 10/10 question texts and 10/10 next actions. The questions and action lines were placed late, making these relatively easy.
 

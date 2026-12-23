@@ -101,7 +101,7 @@ function matched(rows) {
   }
   return result
 }
-function metrics(rows, review = false) {
+export function metrics(rows, review = false) {
   const support = review ? [] : rows.filter((r) => r.support)
   const outcomes = rows.map((r) => (review ? r.revision : r.score))
   const calls = rows.flatMap((r) => r.calls.filter((c) => (c.phase === "review") === review))

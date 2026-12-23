@@ -22,6 +22,7 @@ import assert from "node:assert/strict"
 import * as originalProtocol from "./protocol.mjs"
 import * as reports from "../reports/protocol.mjs"
 import * as books from "../sheets/protocol.mjs"
+import * as vintages from "../vintages/protocol.mjs"
 import * as articles from "../papers/protocol.mjs"
 import { extra } from "./controls.mjs"
 const { values } = parseArgs({
@@ -35,6 +36,8 @@ const { values } = parseArgs({
     placement: { type: "boolean" },
     reports: { type: "string" },
     sheets: { type: "string" },
+    vintages: { type: "string" },
+    previous: { type: "string" },
     papers: { type: "string" },
     split: { type: "string", default: "test_gold" },
     rc1: { type: "string" },
@@ -70,6 +73,7 @@ const protocols = new Map([
   ["sheets", books],
   ["reports", reports],
   ["papers", articles],
+  ["vintages", vintages],
 ])
 const selected = [...protocols.keys()].filter((key) => values[key])
 assert.ok(selected.length <= 1, "Select one corpus per run")
@@ -78,6 +82,7 @@ const study = protocols.get(corpus) ?? originalProtocol
 const external = !!corpus
 const sheets = study === books
 const papers = study === articles
+const multiple = sheets || study === vintages
 if (external) assert.ok(!values.pilot && !replay && !values.placement)
 if (values.placement) assert.ok(!values.pilot && !replay)
 const { fixture, finish, grade, arms } = study
@@ -87,6 +92,7 @@ function getTasks() {
   const path = values[corpus]
   if (path === "pilot" && sheets) return books.build([books.pilot])
   if (path === "pilot" && papers) return [articles.pilot]
+  if (path === "pilot" && study === vintages) return [vintages.pilot]
   return study.load(path, values.split)
 }
 const tasks = getTasks()
@@ -95,6 +101,8 @@ const allowed = values.placement ? placement.arms : arms
 const methods = values.arm ? [values.arm] : allowed
 assert.ok(methods.every((a) => allowed.includes(a)))
 if (methods.includes("rc1")) assert.ok(values.rc1, "Pass the rc.1 tarball with --rc1")
+if (methods.includes("previous"))
+  assert.ok(values.previous, "Pass the frozen reference tarball with --previous")
 const [startAt, stopAt] = values.batch ? values.batch.split(":").map(Number) : [0, chosen.length]
 assert.ok(
   Number.isInteger(startAt) &&
@@ -293,7 +301,7 @@ async function start(arm, baseURL) {
   reserve.close()
   const plugins = replay
     ? [{ package: home + "/controls", options: { method: "replay" } }]
-    : arm === "rc1"
+    : arm === "rc1" || arm === "previous"
       ? [home + "/legacy/node_modules/opencode-briefcase"]
       : arm === "opencode" || arm === "full"
         ? []
@@ -348,10 +356,10 @@ async function trial(arm, t, i) {
       { path: "register.txt", text: file },
     ],
   } = fixture(t, i)
-  const stages = sheets ? books.phases(t) : [{ files, history }]
+  const stages = multiple ? study.phases(t) : [{ files, history }]
   const inputDigest = digest(
     JSON.stringify(
-      sheets
+      multiple
         ? { stages, finish }
         : papers
           ? { files, history, finish, review: articles.review }
@@ -412,9 +420,10 @@ async function trial(arm, t, i) {
       assert.equal(checkpoint.summary, state.original.summary)
       assert.equal(state.calls.length, 0)
     } else {
-      assert.equal(!!checkpoint.metadata?.briefcase, arm === "briefcase" || arm === "rc1")
+      assert.equal(!!checkpoint.metadata?.briefcase, ["briefcase", "previous", "rc1"].includes(arm))
       if (arm === "rc1") assert.equal(checkpoint.metadata.briefcase.state.version, 1)
-      if (external && arm === "briefcase") assert.equal(checkpoint.metadata.briefcase.state.version, 2)
+      if (external && ["briefcase", "previous"].includes(arm))
+        assert.equal(checkpoint.metadata.briefcase.state.version, 2)
       assert.equal(checkpoint.metadata?.control === "prune", arm === "prune")
       assert.equal(calls.length > before, arm === "opencode" || arm === "improved")
     }
@@ -492,7 +501,7 @@ async function trial(arm, t, i) {
       tailDigest: last.tailDigest,
       tailSize: last.tailSize,
       summary: last.summary,
-      ...(sheets ? { checkpoints } : {}),
+      ...(multiple ? { checkpoints } : {}),
       ...(reviewed ? { reviewed } : {}),
       answer,
       compactMs,
@@ -516,7 +525,7 @@ try {
     "--offline",
     join(home, archive),
   ])
-  if (methods.includes("rc1"))
+  if (methods.includes("rc1") || methods.includes("previous"))
     execFileSync("npm", [
       "install",
       "--prefix",
@@ -525,7 +534,7 @@ try {
       "--no-fund",
       "--no-audit",
       "--offline",
-      realpathSync(values.rc1),
+      realpathSync(methods.includes("rc1") ? values.rc1 : values.previous),
     ])
   mkdirSync(home + "/controls")
   copyFileSync(new URL("./controls.mjs", import.meta.url), home + "/controls/index.js")

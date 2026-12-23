@@ -96,9 +96,9 @@ On the same twelve assignments at three source positions, [development experimen
 
 ### Offline retention tests
 
-After five compactions on ten synthetic tool-heavy histories, rc.1 retained 48/49 exact active statements, 10/10 holds and 14/14 keyed values with their sources. It labeled 11/12 corrections. A small program reading the rendered result completed 9/10 handoffs, tied with full history and simple tool pruning.
+After five compactions on ten synthetic tool-heavy histories, rc.2 retained 48/49 exact active statements, 10/10 holds and 14/14 keyed values with their sources. It labeled 11/12 corrections. A small program reading the rendered result completed 9/10 handoffs, tied with full history and simple tool pruning.
 
-The stress histories shrank from 275,917 to 3,424 estimated tokens in total. Simple pruning was smaller at 2,198 and retained 7/14 keyed values. On short histories without the generated noise Briefcase **expanded** the text from 1,184 to 2,377 estimates. These are structural measurements. No model-quality, provider-cost or cache-hit improvement has been established.
+The stress histories shrank from 275,917 to 3,219 estimated tokens in total. Simple pruning was smaller at 2,198 and retained 7/14 keyed values. On short histories without the generated noise Briefcase **expanded** the text from 1,184 to 2,339 estimates. These are structural measurements. No model-quality, provider-cost or cache-hit improvement has been established.
 
 The English-language rules can miss implicit changes, nested quotes and ambiguous corrections. Evidence selection can drop a useful row. A background checkpoint may cover only a prefix. Read the retained tail before relying on a decision. Briefcase cannot recover a deleted file or enforce a prohibition.
 
