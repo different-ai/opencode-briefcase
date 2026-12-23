@@ -33,4 +33,4 @@ Briefcase keeps a separate collection of user spans. The corresponding [experime
 3. Scoring evidence by type and relevance will preserve more useful citations per token than retaining document heads. Vary the position of answer-bearing lines, include near-duplicate versions and require exact answer plus source.
 4. A small static reminder may help before compaction. Randomize reminder placement, measure actual cached and uncached input, and compare time to a correct deliverable.
 
-These are design hypotheses. The first results cover synthetic structural retention and runtime behavior only. See [prior art](prior-art.md) for the implementation survey.
+These are design hypotheses. The [matched evaluation](matched-model.md) extends the structural results to reader-facing documents and approval decisions. It shows that retaining the source row alone can still leave the model using an obsolete draft. Isolating the contribution of a single constraint requires additional controls. See [prior art](prior-art.md) for the implementation survey.

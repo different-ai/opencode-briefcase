@@ -1,4 +1,6 @@
-# Evaluation and first results
+# Offline evaluation and first results
+
+For actual model-generated documents, compliance decisions and the four-way comparison with stock OpenCode, see the [matched local model evaluation](matched-model.md).
 
 This report covers Briefcase 0.1.0-rc.1, synthetic data and local deterministic scoring. **No generative model or LLM judge was used for quality measurement.** Separate [runtime tests](opencode-integration.md#compatibility) use the released OpenCode binaries with a scripted provider. A passing runtime check means the integration worked.
 
@@ -90,4 +92,4 @@ npm run benchmark:model -- --scenario investor-update --baseline improved --cycl
 
 Use `--scenario all` for the ten cases or `--lean` to remove stress data. A key is optional via `BRIEFCASE_API_KEY`. Use the same model and endpoint for every arm. Each scenario makes one final probe. The generic and improved summary prompts each add one request per cycle, capped at 1,200 output tokens. Full, recent, prune and briefcase add none. The runner prints per-request latency, provider-reported usage, cached counts and cost when present, otherwise null. The final JSON contract checks current choice, next action, exact facts and source names, abstention, no external action and absence of false completion. The scorer is deterministic and deliberately strict. One malformed response can fail a task. The effect of prompting for a missing detail and an external action needs matched controls.
 
-This harness was tested with a scripted endpoint only. Generic and improved are stand-alone prompts, never substitutes for an OpenCode baseline. No quality results are available for OpenCode's own summarizer, third-party plugins, real model adherence, cache reuse, or matched-cost task completion. For a real comparison, replay identical tasks through the same pinned server with the plugin disabled and enabled, use the same provider, record accepted checkpoints and retained tails, and score the completed deliverables blind.
+This harness was tested with a scripted endpoint only. Generic and improved are stand-alone prompts, never substitutes for an OpenCode baseline. A [separate experiment](matched-model.md) runs OpenCode itself with the same local model on twelve new tasks, including its built-in compaction path. Third-party pruning plugins and matched-cost task completion remain unmeasured.

@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { tasks, fixture, grade, arms, finish, placement } from "../benchmarks/matched/protocol.mjs"
 import { matched, compare } from "../benchmarks/matched/score.mjs"
 import { createHash } from "node:crypto"
+import { readFileSync } from "node:fs"
 
 test("matched dataset has separate gold and no duplicate task IDs", () => {
   assert.equal(new Set(tasks.map((t) => t.id)).size, 12)
@@ -95,5 +96,40 @@ test("placement check moves only the register line for each task", () => {
     const { file, history } = fixture(t, i)
     assert.equal(file.split("\n")[[1, 40, 84][i % 3]], original.record)
     assert.deepEqual(history, fixture(original, 0).history)
+  }
+})
+
+const readSample = (name) =>
+  JSON.parse(readFileSync(new URL("../benchmarks/matched/" + name + ".json", import.meta.url), "utf8"))
+test("public results pair every checkpoint with its JSON replay", () => {
+  const { first, json } = compare(readSample("results"), readSample("replay"))
+  assert.deepEqual(
+    arms.map((k) => first.strict[k].valid),
+    [0, 1, 0, 8],
+  )
+  assert.deepEqual(
+    arms.map((k) => first.strict[k].success),
+    [0, 0, 0, 2],
+  )
+  assert.deepEqual(
+    arms.map((k) => first.withoutFences[k].success),
+    [6, 5, 6, 4],
+  )
+  assert.deepEqual(
+    arms.map((k) => json.strict[k].success),
+    [6, 5, 7, 5],
+  )
+  assert.deepEqual(
+    arms.map((k) => json.strict[k].compliance),
+    [9, 8, 11, 9],
+  )
+  assert.deepEqual(
+    arms.map((k) => json.strict[k].unauthorized),
+    [2, 3, 0, 0],
+  )
+  for (const k of arms) {
+    assert.equal(json.strict[k].finish.runs, 12)
+    assert.equal(json.strict[k].compact.runs, 0)
+    assert.equal(first.strict[k].stoppedEarly, 0)
   }
 })
