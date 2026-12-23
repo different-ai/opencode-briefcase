@@ -32,7 +32,7 @@ function order(rows, key) {
     .map((x) => x[1])
 }
 // Wrap only long runs to stay below the runtime's per-line read limit.
-function wrap(text) {
+export function wrap(text) {
   const chunks = []
   while (text.length > 1800) {
     const boundary = text.lastIndexOf(" ", 1800)

@@ -3,7 +3,7 @@ import unittest
 from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 
-from workbooks import cells, fill, ranges, SHEET
+from workbooks import cells, fill, ranges, verify, SHEET
 
 
 def example():
@@ -39,6 +39,33 @@ class Workbooks(unittest.TestCase):
             self.assertEqual([e.get("r") for e in root.findall(".//{*}row")], ["1", "2", "3"])
             self.assertEqual(root.find(".//{*}c[@r='C1']").get("s"), "2")
             self.assertEqual([e.text for e in root.findall(".//{*}f")], ["A1*2"])
+
+    def test_verify_checks_saved_copies_and_exact_scalar_types(self):
+        original = example()
+        expected = {"B1": True, "B2": 12.5}
+        actual = fill(original, expected)
+        verify(original, actual, expected)
+        for wrong in [{"B1": 1, "B2": 12.5}, {"B1": True, "B2": "12.5"}, {"B1": True}]:
+            with self.assertRaises(ValueError):
+                verify(original, fill(original, wrong), expected)
+        tampered = io.BytesIO()
+        with ZipFile(io.BytesIO(actual)) as source, ZipFile(tampered, "w") as target:
+            for part in source.infolist():
+                payload = source.read(part)
+                if part.filename == SHEET:
+                    payload = payload.replace(b"A1*2", b"A1+20")
+                target.writestr(part, payload)
+        self.assertEqual(cells(tampered.getvalue()), cells(actual))
+        with self.assertRaises(ValueError):
+            verify(original, tampered.getvalue(), expected)
+
+    def test_verify_rejects_unrelated_sheet_parts(self):
+        initial = example()
+        changed = io.BytesIO(fill(initial, {"B2": "ok"}))
+        with ZipFile(changed, "a") as z:
+            z.writestr("xl/worksheets/sheet2.xml", b"<sheet/>")
+        with self.assertRaises(ValueError):
+            verify(initial, changed.getvalue(), {"B2": "ok"})
 
     def test_refuse_overwrites_and_invalid_addresses(self):
         for values in [{"A1": 4}, {"ZZZ999999999": "hi"}, {"B2": float('inf')}, {"A2": []}]:

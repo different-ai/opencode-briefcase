@@ -131,12 +131,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [path, dir, mode] = process.argv.slice(2)
   if (!path) throw Error("Pass the prepared JSON file followed by an optional run directory and --export")
   const tasks = load(path)
-  const rows = dir
-    ? collect(dir, tasks)
-    : readFileSync(new URL("./results.jsonl", import.meta.url), "utf8")
-        .trim()
-        .split("\n")
-        .map((s) => JSON.parse(s))
+  const rows =
+    dir && dir !== "--granite"
+      ? collect(dir, tasks)
+      : readFileSync(new URL(dir ? "./granite.jsonl" : "./results.jsonl", import.meta.url), "utf8")
+          .trim()
+          .split("\n")
+          .map((s) => JSON.parse(s))
   const summary = summarize(rows, tasks)
   console.log(
     mode === "--export" ? rows.map((r) => JSON.stringify(r)).join("\n") : JSON.stringify(summary, null, 2),

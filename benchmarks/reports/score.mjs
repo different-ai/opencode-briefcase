@@ -190,12 +190,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!dataset)
     throw Error("Pass the pinned TAT-QA test file, then optionally the raw run directory and --export")
   const tasks = load(dataset)
-  const rows = dir
-    ? collect(dir, tasks)
-    : readFileSync(new URL("./results.jsonl", import.meta.url), "utf8")
-        .trim()
-        .split("\n")
-        .map((line) => JSON.parse(line))
+  const rows =
+    dir && dir !== "--granite"
+      ? collect(dir, tasks)
+      : readFileSync(new URL(dir ? "./granite.jsonl" : "./results.jsonl", import.meta.url), "utf8")
+          .trim()
+          .split("\n")
+          .map((line) => JSON.parse(line))
   const result = summarize(rows, tasks)
   console.log(
     mode === "--export" ? rows.map((row) => JSON.stringify(row)).join("\n") : JSON.stringify(result, null, 2),

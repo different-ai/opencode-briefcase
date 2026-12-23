@@ -4,7 +4,7 @@ Use a v2 release binary. The server SDK for these versions is [`@opencode/plugin
 
 ## Install and configure
 
-Build from a checkout with Node 22.12+ or 24+ and npm. In the checkout, run `npm ci --ignore-scripts` followed by `npm pack`. The prepack step builds the JS and declarations. From the project where you want to use it, install the generated tarball with `npm install --no-save --ignore-scripts /path/to/opencode-briefcase-0.1.0-rc.1.tgz`. Use the absolute directory of the installed package in the project's `opencode.json` or `opencode.jsonc`. A separate install directory also works. See [plugin loading](https://opencode.ai/docs/build/plugins/) and [configuration](https://opencode.ai/docs/config/).
+Build from a checkout with Node 22.12+ or 24+ and npm. In the checkout, run `npm ci --ignore-scripts` followed by `npm pack`. The prepack step builds the JS and declarations. From the project where you want to use it, install the generated tarball with `npm install --no-save --ignore-scripts /path/to/opencode-briefcase-0.1.0-rc.2.tgz`. Use the absolute directory of the installed package in the project's `opencode.json` or `opencode.jsonc`. A separate install directory also works. See [plugin loading](https://opencode.ai/docs/build/plugins/) and [configuration](https://opencode.ai/docs/config/).
 
 ```json
 {
@@ -51,14 +51,16 @@ A fork may remap message IDs. Item source IDs from an inherited checkpoint refer
 
 | Released binary | macOS arm64 | Linux x64 | Provider |
 | --- | --- | --- | --- |
-| 2.4.6 | 22/22 | 22/22 | Loopback Chat Completions |
-| 2.6.7 | 22/22 | 22/22 | Loopback Chat Completions |
+| 2.4.6 | 28/28 | 25/25 | Loopback Chat Completions |
+| 2.6.7 | 28/28 | 25/25 | Loopback Chat Completions |
 
-[CI evidence](https://github.com/different-ai/opencode-briefcase/actions/runs/51430892763) and [runtime test](../tests/runtime.mjs). Each test uses a fresh home, an authenticated loopback server, an offline installation of the npm tarball and real session HTTP operations. It verifies discovery via the prompt marker, configuration, a real file read, tool evidence, manual and repeated compaction, synthetic exclusion, restart, model switch, fork, revert, automatic background handoff, overflow fallback, continued use after removal and built-in compaction. Reported token pressure comes from synthetic provider usage. The test does not establish quality of generated answers, native provider support or production cache savings.
+[CI evidence](https://github.com/different-ai/opencode-briefcase/actions/runs/51460367920) and [runtime test](../tests/runtime.mjs). The local macOS runs include three optional checks for migrating an existing v1 checkpoint, preserving unchanged restrictions and reconciling a new correction after restart. The Linux job uses the current package alone. Each test uses a fresh home, an authenticated loopback server, an offline installation of the npm tarball and real session HTTP operations. It verifies discovery via the prompt marker, configuration, a real file read, tool evidence, manual and repeated compaction, synthetic exclusion, restart, model switch, fork, revert, automatic background handoff, overflow fallback, continued use after removal and built-in compaction. Reported token pressure comes from synthetic provider usage. The test does not establish quality of generated answers, native provider support or production cache savings.
 
 ```sh
 npm run build
 npm run test:runtime -- /absolute/path/to/opencode
+# Optionally include the previous package to exercise the upgrade.
+npm run test:runtime -- /absolute/path/to/opencode /path/to/opencode-briefcase-0.1.0-rc.1.tgz
 ```
 
 Mocked callbacks separately exercise parallel sessions, discarded prefixes, retries, rejected reads and native deferral. Cancellation and concurrent sessions were not stress-tested against real providers. These checks complement OpenCode's own regression tests for [2.4.6](https://github.com/anomalyco/opencode/blob/v2.4.6/packages/core/test/session-compaction.test.ts) and [2.6.7](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/test/session-compaction.test.ts).

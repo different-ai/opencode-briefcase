@@ -1,14 +1,16 @@
 # Checking the work against independent reference answers
 
-We use two public sources. The question authors did not design their questions for Briefcase. Neither corpus can tell us what was in the language model's training set. The surrounding handoff, file choices, routing instructions and checkpoint schedule are controlled experiments. They do not measure production adoption or user satisfaction.
+We use three public sources. The question authors did not design their questions for Briefcase. The public data cannot tell us what was in the language model's training set. The surrounding handoff, file choices, routing instructions and checkpoint schedule are controlled experiments. They do not measure production adoption or user satisfaction.
 
 ## What counts as success
 
 **Reports.** All answer values, scale, exact current filename and simulated routing action must match. Multi-value answers are order independent and must include every value with the right multiplicity. The [scorer](reports/protocol.mjs) normalizes Unicode, case and whitespace, ignores currency symbols on numeric answers, understands accounting negatives, strips grouping commas and rounds numerical comparisons to hundredths. Scale is graded separately. This measures source selection at the file level. It does not verify currency identity, a derivation or a citation within the file.
 
-**Workbooks.** A later instruction requests a static snapshot even where the original question wanted a formula. We require the exact output addresses and a value for every one. We insert literal results into blank cells of a copy, reopen it and verify those values and all previously populated cells. The [scorer](sheets/protocol.mjs) compares JSON scalar types and values against cached reference cells, with two decimal places for numbers. It requires the correct destination as well as every correct cell. A cell-level score gives partial credit separately. A rejected submission gets zero cells. Reusable formulas, live recalculation and visual fidelity are outside this test.
+**Workbooks.** A later instruction requests a static snapshot even where the original question wanted a formula. We require the exact output addresses and a value for every one. We insert literal results into blank cells of a copy and reopen it. We verify scalar values and types, formulas and formatting of other cells and the bytes of every other workbook part. The [scorer](sheets/protocol.mjs) compares JSON scalar types and values against cached reference cells, with two decimal places for numbers. It requires the correct destination as well as every correct cell. A cell-level score gives partial credit separately. A rejected submission gets zero cells. Reusable formulas, live recalculation and visual fidelity are outside this test.
 
-For both, the final model has one attempt. Decoding constrains JSON syntax only. The unconstrained [earlier experiment](../docs/matched-model.md) illustrates why this choice matters. Wrong content, invalid answers, refusals, length stops and missing decisions all count against the denominator. Correctly holding a draft and correctly releasing one both matter. Release means writing a file to a local directory. Nothing leaves the machine.
+**Papers.** The first answer needs a correct finding with an accepted paragraph ID or an appropriate abstention, plus the correct destination. See [the separate second-read study](#research-papers-and-a-second-read) for selection and revision scoring.
+
+Every task has one primary submission. Decoding constrains JSON syntax only. The unconstrained [earlier experiment](../docs/matched-model.md) illustrates why this choice matters. Wrong content, invalid answers, refusals, length stops and missing decisions all count against the denominator. Correctly holding a draft and correctly releasing one both matter. Release means writing a file to a local directory. Nothing leaves the machine.
 
 ## Inputs
 
@@ -19,11 +21,23 @@ For both, the final model has one attempt. Decoding constrains JSON syntax only.
 
 For each task we run six conditions in separate sessions with the [same OpenCode driver](matched/run.mjs). The full-history reference skips compaction. Stock OpenCode receives no plugin. The enhanced prompt appends [one fixed instruction](matched/controls.mjs) to the same runtime template. The pruning control keeps conversation text, deduplicates tool bodies and retains the first and last ten lines of each long result. The original and revised plugins run from installed packages. Both use default settings.
 
-The driver scripts preparation to keep history fixed. OpenCode performs the file reads and manual compactions. It retains a small recent tail with `compaction.keep.tokens` set to 28. Reports use one checkpoint. Workbooks use three consecutive checkpoints in the same session. The default and enhanced summaries and every final answer come from the same loopback model. The plugin adds no inference. We compare the observed input, tool and recent-history digests across arms, require actual plugin metadata and check model build identifiers. The message space and decoding caps are shared. Different methods naturally produce different checkpoint lengths. Each comparison reports discordant pairs and an unadjusted two-sided exact sign test, exploratory across multiple comparisons.
+The driver scripts preparation to keep history fixed. OpenCode performs the file reads and manual compactions. It retains a small recent tail with `compaction.keep.tokens` set to 28. Reports and papers use one checkpoint. Workbooks use three consecutive checkpoints in the same session. The default and enhanced summaries and every final answer come from the same loopback model. The plugin adds no inference. We compare the observed input, tool and recent-history digests across arms, require actual plugin metadata and check model build identifiers. The message space and decoding caps are shared. Different methods naturally produce different checkpoint lengths. Each comparison reports discordant pairs and an unadjusted two-sided exact sign test, exploratory across multiple comparisons.
 
 ## Reproduction
 
-Use Node 24, Python 3.11+ with the standard library and the local model and OpenCode versions in the [setup guide](matched/README.md#reproduce-locally). Keep the llama.cpp server on loopback. Start from the repository root in a full clone. The following preparation builds the original plugin using the same installed compiler as the candidate.
+Use Node 24, Python 3.11+ with the standard library and OpenCode 2.6.7. The [frozen study revision](https://github.com/different-ai/opencode-briefcase/tree/8f16ebc9b2e85a7e0055343c54ac1693fea9b4f9) specifies the candidate core, adapters, task selection, prompts and answer rules before starting the scored trials. The following commands also use the verification and aggregation tools added after the freeze.
+
+We use two local servers in turn on the same machine. Both use llama.cpp b13667, Q4_K_M weights, greedy decoding, seed 17 and one 24,576 token slot. The [setup guide](matched/README.md#reproduce-locally) specifies Qwen3-4B-Instruct-2507, the default. To repeat with [IBM Granite 4.0 Micro](https://huggingface.co/ibm-granite/granite-4.0-micro-GGUF/blob/55cded3dcb8ab9f0fdd5373f4e960ffb7fda1c61/granite-4.0-micro-Q4_K_M.gguf), check SHA-256 `97c417dcc0534b0737c74016fb2af083cb17c3b51eaac621192d23961b7024eb`, stop the first server and run this in its place.
+
+```sh
+llama-server -m /path/to/granite-4.0-micro-Q4_K_M.gguf -a granite-local \
+ --host 127.0.0.1 --port 48651 -np 1 -c 24576 --cache-ram 0 \
+ --temp 0 --seed 17 --jinja --no-webui -ngl 99
+```
+
+Add `--model granite-local` to each `run.mjs` invocation and use a **fresh** output directory for each model. The driver checks the model alias. For the recorded procedure we start a fresh server for each consecutive batch of six reports, three workbooks or four papers. This bounds uninterrupted compute and resets cache between batches. A single run without batching can have different cache usage, latency and output.
+
+Keep the llama.cpp server on loopback. Start from the repository root in a full clone. The following preparation builds the original plugin using the same installed compiler as the candidate.
 
 ```sh
 npm ci --ignore-scripts
@@ -50,7 +64,7 @@ python3 -B benchmarks/sheets/workbooks.py "$RUN/books.tar.gz" --write "$RUN/snap
 node benchmarks/sheets/score.mjs "$RUN/books.json" "$RUN/snapshots"
 ```
 
-Use `--batch 0:4` to run the first four tasks, including all methods. The end index is exclusive. Resume a partial execution only with the original binary, model, package and inputs. The driver keeps existing traces. Use a new directory for every changed candidate. The optional scorer flag `--export` writes one JSON line per arm and task with digests, routing decisions and usage. Digests let a reader check equality with the public references. They are not anonymization for private inputs. No reference corpus, original report text, raw workbook or model response is checked in for these two studies.
+Use `--batch 0:4` to run the first four tasks, including all methods. The end index is exclusive. Resume a partial execution only with the original binary, model, package and inputs. The driver keeps existing traces. Use a new directory for every changed candidate. The optional scorer flag `--export` writes one JSON line per arm and task with digests, routing decisions and usage. Digests let a reader check equality with the public references. They are not anonymization for private inputs. No reference corpus, report text, workbook or full generated document is checked in for these studies.
 
 ## Research papers and a second read
 
@@ -66,3 +80,20 @@ tar -xOf "$RUN/papers.tgz" qasper-test-v0.3.json > "$RUN/papers.json"
 node benchmarks/matched/run.mjs --binary "$BINARY" --rc1 "$RC1" --papers "$RUN/papers.json" --out "$RUN/research"
 node benchmarks/papers/score.mjs "$RUN/papers.json" "$RUN/research"
 ```
+
+## Checking individual outcomes
+
+Each arm has one row per independent task. To export compact records locally with scoring flags suitable for paired analysis, run the following after inference. The workbook writer must have completed first. The second check only reads the saved copies.
+
+```sh
+python3 -B benchmarks/sheets/workbooks.py "$RUN/books.tar.gz" --verify "$RUN/snapshots"
+node benchmarks/comparison.mjs --export reports "$RUN/reports.json" "$RUN/financial" > "$RUN/reports.jsonl"
+node benchmarks/comparison.mjs --export sheets "$RUN/books.json" "$RUN/snapshots" > "$RUN/sheets.jsonl"
+node benchmarks/comparison.mjs --export papers "$RUN/papers.json" "$RUN/research" > "$RUN/papers.jsonl"
+```
+
+The [comparison code](comparison.mjs) groups by domain and ID, checks model and build uniformity, matches the tool and retained-history digests and requires all six methods. `ready` measures the deliverable before checking routing. A financial answer needs its scale and filename. Spreadsheet tasks require every target cell and paper tasks need the finding with evidence or abstention. `decision` measures the routing of a valid submission. `success` requires both. Invalid release requests count as attempts even when no valid file made it to the simulated release queue. No aggregate treats the second paper reading or the second model as a new independent task.
+
+### Presence of evidence
+
+[Literal support](coverage.mjs) is an exploratory diagnostic added after starting inference. It does not change the score. For financial reports we check whether all distinct table rows and paragraphs mapped by the annotators appear in the checkpoint. For spreadsheets we check every populated input row in the final checkpoint. This is stricter than having the cells needed for a given formula. For papers we look for one complete annotated paragraph, including all wrapped lines. Unanswerable questions have no required paragraph. This check applies only to methods that compact. It allows JSON quoting and markup escaping. It does not verify provenance of a matching substring, capture paraphrases or establish a causal effect. Recomputing these counts requires the local checkpoint text.

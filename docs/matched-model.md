@@ -1,5 +1,7 @@
 # Can the model finish the work after compaction?
 
+This is the first evaluation of **0.1.0-rc.1**. See also the [subsequent development runs](optimization.md) and [independent task protocol](../benchmarks/independent.md).
+
 **Briefcase preserved all 12 current source rows but did not show a task-completion advantage.** With JSON decoding, the same local model completed 5/12 tasks with Briefcase, 6/12 with OpenCode, 5/12 with an improved summary prompt and 7/12 with selective pruning. Briefcase respected all eight review holds, withheld two approved documents and used stale details in six. Its performance on approval alone would give a misleading picture of the finished work.
 
 The first pass exposed a format problem. The local queue rejected 39 of 48 answers because the model added Markdown fences. We report that pass in full, then a new generation from each of the same checkpoints with JSON decoding. These are **12 distinct assignments**. Differences of one or two tasks are weak evidence for ranking the methods.

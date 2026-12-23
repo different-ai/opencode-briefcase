@@ -161,3 +161,37 @@ test("each revision is matched with its own source placements before comparing t
   changed[5].toolDigest = "other"
   assert.throws(() => compareRevisions({ candidate: changed }), /toolDigest/)
 })
+
+import { compact } from "opencode-briefcase/core"
+
+test("the measured ranking run used the exact checkpoint text reconstructed by this core", () => {
+  const rows = readFileSync(
+    new URL("../benchmarks/matched/iterations/ranking.jsonl", import.meta.url),
+    "utf8",
+  )
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line))
+  assert.equal(rows.length, 36)
+  for (const [n, t] of placement.tasks.entries()) {
+    const { file, history } = fixture(t, n)
+    const turns = []
+    for (const [i, [text, reply]] of history.entries()) {
+      turns.push({ id: "user-message-" + i, role: "user", text })
+      if (i === 2) {
+        const numbered =
+          "Read file register.txt, lines 1-86\n" +
+          file
+            .split("\n")
+            .map((s, k) => k + 1 + ": " + s)
+            .join("\n")
+        for (const id of ["copy1", "copy2"]) turns.push({ id, role: "tool", text: numbered })
+      }
+      turns.push({ id: "assistant-message-" + i, role: "assistant", text: reply })
+    }
+    const result = compact(turns, { contextWindow: 24576 })
+    assert.ok(result.ok)
+    const row = rows.find((r) => r.id === t.id)
+    assert.equal(createHash("sha256").update(result.summary).digest("hex"), row.summaryDigest, t.id)
+  }
+})

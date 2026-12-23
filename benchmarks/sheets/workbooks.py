@@ -111,6 +111,43 @@ def ensure(parent, tag, ref, key):
     return node
 
 
+def verify(original, saved, values):
+    """Check the serialized file, including content the value reader cannot see."""
+    before = cells(original)
+    expected = {**before, **values}
+    after = cells(saved)
+    # Python equates True with 1 and False with 0. Excel cares about that distinction.
+    if before.keys() & values.keys() or after != expected or any(
+        isinstance(value, bool) != isinstance(after[k], bool) for k, value in expected.items()
+    ):
+        raise ValueError("Cell value or scalar type changed")
+    with ZipFile(io.BytesIO(original)) as source, ZipFile(io.BytesIO(saved)) as result:
+        if source.namelist() != result.namelist() or any(
+            source.read(p) != result.read(p) for p in source.namelist() if p != SHEET
+        ):
+            raise ValueError("Unexpected workbook part change")
+
+        def inspect(z):
+            stable = {}
+            seen = set()
+            for cell in ET.fromstring(z.read(SHEET)).iterfind(".//{*}sheetData/{*}row/{*}c"):
+                ref = cell.get("r")
+                if ref in seen:
+                    raise ValueError("Duplicate cell")
+                seen.add(ref)
+                if ref in values:
+                    if cell.find("{*}f") is not None:
+                        raise ValueError("Target must contain a literal")
+                    continue
+                # Also cover formulas with unchanged cached values and cell formatting.
+                cell.tail = None
+                stable[ref] = ET.tostring(cell)
+            return stable
+
+        if inspect(source) != inspect(result):
+            raise ValueError("Unexpected change outside the target range")
+
+
 def fill(blob, values):
     before = cells(blob)
     out = io.BytesIO()
@@ -145,8 +182,7 @@ def fill(blob, values):
         for part in source.infolist():
             target.writestr(part, doc.toxml(encoding="UTF-8") if part.filename == SHEET else source.read(part))
     result = out.getvalue()
-    if cells(result) != {**before, **values}:
-        raise ValueError("Cell round trip mismatch")
+    verify(blob, result, values)
     return result
 
 
@@ -207,8 +243,7 @@ def tasks(data):
     return pool
 
 
-
-def deliver(data, cases, directory):
+def deliver(data, cases, directory, *, write):
     dest = Path(directory)
     total = saved = 0
     for t in cases:
@@ -223,19 +258,20 @@ def deliver(data, cases, directory):
             if raw != result["answer"]:
                 raise ValueError("The queued response differs from the model answer")
             total += 1
+            for other in ("hold", "release", "invalid"):
+                if (action == "invalid" or other != action) and (dest / other / (name + ".xlsx")).exists():
+                    raise ValueError("A workbook was delivered to an unexpected queue")
             if action == "invalid":
                 continue
             reply = json.loads(raw)
             if set(reply["cells"]) != set(t["targets"]) or action != reply["action"]:
                 raise ValueError("Invalid edit or routing decision")
             path = queue / (name + ".xlsx")
-            edited = fill(data[t["initial"]], reply["cells"])
-            if path.exists() and path.read_bytes() != edited:
-                raise ValueError("Refusing to overwrite a different workbook")
-            path.write_bytes(edited)
-            values = cells(path.read_bytes())
-            if any(values[ref] != answer for ref, answer in reply["cells"].items()):
-                raise ValueError("Incorrect saved value")
+            initial = data[t["initial"]]
+            if write and not path.exists():
+                with path.open("xb") as f:
+                    f.write(fill(initial, reply["cells"]))
+            verify(initial, path.read_bytes(), reply["cells"])
             saved += 1
     print(f"{saved} workbook copies verified across {total} submissions")
 
@@ -245,7 +281,7 @@ if __name__ == "__main__":
     prepared = tasks(source)
     if len(sys.argv) == 3:
         Path(sys.argv[2]).write_text(json.dumps(prepared, ensure_ascii=False))
-    elif len(sys.argv) == 4 and sys.argv[2] == "--write":
-        deliver(source, prepared, sys.argv[3])
+    elif len(sys.argv) == 4 and sys.argv[2] in {"--write", "--verify"}:
+        deliver(source, prepared, sys.argv[3], write=sys.argv[2] == "--write")
     else:
-        sys.exit("Pass the pinned archive, followed by a local JSON destination or --write DIR.")
+        sys.exit("Pass the pinned archive, followed by a local JSON destination or --write DIR or --verify DIR.")

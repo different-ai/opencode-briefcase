@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0-rc.2 — Unreleased
+
+- Keep active instructions in order, recognize scoped reassignments and separate quoted file directives from the user brief.
+- Track a narrow class of explicit personal review changes without performing or authorizing any actions.
+- Weight rare query terms, budget rows with their file headings and preserve attribution across repeated reads and distinct versions.
+- Bound intermediate selections on large histories. Read saved v1 summaries and write v2 on the next checkpoint.
+- Add comparisons with public financial questions, spreadsheet value snapshots and literature review evidence. Keep a separately scored answer after rereading a paper.
+
 ## 0.1.0-rc.1 — Unreleased
 
 - Added OpenCode v2 prompt, context and compaction hooks with a deterministic, independently usable TypeScript core.
