@@ -65,7 +65,7 @@ function classify(text: string, role: Turn["role"]): Kind {
   return "prompt"
 }
 
-export function extract(turn: Turn, focus: Focus, stats: Sampling): Item[] {
+export function extract(turn: Turn, focus: Focus, stats: Sampling, deferIds = false): Item[] {
   let role = turn.role
   // Do not split quoted documents into apparent instructions.
   if (role === "user" && boundary.test(turn.text)) role = "external"
@@ -74,8 +74,7 @@ export function extract(turn: Turn, focus: Focus, stats: Sampling): Item[] {
   else if (role === "tail" || role === "external") parts = [turn.text]
   else parts = excerpts(turn.text, role === "tool", focus, stats)
   const items: Item[] = []
-  for (const raw of new Set(parts)) {
-    const text = raw.trim()
+  for (const text of new Set(parts.map((part) => part.trim()))) {
     if (!text) continue
     let kind = classify(text, role)
     if (
@@ -89,7 +88,9 @@ export function extract(turn: Turn, focus: Focus, stats: Sampling): Item[] {
     const scope = text.match(/\bfor (?:the )?([\w-]+(?: [\w-]+){0,3})[.!?]?$/i)?.[1]?.toLowerCase() ?? ""
     const reassign = kind === "correction" ? assignment(text) : undefined
     items.push({
-      id: itemId(turn.id, role, text),
+      // Long tool histories discard most candidates. Only selected items and
+      // items exposed to extensions need the stable content ID.
+      id: deferIds && (role === "tool" || role === "assistant") ? "" : itemId(turn.id, role, text),
       source: turn.id,
       role,
       text,

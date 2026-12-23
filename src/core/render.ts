@@ -75,26 +75,21 @@ const title = (name: Section) => "\n### " + headings[name]
 export class Layout {
   private sections = new Set<Section>()
   private bytes = Buffer.byteLength(header)
-  add(i: Item, budget: number, heading?: Item) {
-    // A read's filename travels with each selected row. Charge it once.
-    if (heading) {
-      const checkpoint = this.bytes
-      const already = this.sections.has(section(heading))
-      if (!this.add(heading, budget)) return false
-      if (this.add(i, budget)) return true
-      this.bytes = checkpoint
-      if (!already) this.sections.delete(section(heading))
-      return false
+  add(i: Item, budget: number, required: Item[] = []) {
+    // Charge a row, filename and any column line in one transaction.
+    let bytes = this.bytes
+    const added: Section[] = []
+    for (const item of [i, ...required]) {
+      const group = section(item)
+      if (!this.sections.has(group) && !added.includes(group)) {
+        bytes += Buffer.byteLength(title(group))
+        added.push(group)
+      }
+      bytes += 1 + Buffer.byteLength(serialize(item, item.source.length > 12 ? "@000" : item.source))
+      if (bytes > budget * 4) return false
     }
-    const group = section(i)
-    const candidate =
-      this.bytes +
-      (this.sections.has(group) ? 0 : Buffer.byteLength(title(group))) +
-      1 +
-      Buffer.byteLength(serialize(i, i.source.length > 12 ? "@000" : i.source))
-    if (candidate > budget * 4) return false
-    this.sections.add(group)
-    this.bytes = candidate
+    for (const group of added) this.sections.add(group)
+    this.bytes = bytes
     return true
   }
   get tokens() {

@@ -27,6 +27,7 @@ const { values } = parseArgs({
   options: {
     binary: { type: "string" },
     port: { type: "string", default: "48651" },
+    model: { type: "string", default: "qwen-local" },
     out: { type: "string" },
     arm: { type: "string" },
     pilot: { type: "boolean" },
@@ -96,7 +97,8 @@ const listen = async (s) => {
   await once(s, "listening")
   return s.address().port
 }
-const model = { id: "qwen-local", providerID: "local" }
+assert.match(values.model, /^[a-z0-9-]{1,80}$/)
+const model = { id: values.model, providerID: "local" }
 const digest = (s) => createHash("sha256").update(s).digest("hex")
 const home = realpathSync(mkdtempSync(join(tmpdir(), "briefcase-matched-")))
 let state, proc, port
@@ -147,6 +149,7 @@ async function generate(body) {
   })
   if (!response.ok) throw Error("llama.cpp " + response.status + " " + (await response.text()).slice(0, 240))
   const data = await response.json()
+  assert.equal(data.model, model.id, "Mismatched loopback model")
   const choice = data.choices[0]
   assert.ok(!choice.message.tool_calls?.length, "Unexpected tool call")
   const usage = data.usage
@@ -158,6 +161,7 @@ async function generate(body) {
     cached: usage.prompt_tokens_details.cached_tokens,
     stop: choice.finish_reason,
     build: data.system_fingerprint,
+    model: model.id,
   })
   return { text: choice.message.content, usage }
 }
@@ -283,12 +287,12 @@ async function start(arm, baseURL) {
   const config = {
     plugins,
     ...(external ? { compaction: { keep: { tokens: 28 } } } : {}),
-    model: "local/qwen-local",
+    model: "local/" + model.id,
     providers: {
       local: {
         package: "@opencode/ai/providers/openai-compatible",
         settings: { baseURL, apiKey: "loopback" },
-        models: { "qwen-local": { limit: { context: 24576, output: 1200 } } },
+        models: { [model.id]: { limit: { context: 24576, output: 1200 } } },
       },
     },
   }

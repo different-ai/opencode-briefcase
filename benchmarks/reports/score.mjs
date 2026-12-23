@@ -142,6 +142,11 @@ export function summarize(rows, tasks) {
   assert.equal(rows.length, tasks.length * arms.length)
   assert.equal(new Set(rows.map((r) => r.version)).size, 1)
   assert.equal(new Set(rows.flatMap((r) => r.calls.map((c) => c.build))).size, 1)
+  assert.equal(
+    new Set(rows.flatMap((r) => r.calls.map((c) => c.model ?? "qwen-local"))).size,
+    1,
+    "Cannot pool models",
+  )
   const grouped = Object.fromEntries(arms.map((arm) => [arm, []]))
   for (const t of tasks) {
     const block = rows.filter((r) => r.id === t.id)

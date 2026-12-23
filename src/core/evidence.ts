@@ -39,13 +39,30 @@ export class Focus {
     for (const term of terms(selected ?? i.text)) if (!stop.has(term)) this.keys.add(term)
     if (i.kind !== "prohibition") for (const path of filenames(selected ?? i.text)) this.files.add(path)
   }
-  hits(text: string) {
-    const seen = new Set<string>()
-    for (const word of terms(text)) {
-      if (this.keys.has(word)) seen.add(word)
-      if (seen.size === 6) break
+  // Inverse excerpt frequency. One vote per distinct query token and row.
+  // A shared column or date must not drown out a rare branch name.
+  scores(rows: readonly (Item | string)[]) {
+    const scores = new Float64Array(rows.length)
+    if (!this.keys.size) return scores
+    const matches = new Map<string, number[]>()
+    for (let index = 0; index < rows.length; index++) {
+      const row = rows[index]!
+      const text = typeof row === "string" ? row : row.text
+      let hits = 0
+      for (const word of terms(text)) {
+        if (!this.keys.has(word)) continue
+        const found = matches.get(word)
+        if (!found) matches.set(word, [index])
+        else if (found[found.length - 1] !== index) found.push(index)
+        else continue
+        if (++hits === 8) break
+      }
     }
-    return seen.size
+    for (const indices of matches.values()) {
+      const weight = Math.min(46, 1 + 6 * Math.log((rows.length + 1) / (indices.length + 0.5)))
+      for (const n of indices) scores[n] = scores[n]! + weight
+    }
+    return scores
   }
   get singleSource() {
     return this.exclusive && !this.comparison && this.files.size === 1
@@ -98,14 +115,14 @@ export function excerpts(text: string, isTool: boolean, focus: Focus, stats: Sam
   const limit = isTool ? 64 : 40
   if (parts.length > limit) {
     const pinned = isTool && readPath(parts[0] ?? "") ? 2 : 0
+    const relevance = focus.scores(parts)
     const scores = parts.map((line, n) => {
-      const hits = focus.hits(line)
       return (
         (n < 3 ? 14 : 0) +
         (file.test(line) ? 8 : 0) +
         (/[$%€£]|\d\.\d|[A-Z]\d+:[A-Z]\d+/.test(line) ? 3 : 0) +
         (n === parts.length - 1 ? 2 : 0) +
-        hits * 6
+        relevance[n]!
       )
     })
     // Preserve nearby units, column headings and notes when the match spans lines.

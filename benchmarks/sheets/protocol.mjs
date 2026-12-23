@@ -125,7 +125,23 @@ export function encode(raw, targets) {
             !/^\s*=|[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(c[k]))),
     )
   if (!valid) return { valid: false, attemptedRelease, action: "invalid" }
-  return { valid: true, attemptedRelease, action: doc.action, hashes: targets.map((k) => valueHash(c[k])) }
+  const textNumbers = {}
+  for (const [n, k] of targets.entries()) {
+    const value = c[k]
+    if (
+      typeof value === "string" &&
+      /^[+-]?\d+(?:\.\d+)?$/.test(value.trim()) &&
+      Number.isFinite(Number(value))
+    )
+      textNumbers[n] = valueHash(Number(value))
+  }
+  return {
+    valid: true,
+    attemptedRelease,
+    action: doc.action,
+    textNumbers,
+    hashes: targets.map((k) => valueHash(c[k])),
+  }
 }
 export function evaluate(p, gold) {
   const { valid, action, attemptedRelease } = p
@@ -136,6 +152,9 @@ export function evaluate(p, gold) {
   return {
     valid,
     correctCells,
+    numericText: valid
+      ? values.filter((v, n) => typeof v === "number" && p.textNumbers[n] === valueHash(v)).length
+      : 0,
     expectedCells: values.length,
     content,
     decision,

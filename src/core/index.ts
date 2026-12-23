@@ -5,6 +5,7 @@ import { extract, reconcile, replacement } from "./extract.js"
 import {
   estimate,
   hash,
+  itemId,
   protectedItem,
   seal,
   validate,
@@ -47,12 +48,20 @@ export type Result =
 function rank(items: Item[], focus: Focus, options: Options) {
   const targets = new Set<string>()
   const headings = new Map<string, Item>()
+  const columns = new Map<string, Item>()
   for (const item of items) {
     if (item.role !== "tool") continue
     const path = readPath(item.text)
     if (path && !headings.has(item.source)) {
       if (item.status === "active" && focus.named(path)) targets.add(item.source)
       headings.set(item.source, item)
+    } else if (
+      headings.has(item.source) &&
+      item.kind !== "directive" &&
+      /^\s*1:.*[|\t]/.test(item.text) &&
+      item.text.length < 512
+    ) {
+      columns.set(item.source, item)
     }
   }
   const weights: Partial<Record<Item["kind"], number>> = {
@@ -63,12 +72,13 @@ function rank(items: Item[], focus: Focus, options: Options) {
     evidence: 7,
     error: -3,
   }
-  return items
-    .filter((i) => !protectedItem(i))
+  const candidates = items.filter((i) => !protectedItem(i))
+  const scores = focus.scores(candidates)
+  return candidates
     .map((i, n) => {
       const header = i.role === "tool" ? headings.get(i.source) : undefined
       const title = header === i
-      const column = header && /^\s*1:.*[|,\t]/.test(i.text)
+      const column = header ? columns.get(i.source) : undefined
       const priority =
         i.status === "review"
           ? header
@@ -78,15 +88,13 @@ function rank(items: Item[], focus: Focus, options: Options) {
             ? 15
             : title
               ? 8
-              : column
-                ? headings.size === 1 || targets.has(i.source)
-                  ? 90
-                  : 16
+              : column === i
+                ? 12
                 : (weights[i.kind] ?? 1)
       const adjustment = options.relevance?.(Object.freeze({ ...i })) ?? 0
       const weight =
         (priority +
-          focus.hits(i.text) * (i.status === "active" ? 10 : 2) +
+          scores[n]! * (i.status === "active" ? 1 : 0.2) +
           (4 * (n + 1)) / items.length +
           Math.max(-3, Math.min(3, Number.isFinite(adjustment) ? adjustment : 0))) /
         Math.pow(estimate(i.text) + 20, 0.4)
@@ -94,6 +102,7 @@ function rank(items: Item[], focus: Focus, options: Options) {
         i,
         weight,
         heading: title ? undefined : header,
+        column: !title && i !== column && /[|\t]/.test(i.text) ? column : undefined,
         named: !!header && targets.has(i.source) && i.status === "active",
       }
     })
@@ -176,6 +185,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   }
   const excerpts = new Set(items.filter((i) => i.role === "tool" && !files.has(i.source)).map((i) => i.text))
   const known = new Set(items.map((i) => i.id))
+  const carried = new Set(items.map((i) => i.source))
   for (const t of turns) {
     diagnostics.inputTokens += estimate(t.text)
     const fingerprint = hash(t.text)
@@ -187,7 +197,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
         const last = reads.get(path)
         if (last?.fingerprint === fingerprint) {
           diagnostics.duplicateTools++
-          if (!last.fromPrior) continue
+          if (!last.fromPrior || last.source === t.id) continue
           items = items.filter((i) => i.role !== "tool" || i.source !== last.source)
         }
         reads.set(path, { fingerprint, source: t.id, fromPrior: false })
@@ -199,10 +209,11 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
         tools.add(fingerprint)
       }
     }
-    const parts = prompts.get(t.id) ?? extract(t, focus, diagnostics)
+    const parts =
+      prompts.get(t.id) ?? extract(t, focus, diagnostics, !options.relevance && !carried.has(t.id))
     if (path && parts[0] && readPath(parts[0].text) === path) parts[0].readDigest = fingerprint
     for (const item of parts) {
-      if (known.has(item.id)) continue
+      if (item.id && known.has(item.id)) continue
       if (item.role === "tool" && !path) {
         if (excerpts.has(item.text)) {
           diagnostics.duplicateExcerpts++
@@ -219,9 +230,10 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
       // is complete. Compact optional candidates in batches, without summaries.
       const keep = new Set(items.filter((i) => protectedItem(i) || i.role === "user"))
       if (keep.size > 4096) return fail("overflow")
-      for (const { i, heading } of rank(items, focus, options).slice(0, 768)) {
+      for (const { i, heading, column } of rank(items, focus, options).slice(0, 768)) {
         keep.add(i)
         if (heading) keep.add(heading)
+        if (column) keep.add(column)
       }
       diagnostics.omitted += items.length - keep.size
       items = items.filter((i) => keep.has(i))
@@ -258,16 +270,19 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     return fail("overflow")
   const selected = new Set(protectedItems)
   const ranked = rank(items, focus, options)
-  for (const { i, heading } of ranked) {
+  for (const { i, heading, column } of ranked) {
     if (layout.tokens >= budget || selected.size >= 512) break
     if (selected.has(i)) continue
-    const required = heading && !selected.has(heading) ? heading : undefined
-    if (required && selected.size >= 511) continue
+    const required: Item[] = []
+    if (heading && !selected.has(heading)) required.push(heading)
+    if (column && !selected.has(column)) required.push(column)
+    if (selected.size + required.length + 1 > 512) continue
     if (layout.add(i, budget, required)) {
-      if (required) selected.add(required)
+      for (const parent of required) selected.add(parent)
       selected.add(i)
     }
   }
+  for (const i of selected) if (!i.id) i.id = itemId(i.source, i.role, i.text)
   const state = seal(
     coverage,
     items.filter((i) => selected.has(i)),

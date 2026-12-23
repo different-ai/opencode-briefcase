@@ -348,3 +348,55 @@ test("a query on the second checkpoint can recover missing evidence on a fresh r
   assert.match(after.summary, /42\.81/)
   assert.match(after.summary, /Read file bins\.txt/)
 })
+
+test("the rare entity outranks a common year repeated in every heading", () => {
+  const turns = [user("u", "What did the Sapphire site report in 2023? Keep the underlying units.")]
+  for (let n = 0; n < 128; n++) {
+    const lines = [
+      "Site | 2023 | 2024",
+      ...Array.from({ length: 88 }, (_, i) => "Site " + n + "-" + i + " | " + i * n + ".50 | 44.00"),
+    ]
+    if (n === 3) lines[42] = "Sapphire site | EUR 19,423.90 | EUR 31,400.41"
+    turns.push(tool("t" + n, numbered("region-" + n + ".csv", lines)))
+  }
+  const r = compact(turns, { targetTokens: 480 })
+  assert.ok(r.ok)
+  assert.match(r.summary, /EUR 19,423\.90/)
+  assert.match(r.summary, /Read file region-3\.csv/)
+  assert.ok(r.state.items.some((i) => i.source === "t3" && i.text.includes("Site | 2023 | 2024")))
+})
+
+test("only the selected excerpts need IDs, but extension callbacks always see stable ones", () => {
+  const turns = [
+    user("q", "What is the exhibit number?"),
+    tool("r", "  Exhibit 002  \nExhibit 002\n  A  \nA\nB"),
+    { id: "a", role: "assistant", text: " I made a draft.\nI made a draft." },
+  ]
+  const plain = compact(turns)
+  let count = 0
+  const eager = compact(turns, {
+    relevance: (i) => {
+      assert.match(i.id, /^[0-9a-f]{24}$/)
+      count++
+      return 0
+    },
+  })
+  assert.ok(plain.ok && eager.ok)
+  assert.deepEqual(plain.state, eager.state)
+  assert.ok(count > 0)
+  assert.equal(plain.state.items.filter((i) => i.text === "Exhibit 002").length, 1)
+  assert.equal(plain.state.items.filter((i) => i.role === "assistant").length, 1)
+  assert.ok(validate(plain.state))
+})
+
+test("unchanged duplicate input does not delete visible excerpts on a replay", () => {
+  const transcript = [
+    user("u", "Keep the totals."),
+    tool("t", numbered("fin.csv", ["Year | FY25", "Sum | EUR 146.80"])),
+  ]
+  const one = compact(transcript)
+  const two = compact(transcript, { previous: one.state })
+  assert.ok(two.ok)
+  assert.deepEqual(two.state.items, one.state.items)
+  assert.match(two.summary, /146\.80/)
+})

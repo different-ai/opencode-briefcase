@@ -133,3 +133,10 @@ test("all three stages must match and a completed workbook must exist in only it
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test("currency-sized numbers stored as strings cannot pass even when their display matches", () => {
+  const score = grade(JSON.stringify({ cells: { C1: "65.39", C2: "EXACT SECRET" }, action: "hold" }), t.gold)
+  assert.equal(score.success, false)
+  assert.equal(score.correctCells, 1)
+  assert.equal(score.numericText, 1)
+})
