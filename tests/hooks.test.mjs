@@ -145,3 +145,61 @@ test("default context keeps the prefix intact, opt-in reminder has stable bytes"
   assert.deepEqual(e.system, b.system)
   assert.equal(e.system.length, 2)
 })
+
+const repeatedTool = (messageID, amount, callID = "call_0") => ({
+  role: "tool",
+  id: messageID,
+  content: [
+    {
+      type: "tool-result",
+      name: "read",
+      id: callID,
+      result: {
+        type: "content",
+        value: [{ type: "text", text: "Read file plan.txt, lines 1-1\n1: USD " + amount }],
+      },
+    },
+  ],
+})
+test("provider call IDs can repeat within the session without losing two separate readings", async () => {
+  const h = await hooks(() => [first])
+  const e = event(first)
+  e.messages.push(repeatedTool("read-a", "98.50"), repeatedTool("read-b", "62.50"))
+  const before = structuredClone(e.messages)
+  await h.compaction(e)
+  assert.ok(e.result)
+  assert.deepEqual(e.messages, before)
+  const values = e.result.metadata.briefcase.state.items.filter((i) => i.text.includes("USD"))
+  assert.deepEqual(
+    values.map((i) => i.status),
+    ["review", "active"],
+  )
+  assert.equal(new Set(values.map((i) => i.source)).size, 2)
+})
+test("a later read using a prior provider call ID keeps distinct sources across a checkpoint", async () => {
+  const h = await hooks(() => [first])
+  const e = event(first)
+  e.messages.push(repeatedTool("read-a", "11.50"))
+  await h.compaction(e)
+  const accepted = { id: "saved", type: "compaction", status: "completed", ...e.result }
+  const restored = await hooks(() => [accepted])
+  const next = event()
+  next.messages.push(
+    {
+      role: "user",
+      id: "saved",
+      metadata: accepted.metadata,
+      content: [{ type: "text", text: accepted.summary }],
+    },
+    repeatedTool("read-b", "19.50"),
+  )
+  await restored.compaction(next)
+  assert.ok(next.result)
+  const rows = next.result.metadata.briefcase.state.items.filter((i) => i.text.includes("USD"))
+  assert.deepEqual(
+    rows.map((i) => i.status),
+    ["review", "active"],
+  )
+  assert.equal(new Set(rows.map((i) => i.source)).size, 2)
+  assert.equal(next.result.metadata.briefcase.diagnostics.revisedReads, 1)
+})

@@ -33,6 +33,7 @@ export interface Diagnostics {
   review: number
   documents: number
   duplicateTools: number
+  revisedReads: number
   omitted: number
   sampledLines: number
   sampledTurns: number
@@ -64,6 +65,19 @@ function rank(items: Item[], focus: Focus, options: Options) {
       columns.set(item.source, item)
     }
   }
+  // Keep the older version competitive for historical questions and comparisons.
+  // A review flag never changes a document into an instruction.
+  const comparisons = new Set<string>()
+  if (focus.wantsHistory) {
+    const active = new Set<string>()
+    for (const header of headings.values())
+      if (header.readDigest && header.status === "active") active.add(header.text)
+    for (const header of headings.values()) {
+      if (header.status !== "review" || !header.readDigest || !active.has(header.text)) continue
+      comparisons.add(header.source)
+      if (focus.named(header.text)) targets.add(header.source)
+    }
+  }
   const weights: Partial<Record<Item["kind"], number>> = {
     next: 14,
     document: 12,
@@ -77,10 +91,11 @@ function rank(items: Item[], focus: Focus, options: Options) {
   return candidates
     .map((i, n) => {
       const header = i.role === "tool" ? headings.get(i.source) : undefined
+      const compare = !!header && comparisons.has(i.source)
       const title = header === i
       const column = header ? columns.get(i.source) : undefined
       const priority =
-        i.status === "review"
+        i.status === "review" && !compare
           ? header
             ? 2
             : 16
@@ -94,7 +109,7 @@ function rank(items: Item[], focus: Focus, options: Options) {
       const adjustment = options.relevance?.(Object.freeze({ ...i })) ?? 0
       const weight =
         (priority +
-          scores[n]! * (i.status === "active" ? 1 : 0.2) +
+          scores[n]! * (i.status === "active" || compare ? 1 : 0.2) +
           (4 * (n + 1)) / items.length +
           Math.max(-3, Math.min(3, Number.isFinite(adjustment) ? adjustment : 0))) /
         Math.pow(estimate(i.text) + 20, 0.4)
@@ -103,7 +118,7 @@ function rank(items: Item[], focus: Focus, options: Options) {
         weight,
         heading: title ? undefined : header,
         column: !title && i !== column && /[|\t]/.test(i.text) ? column : undefined,
-        named: !!header && targets.has(i.source) && i.status === "active",
+        named: !!header && targets.has(i.source) && (i.status === "active" || compare),
       }
     })
     .sort((a, b) => Number(b.named) - Number(a.named) || b.weight - a.weight)
@@ -128,6 +143,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     review: 0,
     documents: 0,
     duplicateTools: 0,
+    revisedReads: 0,
     omitted: 0,
     sampledTurns: 0,
     sampledLines: 0,
@@ -176,12 +192,14 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   // that the last checkpoint lost, so replace that copy rather than skipping it.
   const reads = new Map<string, { fingerprint?: string; source: string; fromPrior: boolean }>()
   const files = new Set<string>()
+  const previousReads = new Map<string, string>()
   for (const i of items) {
     if (i.role !== "tool") continue
     const path = readPath(i.text)
     if (!path) continue
     files.add(i.source)
-    reads.set(path, { fingerprint: i.readDigest, source: i.source, fromPrior: true })
+    if (i.readDigest) previousReads.set(i.source, i.readDigest)
+    reads.set(i.text, { fingerprint: i.readDigest, source: i.source, fromPrior: true })
   }
   const excerpts = new Set(items.filter((i) => i.role === "tool" && !files.has(i.source)).map((i) => i.text))
   const known = new Set(items.map((i) => i.id))
@@ -191,16 +209,22 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     const fingerprint = hash(t.text)
     coverage = hash(JSON.stringify([coverage, t.id, t.role, fingerprint]))
     let path: string | undefined
+    let replaced: string | undefined
+    if (previousReads.has(t.id) && (t.role !== "tool" || previousReads.get(t.id) !== fingerprint))
+      return fail("invalid-input")
     if (t.role === "tool") {
-      path = readPath(t.text.split("\n", 1)[0]!.trim())
+      // Different ranges can be pages of the same file. Match the complete read
+      // heading. Other pages neither invalidate this range nor hide its revision.
+      const range = t.text.split("\n", 1)[0]!.trim()
+      path = readPath(range)
       if (path) {
-        const last = reads.get(path)
+        const last = reads.get(range)
         if (last?.fingerprint === fingerprint) {
           diagnostics.duplicateTools++
           if (!last.fromPrior || last.source === t.id) continue
           items = items.filter((i) => i.role !== "tool" || i.source !== last.source)
-        }
-        reads.set(path, { fingerprint, source: t.id, fromPrior: false })
+        } else if (last?.fingerprint) replaced = last.source
+        reads.set(range, { fingerprint, source: t.id, fromPrior: false })
       } else {
         if (tools.has(fingerprint)) {
           diagnostics.duplicateTools++
@@ -211,7 +235,25 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     }
     const parts =
       prompts.get(t.id) ?? extract(t, focus, diagnostics, !options.relevance && !carried.has(t.id))
-    if (path && parts[0] && readPath(parts[0].text) === path) parts[0].readDigest = fingerprint
+    const heading = parts[0]
+    if (path && heading && readPath(heading.text) === path) {
+      heading.readDigest = fingerprint
+      if (replaced) {
+        heading.id ||= itemId(heading.source, heading.role, heading.text)
+        diagnostics.revisedReads++
+        for (const old of items) {
+          if (
+            old.source !== replaced ||
+            old.role !== "tool" ||
+            old.status !== "active" ||
+            old.kind === "directive"
+          )
+            continue
+          old.status = "review"
+          old.changedBy = heading.id
+        }
+      }
+    }
     for (const item of parts) {
       if (item.id && known.has(item.id)) continue
       if (item.role === "tool" && !path) {

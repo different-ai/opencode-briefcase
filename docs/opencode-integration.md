@@ -4,7 +4,7 @@ Use a v2 release binary. The server SDK for these versions is [`@opencode/plugin
 
 ## Install and configure
 
-Build from a checkout with Node 22.12+ or 24+ and npm. In the checkout, run `npm ci --ignore-scripts` followed by `npm pack`. The prepack step builds the JS and declarations. From the project where you want to use it, install the generated tarball with `npm install --no-save --ignore-scripts /path/to/opencode-briefcase-0.1.0-rc.2.tgz`. Use the absolute directory of the installed package in the project's `opencode.json` or `opencode.jsonc`. A separate install directory also works. See [plugin loading](https://opencode.ai/docs/build/plugins/) and [configuration](https://opencode.ai/docs/config/).
+Build from a checkout with Node 22.12+ or 24+ and npm. In the checkout, run `npm ci --ignore-scripts` followed by `npm pack`. The prepack step builds the JS and declarations. From the project where you want to use it, install the generated tarball with `npm install --no-save --ignore-scripts /path/to/opencode-briefcase-0.1.0-rc.3.tgz`. Use the absolute directory of the installed package in the project's `opencode.json` or `opencode.jsonc`. A separate install directory also works. See [plugin loading](https://opencode.ai/docs/build/plugins/) and [configuration](https://opencode.ai/docs/config/).
 
 ```json
 {
@@ -48,6 +48,8 @@ OpenCode reconstructs the kept tail from [history](https://github.com/anomalyco/
 A fork may remap message IDs. Item source IDs from an inherited checkpoint refer to the original historical record. They are labels, not permission to access the parent. Reverts rely on the actual runtime slice. A switch can change budgets or make a native window unavailable. A previous non-Briefcase summary, redacted mismatch, malformed state, unknown user message or exception triggers ordinary runtime handling. Fallback can require a working provider.
 
 ## Compatibility
+
+The following runs used the frozen rc.2 build.
 
 | Released binary | macOS arm64 | Linux x64 | Provider |
 | --- | --- | --- | --- |

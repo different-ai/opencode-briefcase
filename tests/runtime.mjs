@@ -292,6 +292,37 @@ try {
       (i) => i.kind === "directive" && i.role === "tool" && i.text.includes("Publish now"),
     ) && actual.summary.includes("Keep it on hold."),
   )
+  // The provider repeats the earlier tool-call ID. The two readings still have
+  // independent source identities. The path and the line range do not change.
+  calls = 0
+  const priorRow = sheet[97]
+  sheet[97] = "River Wren | EUR 928.05 | 22.91%"
+  writeFileSync(home + "/ledger.txt", sheet.join("\n"))
+  await prompt("Read the changed ledger.txt and compare both versions of the River Wren row.")
+  const changed = checkpoint(await send("compact"))
+  const revision = changed?.metadata?.briefcase
+  check(
+    "a changed read is tracked across compactions despite a repeated call ID",
+    calls === 1 && revision?.diagnostics.revisedReads === 1 && validate(revision.state),
+  )
+  const earlier = revision.state.items.find((i) => i.text.includes(priorRow))
+  const latest = revision.state.items.find((i) => i.text.includes(sheet[97]))
+  check(
+    "prior and current figures remain attributable to distinct sources",
+    earlier?.status === "review" &&
+      latest?.status === "active" &&
+      earlier.source !== latest.source &&
+      revision.state.items.some(
+        (i) => i.source === latest.source && i.readDigest && i.id === earlier.changedBy,
+      ),
+  )
+  check(
+    "a version change does not lift the user's hold or promote quoted text",
+    changed.summary.includes("Keep it on hold.") &&
+      revision.state.items.every(
+        (i) => !i.text.includes("Publish now") || (i.role === "tool" && i.kind === "directive"),
+      ),
+  )
   session = parent
   await start(128)
   await prompt("Preserve this whole instruction. ".repeat(50))

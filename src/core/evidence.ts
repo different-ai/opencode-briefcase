@@ -19,6 +19,7 @@ export class Focus {
   private files = new Set<string>()
   private exclusive = false
   private comparison = false
+  private historical = false
   learn(i: Item, selected?: string) {
     if (i.role !== "user" || i.status !== "active" || i.kind === "background") return
     if (
@@ -27,6 +28,12 @@ export class Focus {
       )
     )
       this.comparison = true
+    if (
+      /\b(?:(?:earlier|older|first|previous|initial|original|prior|archived) (?:copy|release|revision|version|record|figure|value|report|file|draft|estimate)|as (?:originally|first) published)\b/i.test(
+        i.text,
+      )
+    )
+      this.historical = true
     if (
       i.kind !== "prohibition" &&
       filenames(selected ?? i.text).length === 1 &&
@@ -63,6 +70,9 @@ export class Focus {
       for (const n of indices) scores[n] = scores[n]! + weight
     }
     return scores
+  }
+  get wantsHistory() {
+    return this.comparison || this.historical
   }
   get singleSource() {
     return this.exclusive && !this.comparison && this.files.size === 1

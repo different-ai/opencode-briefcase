@@ -51,6 +51,16 @@ const plugin: Plugin.Plugin = {
         const history = await ctx.session.context({ sessionID: e.sessionID })
         const byID = new Map<string, (typeof history)[number]>(history.map((m) => [m.id, m]))
         const turns: Turn[] = []
+        // A call ID is a provider-local argument for pairing, not a globally
+        // unique source. Only reserve IDs in this prefix or its predecessor.
+        const sources = new Set<string>()
+        for (const [n, message] of e.messages.entries()) {
+          if (message.id) sources.add(message.id)
+          if (message.role !== "assistant") continue
+          for (const [j, part] of message.content.entries())
+            if (part.type === "text")
+              sources.add((message.id && validSource(message.id) ? message.id : "event" + n) + "." + j)
+        }
         const covered: string[] = []
         let previous: State | undefined
         for (const [n, message] of e.messages.entries()) {
@@ -67,6 +77,7 @@ const plugin: Plugin.Plugin = {
             )
               return warn("foreign-checkpoint")
             previous = checkpoint.state
+            for (const item of previous.items) sources.add(item.source)
             if (!coveredByCheckpoint(message.metadata)) {
               const recent = message.metadata?.recent as string
               if (!message.content.some((p) => p.type === "text" && p.text.includes(recent)))
@@ -100,7 +111,15 @@ const plugin: Plugin.Plugin = {
                   : typeof r.value === "string"
                     ? r.value
                     : JSON.stringify(r.value)
-            if (text) turns.push({ id: validSource(part.id) ? part.id : ref, role: "tool", text })
+            if (!text) continue
+            let source = validSource(part.id) && !sources.has(part.id) ? part.id : ref
+            if (!validSource(source) || sources.has(source)) {
+              const base = "tool." + hash(JSON.stringify([id, n, j, part.id]))
+              source = base
+              for (let suffix = 1; sources.has(source); suffix++) source = base + "." + suffix
+            }
+            sources.add(source)
+            turns.push({ id: source, role: "tool", text })
           }
         }
         const { data } = await ctx.model.list()

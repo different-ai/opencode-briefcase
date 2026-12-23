@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-rc.3 — Unreleased
+
+- Flag a changed reading of the same named file range and link the old evidence to the later reading. Retain historical evidence for explicit comparisons when it fits.
+- Keep separate sources when a provider reuses a tool call ID. Preserve the original messages and tool pairs.
+- Add a five-checkpoint workflow based on two Census releases and a check for exact agreement with previously recorded checkpoint text.
+
 ## 0.1.0-rc.2 — Unreleased
 
 - Keep active instructions in order, recognize scoped reassignments and separate quoted file directives from the user brief.

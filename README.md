@@ -18,14 +18,14 @@ Suppose you ask for a February investor update, exclude VAT and require review b
 
 ## Install the release candidate
 
-**0.1.0-rc.2 is available from source. There is no npm release yet.** Use OpenCode v2, Node 22.12+ or 24+ and npm. Tested on OpenCode 2.4.6 and 2.6.7.
+**0.1.0-rc.3 is available from source. There is no npm release yet.** Use OpenCode v2, Node 22.12+ or 24+ and npm. Tested on OpenCode 2.4.6 and 2.6.7.
 
 ```sh
 git clone https://github.com/different-ai/opencode-briefcase.git
 cd opencode-briefcase
 npm ci --ignore-scripts
 npm pack
-npm install --prefix "$HOME/.local/share/briefcase" --ignore-scripts --no-save ./opencode-briefcase-0.1.0-rc.2.tgz
+npm install --prefix "$HOME/.local/share/briefcase" --ignore-scripts --no-save ./opencode-briefcase-0.1.0-rc.3.tgz
 echo "$HOME/.local/share/briefcase/node_modules/opencode-briefcase"
 ```
 
@@ -82,7 +82,7 @@ flowchart LR
 ```
 
 - **Preserve intent independently.** Match original prompt text to typed session records. Keep synthetic content, proposals and evidence out of the user instruction list.
-- **Track changes.** Reconcile explicit corrections within their scope. Mark potentially stale work for review and retain the exact evidence behind it.
+- **Track changes.** Reconcile explicit corrections within their scope. Flag potentially stale work for review. When the same file range changes, distinguish the two readings so the agent can compare them.
 - **Control size.** Deduplicate tool output, sample repetitive rows and allocate space to active requirements first. Leave live tool exchanges alone.
 - **Use accepted history.** OpenCode controls when compaction runs and which result is saved. A prepared checkpoint never becomes a separate source of truth.
 
@@ -105,6 +105,6 @@ The English-language rules can miss implicit changes, nested quotes and ambiguou
 ## Explore and contribute
 
 - [Algorithm and diagnostics](docs/algorithm.md) · [OpenCode hooks and compatibility](docs/opencode-integration.md)
-- [Development experiments](docs/optimization.md) · [Public data and local model protocol](benchmarks/independent.md)
+- [Development experiments](docs/optimization.md) · [Public data and local model protocol](benchmarks/independent.md) · [Revised files](benchmarks/vintages/README.md)
 - [Research](docs/research.md) · [Prior implementations](docs/prior-art.md) · [Benchmark methodology and results](docs/evaluation.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
