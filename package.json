@@ -38,7 +38,9 @@
     "benchmark": "node benchmarks/run.mjs",
     "test:runtime": "node tests/runtime.mjs",
     "benchmark:model": "node benchmarks/model.mjs",
-    "format:check": "prettier --check src tests benchmarks/*.mjs examples/*.mjs"
+    "benchmark:matched": "node benchmarks/matched/run.mjs",
+    "benchmark:score": "node benchmarks/matched/score.mjs",
+    "format:check": "prettier --check src tests benchmarks/*.mjs benchmarks/matched/*.mjs benchmarks/matched/*.json examples/*.mjs"
   },
   "engines": {
     "node": ">=22"

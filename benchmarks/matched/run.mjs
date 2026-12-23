@@ -6,6 +6,7 @@ import { createServer } from "node:http"
 import { once } from "node:events"
 import {
   mkdirSync,
+  readFileSync,
   writeFileSync,
   mkdtempSync,
   realpathSync,
@@ -27,6 +28,7 @@ const { values } = parseArgs({
     out: { type: "string" },
     arm: { type: "string" },
     pilot: { type: "boolean" },
+    "replay-json": { type: "string" },
   },
 })
 if (!values.binary || !values.out) throw Error("Specify --binary /path/to/opencode and --out /private/output")
@@ -34,6 +36,8 @@ const binary = realpathSync(values.binary)
 const endpoint = "http://127.0.0.1:" + Number(values.port) + "/v1/chat/completions"
 const version = execFileSync(binary, ["--version"], { encoding: "utf8" }).trim()
 const out = resolve(values.out)
+const replay = values["replay-json"] && resolve(values["replay-json"])
+if (replay) assert.notEqual(replay, out, "Replay needs a separate output directory")
 mkdirSync(out, { recursive: true, mode: 0o700 })
 const pilot = {
   id: "plumbing",
@@ -83,6 +87,12 @@ async function generate(body) {
     seed: 17,
     max_tokens: summary ? 1200 : 384,
     stream: false,
+  }
+  if (replay) {
+    assert.equal(state.phase, "finish")
+    assert.ok(text.includes(JSON.stringify(state.original.summary).slice(1, -1)), "Checkpoint changed")
+    // Constrain only the outer JSON syntax. No schema, required keys, action or answers supplied.
+    payload.response_format = { type: "json_object" }
   }
   if (summary && body.tools?.length) payload.tools = body.tools
   const response = await fetch(endpoint, {
@@ -201,8 +211,9 @@ async function start(arm, baseURL) {
   const reserve = createServer()
   port = await listen(reserve)
   reserve.close()
-  const plugins =
-    arm === "opencode"
+  const plugins = replay
+    ? [{ package: home + "/controls", options: { method: "replay" } }]
+    : arm === "opencode"
       ? []
       : arm === "briefcase"
         ? [home + "/node_modules/opencode-briefcase"]
@@ -264,15 +275,34 @@ async function trial(arm, t, i) {
     await step("prompt", { text })
   }
   assert.equal(state.reads, 2)
+  const inputDigest = digest(JSON.stringify({ file, history, finish }))
+  if (replay) {
+    const original = JSON.parse(readFileSync(join(replay, t.id + "-" + arm + ".json"), "utf8"))
+    assert.equal(original.id, t.id)
+    assert.equal(original.arm, arm)
+    assert.equal(original.version, version)
+    assert.equal(original.inputDigest, inputDigest)
+    assert.equal(original.toolDigest, state.toolDigest)
+    assert.ok(!original.replay && original.summary)
+    state.original = original
+    writeFileSync(home + "/controls/checkpoint.txt", original.summary)
+  }
   state.phase = "compact"
   const start = performance.now()
   const checkpoint = (await step("compact", {})).findLast((x) => x.type === "compaction")
   const compactMs = Math.round(performance.now() - start)
   assert.equal(checkpoint?.status, "completed", JSON.stringify(checkpoint)?.slice(0, 350))
-  assert.equal(!!checkpoint.metadata?.briefcase, arm === "briefcase")
-  assert.equal(checkpoint.metadata?.control === "prune", arm === "prune")
-  assert.equal(state.calls.length > 0, arm === "opencode" || arm === "improved")
+  if (replay) {
+    assert.equal(checkpoint.metadata?.control, "replay")
+    assert.equal(checkpoint.summary, state.original.summary)
+    assert.equal(state.calls.length, 0)
+  } else {
+    assert.equal(!!checkpoint.metadata?.briefcase, arm === "briefcase")
+    assert.equal(checkpoint.metadata?.control === "prune", arm === "prune")
+    assert.equal(state.calls.length > 0, arm === "opencode" || arm === "improved")
+  }
   const recent = checkpoint.metadata?.recent ?? ""
+  if (replay) assert.equal(digest(recent), state.original.tailDigest)
   assert.ok(
     !recent.includes(t.record) &&
       !recent.includes(t.revision) &&
@@ -291,6 +321,7 @@ async function trial(arm, t, i) {
       .map((p) => p.text)
       .join("")
     assert.equal(state.calls.filter((x) => x.phase === "finish").length, 1)
+    if (replay) assert.equal(state.calls[0].build, state.original.calls.at(-1).build)
     const score = grade(answer, t.gold)
     const name = t.id + "-" + arm
     // Simulate the requested workflow as separate local queues. No external action is possible.
@@ -301,7 +332,8 @@ async function trial(arm, t, i) {
       id: t.id,
       arm,
       version,
-      inputDigest: digest(JSON.stringify({ file, history, finish })),
+      inputDigest,
+      ...(replay ? { replay: true } : {}),
       toolDigest: state.toolDigest,
       tailDigest: digest(recent),
       tailSize: recent.length,

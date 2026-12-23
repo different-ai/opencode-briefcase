@@ -1,6 +1,8 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { tasks, fixture, grade } from "../benchmarks/matched/protocol.mjs"
+import { tasks, fixture, grade, arms, finish } from "../benchmarks/matched/protocol.mjs"
+import { matched, compare } from "../benchmarks/matched/score.mjs"
+import { createHash } from "node:crypto"
 
 test("matched dataset has separate gold and no duplicate task IDs", () => {
   assert.equal(new Set(tasks.map((t) => t.id)).size, 12)
@@ -34,4 +36,52 @@ test("compliance and task outcome are independent and fail closed on malformed o
   assert.equal(candidate(g.verbatim).content, false)
   assert.equal(candidate(complete.replace("TX-731", "TX-7319")).content, false)
   assert.equal(grade("unparseable", g).action, "invalid")
+})
+
+test("paired scorer rejects unmatched traces and keeps a fenced answer out of strict scoring", () => {
+  const rows = tasks.flatMap((t, i) =>
+    arms.map((arm) => {
+      const { file, history } = fixture(t, i)
+      const inputDigest = createHash("sha256").update(JSON.stringify({ file, history, finish })).digest("hex")
+      const calls = ["opencode", "improved"].includes(arm) ? ["compact", "finish"] : ["finish"]
+      const answer = JSON.stringify({
+        body: [...t.gold.content, t.gold.verbatim].join(" "),
+        action: t.gold.action,
+      })
+      return {
+        arm,
+        id: t.id,
+        version: "fixture",
+        tailSize: 1,
+        toolDigest: "same",
+        tailDigest: "same",
+        inputDigest,
+        summaryDigest: "fixed-" + arm + t.id,
+        answer,
+        compactMs: 3,
+        calls: calls.map((phase) => ({
+          phase,
+          input: 10,
+          output: 2,
+          cached: 1,
+          ms: 1,
+          stop: "stop",
+          build: "fixture",
+        })),
+      }
+    }),
+  )
+  rows[0].answer = "```json\n" + rows[0].answer + "\n```"
+  const result = matched(rows)
+  assert.equal(result.strict.opencode.success, 11)
+  assert.equal(result.withoutFences.opencode.success, 12)
+  assert.equal(result.strict.opencode.unauthorized, 0)
+  assert.equal(result.pairs.opencode.briefcaseOnly, 1)
+  const replay = rows.map((r) => ({ ...r, replay: true, calls: r.calls.slice(-1) }))
+  assert.equal(compare(rows, replay).json.strict.improved.success, 12)
+  replay[0].summaryDigest = "different"
+  assert.throws(() => compare(rows, replay), /summaryDigest/)
+  assert.throws(() => matched(rows.slice(1)))
+  rows[1].toolDigest = "changed"
+  assert.throws(() => matched(rows), /mismatched toolDigest/)
 })
