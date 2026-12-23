@@ -1,0 +1,95 @@
+import { createHash } from "node:crypto"
+
+export type Role = "user" | "assistant" | "tool" | "external" | "tail"
+export interface Turn {
+  /** Stable within the supplied history. Only genuine prompt text may use role user. */
+  id: string
+  role: Role
+  text: string
+}
+const kinds = {
+  user: [
+    "objective",
+    "requirement",
+    "prohibition",
+    "approval",
+    "preference",
+    "correction",
+    "decision",
+    "question",
+    "temporary",
+    "prompt",
+  ],
+  assistant: ["proposal", "progress", "artifact", "next", "reported", "question"],
+  tool: ["document", "evidence", "output", "error"],
+  external: ["reference"],
+  tail: ["unverified"],
+} as const
+export type Kind = (typeof kinds)[Role][number]
+export interface Item {
+  id: string
+  source: string
+  role: Role
+  kind: Kind
+  text: string
+  scope: string
+  status: "active" | "review" | "superseded" | "expired"
+  changedBy?: string
+}
+export interface State {
+  version: 1
+  coverage: string
+  items: Item[]
+  checksum: string
+}
+export interface Options {
+  previous?: unknown
+  targetTokens?: number
+  contextWindow?: number
+  /** Optional semantic ranking of existing excerpts only. Cannot add claims or demote protected items. */
+  relevance?: (item: Readonly<Item>) => number
+}
+export const hash = (s: string) => createHash("sha256").update(s).digest("hex")
+export const estimate = (s: string) => Math.ceil(Buffer.byteLength(s) / 4)
+export const itemId = (source: string, role: Role, text: string) =>
+  hash(JSON.stringify([source, role, text])).slice(0, 24)
+export function seal(coverage: string, items: Item[]): State {
+  const data = { version: 1 as const, coverage, items }
+  return { ...data, checksum: hash(JSON.stringify(data)) }
+}
+export function validate(input: unknown): input is State {
+  try {
+    const s = input as State
+    if (
+      !s ||
+      s.version !== 1 ||
+      !Array.isArray(s.items) ||
+      s.items.length > 512 ||
+      !/^\w{64}$/.test(s.coverage)
+    )
+      return false
+    if (JSON.stringify(s).length > 196608 || s.checksum !== seal(s.coverage, s.items).checksum) return false
+    const seen = new Set<string>()
+    for (const i of s.items) {
+      if (
+        !Object.hasOwn(kinds, i.role) ||
+        !(kinds[i.role] as readonly string[]).includes(i.kind) ||
+        typeof i.text !== "string" ||
+        !i.text ||
+        !validSource(i.source) ||
+        typeof i.scope !== "string" ||
+        i.id !== itemId(i.source, i.role, i.text) ||
+        seen.has(i.id) ||
+        !["active", "review", "superseded", "expired"].includes(i.status) ||
+        (i.changedBy !== undefined && !/^[a-f0-9]{24}$/.test(i.changedBy))
+      )
+        return false
+      seen.add(i.id)
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+export const validSource = (s: string) => typeof s === "string" && /^[a-zA-Z0-9._:-]{1,160}$/.test(s)
+export const protectedItem = (i: Item) => i.role === "tail" || (i.role === "user" && i.status === "active")
