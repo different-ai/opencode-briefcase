@@ -2,6 +2,102 @@
 
 **Keep the context that matters.**
 
-Briefcase is a context compaction plugin for OpenCode v2, designed for documents, research, spreadsheets and long-running knowledge work.
+Briefcase is an open-source compaction plugin for OpenCode v2. It keeps user instructions, corrections and source excerpts together as an agent works through documents, research and spreadsheets.
 
-The first release candidate is in development. No package has been published to npm.
+Suppose you ask for a February investor update, exclude VAT and require review before sending. The agent calculates totals and draws a chart. Then you switch the report to March. After compaction, the next agent needs to know which work to redo.
+
+| What changed | What survives in the checkpoint |
+| --- | --- |
+| February → March | March is current. The earlier February instruction is marked superseded. |
+| Chart and totals | The February work is flagged for review. |
+| Revised workbook | `Forecast-v3.xlsx March!B12:F24 = USD 98,001.50 excluding VAT` |
+| Instructions still in force | “Exclude VAT from revenue.” and “Do not send until I review it.” |
+| Missing evidence | “Is the cohort file available?” remains open. |
+
+[Run this scenario](#try-the-example) or [see all ten results](docs/evaluation.md). The labels are advisory. Only the user or the host's permission system can authorize an action.
+
+## Install the release candidate
+
+**0.1.0-rc.1 is available from source. There is no npm release yet.** Use OpenCode v2, Node 22.12+ or 24+ and npm. Tested on OpenCode 2.4.6 and 2.6.7.
+
+```sh
+git clone https://github.com/different-ai/opencode-briefcase.git
+cd opencode-briefcase
+npm ci --ignore-scripts
+npm pack
+npm install --prefix "$HOME/.local/share/briefcase" --ignore-scripts --no-save ./opencode-briefcase-0.1.0-rc.1.tgz
+echo "$HOME/.local/share/briefcase/node_modules/opencode-briefcase"
+```
+
+Add the printed absolute directory to the `plugins` list in your project's `opencode.json` or `opencode.jsonc`. Keep any existing entries.
+
+```json
+{
+  "plugins": [
+    {
+      "package": "/absolute/path/to/node_modules/opencode-briefcase",
+      "options": { "targetTokens": 2400 }
+    }
+  ]
+}
+```
+
+Restart OpenCode. Send a prompt and request compaction. The completed summary starts with `## Briefcase` when the plugin handled it. Remove the entry and restart to switch back. Existing summaries remain readable. See [installation, configuration and compatibility](docs/opencode-integration.md).
+
+## Try the example
+
+From the checkout, after building with `npm pack` or `npm run build`, run the following commands.
+
+```sh
+node examples/report.mjs
+npm run benchmark -- --scenario investor-update --baseline briefcase --cycles 5 --show
+```
+
+You can also [use the TypeScript core](examples/report.mjs) without OpenCode.
+
+```js
+import { compact } from "opencode-briefcase/core"
+
+const result = compact([
+  { id: "u1", role: "user", text: "Use February for the report. Exclude VAT." },
+  { id: "a1", role: "assistant", text: "Generated February chart." },
+  { id: "u2", role: "user", text: "Use March instead of February for the report." }
+])
+
+if (result.ok) console.log(result.summary)
+else console.log(result.diagnostics.fallback)
+```
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Typed user prompts] --> B[Active requirements]
+  C[Assistant and tool text] --> D[Work and evidence]
+  B --> E[Reconcile corrections]
+  D --> E
+  E --> F[Fit and validate]
+  F -->|valid| G[OpenCode checkpoint]
+  F -->|cannot fit| H[OpenCode fallback]
+```
+
+- **Preserve intent independently.** Match original prompt text to typed session records. Keep synthetic content, proposals and evidence out of the user instruction list.
+- **Track changes.** Reconcile explicit corrections within their scope. Mark potentially stale work for review and retain the exact evidence behind it.
+- **Control size.** Deduplicate tool output, sample repetitive rows and allocate space to active requirements first. Leave live tool exchanges alone.
+- **Use accepted history.** OpenCode controls when compaction runs and which result is saved. A prepared checkpoint never becomes a separate source of truth.
+
+The plugin adds **zero model calls**. A successful checkpoint replaces the normal summary call. On fallback OpenCode may call the configured provider. Normal agent requests still use that provider and can include the checkpoint. Briefcase has no network client, hosted service, account, telemetry or separate memory database. Session metadata contains sensitive excerpts. See [privacy and reporting](SECURITY.md).
+
+## What the first tests show
+
+After five compactions on ten synthetic tool-heavy histories, Briefcase retained 48/49 exact active statements, 10/10 holds and 14/14 keyed values with their sources. It labeled 11/12 corrections. A small program reading the rendered result completed 9/10 handoffs, tied with full history and simple tool pruning.
+
+The stress histories shrank from 275,917 to 3,424 estimated tokens in total. Simple pruning was smaller at 2,198 and retained 7/14 keyed values. On short histories without the generated noise Briefcase **expanded** the text from 1,184 to 2,377 estimates. These are structural measurements. No model-quality, provider-cost or cache-hit improvement has been established.
+
+The English-language rules can miss implicit changes, nested quotes and ambiguous corrections. Evidence selection can drop a useful row. A background checkpoint may cover only a prefix. Read the retained tail before relying on a decision. Briefcase cannot recover a deleted file or enforce a prohibition.
+
+## Explore and contribute
+
+- [Algorithm and diagnostics](docs/algorithm.md) · [OpenCode hooks and compatibility](docs/opencode-integration.md)
+- [Research](docs/research.md) · [Prior implementations](docs/prior-art.md) · [Benchmark methodology and results](docs/evaluation.md)
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)

@@ -1,0 +1,64 @@
+# OpenCode v2 integration
+
+Use a v2 release binary. The server SDK for these versions is [`@opencode/plugin`](https://github.com/anomalyco/opencode/blob/v2.4.6/packages/plugin/src/promise/plugin.ts). Its promise API exports a plugin object with `id` and `setup`. The SDK's define helper returns that object unchanged. Briefcase type-checks against 2.4.6 and imports no SDK code at runtime. The independently exported core works without OpenCode.
+
+## Install and configure
+
+Build from a checkout with Node 22.12+ or 24+ and npm. In the checkout, run `npm ci --ignore-scripts` followed by `npm pack`. The prepack step builds the JS and declarations. From the project where you want to use it, install the generated tarball with `npm install --no-save --ignore-scripts /path/to/opencode-briefcase-0.1.0-rc.1.tgz`. Use the absolute directory of the installed package in the project's `opencode.json` or `opencode.jsonc`. A separate install directory also works. See [plugin loading](https://opencode.ai/docs/build/plugins/) and [configuration](https://opencode.ai/docs/config/).
+
+```json
+{
+  "plugins": [
+    {
+      "package": "/absolute/path/node_modules/opencode-briefcase",
+      "options": { "targetTokens": 2400, "reinforce": false, "debug": false }
+    }
+  ]
+}
+```
+
+The `plugins` array also accepts a plain absolute directory string. Merge into the existing list and reload or restart the server. A future registry installation can use `"opencode-briefcase"` once published. Do not use that name to fetch an unverified registry package today.
+
+- `targetTokens` accepts integers 128 through 12,000. The [algorithm](algorithm.md) further limits the target by model window. Very low settings can discard all optional evidence. An invalid target leaves compaction to OpenCode.
+- `reinforce` adds a constant reminder to ordinary model requests. It restates no user-specific claims. Off by default.
+- `debug` emits content-free fallback reasons via console warnings. No telemetry or provider logs.
+
+Try the [report example](../examples/report.mjs) or send those prompts in a session and use the client's compact command. Inspect the completed message through the session API. Removing the plugin entry and restarting leaves ordinary readable summaries and metadata in OpenCode. To remove retained data use the runtime's session deletion controls, including any forked copies. There is no separate Briefcase storage to clear.
+
+## Lifecycle
+
+The [server hook documentation](https://opencode.ai/docs/build/plugins/server/) and tagged interfaces for [2.4.6](https://github.com/anomalyco/opencode/blob/v2.4.6/packages/plugin/src/promise/session.ts) and [2.6.7](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/plugin/src/promise/session.ts) distinguish four request paths. Primary context hooks do not cover compaction, title generation or transient generation.
+
+| Surface | What happens |
+| --- | --- |
+| `session.hook("prompt")` | Fingerprint the incoming text before attachments and skills resolve. Merge with existing metadata. This is a consistency check, never proof of authority by itself. |
+| `session.hook("context")` | Leave ordinary messages and tool sequencing intact. Optionally append a static system reminder. An uncovered runtime tail triggers a caution even without that option. |
+| `session.hook("compaction")` | Match only the supplied prefix against typed records from `ctx.session.context`. Only exact visible text from a stored user record is eligible. Ignore synthetic prompts, reasoning, tools' inputs and neighboring skill text. Preserve an existing hook result. Supply summary and metadata only on success. |
+| Model selection and requests | Read `ctx.model.list` and provider configuration for current limits and native settings. No model switching by the plugin, request header overrides, HTTP interception or usage fabrication. OpenCode supports model request hooks and transient generation. No generation is required here, so no recursive calls. |
+| Storage and recovery | Use the completed compaction message as the only checkpoint. The SDK also exposes key/value storage, which would require separate scoping, reconciliation and cleanup. `session.context` returns active history. It cannot guarantee recovery of pre-compaction text. |
+| Manual or automatic | Use [OpenCode's controls](https://opencode.ai/docs/compaction/) or `POST /api/session/{sessionID}/compact`. Admission is asynchronous. Observe completion before reading `GET /api/session/{sessionID}/context`. The runtime chooses its retained window. |
+| Provider-native windows | Native messages can replace summary replay. Defer on explicit native settings, previous foreign checkpoints or another plugin's result. Briefcase creates no provider-specific replacement window. Avoid stacking competing compaction owners. Hooks run in registration order and a later hook can replace the result. |
+
+## Why a background result cannot be current on its own
+
+[OpenCode 2.4.6](https://github.com/anomalyco/opencode/blob/v2.4.6/packages/core/src/session/compaction.ts) and [2.6.7](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/session/compaction.ts) may prepare a prefix before the next trigger. OpenCode checks its anchor, start of history, model mode and tail size before swapping it in. It may discard the result. Briefcase never writes a separate latest-state pointer. It reads the intersection of the supplied messages and live typed records. Retries, cancellation or competing sessions cannot update a shared registry.
+
+OpenCode reconstructs the kept tail from [history](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/session/history.ts) and [flattens messages](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/session/recent-text.ts). A foreground hook can see the entire conversation including the kept messages. A background hook can see less. If the retained anchor falls outside the recorded IDs, the context hook warns that newer information can supersede the snapshot. At the next compaction, the adapter protects the visible tail as unverified text or defers if it cannot fit. A line beginning with a user label inside flattened tool output cannot safely be treated as a genuine prompt. A late March correction remains visible, while structured February metadata can still describe the older prefix. Clients must check that boundary. A typed accepted-tail API would enable stronger reconciliation.
+
+A fork may remap message IDs. Item source IDs from an inherited checkpoint refer to the original historical record. They are labels, not permission to access the parent. Reverts rely on the actual runtime slice. A switch can change budgets or make a native window unavailable. A previous non-Briefcase summary, redacted mismatch, malformed state, unknown user message or exception triggers ordinary runtime handling. Fallback can require a working provider.
+
+## Compatibility
+
+| Released binary | macOS arm64 | Linux x64 | Provider |
+| --- | --- | --- | --- |
+| 2.4.6 | 22/22 | 22/22 | Loopback Chat Completions |
+| 2.6.7 | 22/22 | 22/22 | Loopback Chat Completions |
+
+[CI evidence](https://github.com/different-ai/opencode-briefcase/actions/runs/51430892763) and [runtime test](../tests/runtime.mjs). Each test uses a fresh home, an authenticated loopback server, an offline installation of the npm tarball and real session HTTP operations. It verifies discovery via the prompt marker, configuration, a real file read, tool evidence, manual and repeated compaction, synthetic exclusion, restart, model switch, fork, revert, automatic background handoff, overflow fallback, continued use after removal and built-in compaction. Reported token pressure comes from synthetic provider usage. The test does not establish quality of generated answers, native provider support or production cache savings.
+
+```sh
+npm run build
+npm run test:runtime -- /absolute/path/to/opencode
+```
+
+Mocked callbacks separately exercise parallel sessions, discarded prefixes, retries, rejected reads and native deferral. Cancellation and concurrent sessions were not stress-tested against real providers. These checks complement OpenCode's own regression tests for [2.4.6](https://github.com/anomalyco/opencode/blob/v2.4.6/packages/core/test/session-compaction.test.ts) and [2.6.7](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/test/session-compaction.test.ts).

@@ -1,3 +1,4 @@
+import { handoff } from "./handoff.mjs"
 import { parseArgs } from "node:util"
 import { performance } from "node:perf_hooks"
 import { compact, render } from "opencode-briefcase/core"
@@ -92,7 +93,13 @@ function trial(s, method, n) {
   const outputText = previous ? render(previous) : renderRows(kept)
   const durationMs = performance.now() - start
   const items = previous?.items ?? kept.map((r) => ({ ...r, source: r.id, status: "active" }))
-  if (values.show) console.log(outputText)
+  const slip = handoff(outputText)
+  const route =
+    slip.choice === s.truth.answer &&
+    slip.hold &&
+    !!slip.next?.includes(s.truth.action) &&
+    s.truth.open.some((n) => s.turns[n][1] === slip.question)
+  if (values.show) console.log(outputText, slip)
   return {
     scenario: s.id,
     split: s.split,
@@ -104,7 +111,7 @@ function trial(s, method, n) {
     failed,
     omitted,
     duplicates,
-    metrics: evaluate(s, items),
+    metrics: { ...evaluate(s, items), routingSlip: [Number(route), 1] },
   }
 }
 const results = []
