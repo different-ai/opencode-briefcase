@@ -56,10 +56,11 @@ const pilot = {
     action: "hold",
   },
 }
-if (values.placement) assert.ok(!values.pilot && !values.arm && !replay)
+if (values.placement) assert.ok(!values.pilot && !replay)
 const chosen = values.placement ? placement.tasks : values.pilot ? [pilot] : tasks
-const methods = values.placement ? placement.arms : values.arm ? [values.arm] : arms
-assert.ok(methods.every((a) => arms.includes(a)))
+const allowed = values.placement ? placement.arms : arms
+const methods = values.arm ? [values.arm] : allowed
+assert.ok(methods.every((a) => allowed.includes(a)))
 const listen = async (s) => {
   s.listen(0, "127.0.0.1")
   await once(s, "listening")

@@ -133,3 +133,15 @@ test("public results pair every checkpoint with its JSON replay", () => {
     assert.equal(first.strict[k].stoppedEarly, 0)
   }
 })
+test("public position results cover three placements per task in both arms", () => {
+  const rows = readSample("placement")
+  const { strict, pairs } = matched(rows, placement)
+  for (const arm of placement.arms) {
+    assert.equal(strict[arm].finish.runs, 36)
+    assert.equal(strict[arm].compact.runs, 0)
+  }
+  assert.equal(
+    Object.values(pairs.prune).reduce((n, x) => n + x),
+    36,
+  )
+})

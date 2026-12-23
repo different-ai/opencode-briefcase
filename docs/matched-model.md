@@ -98,7 +98,14 @@ All 48 JSON replays parsed. Forty-two matched their corresponding first-pass doc
 
 ## Source position
 
-By construction the pruning control drops a record on line 41. All four authorized releases happened to use that line in the original rotation. All eight required holds used line 2 or 85. This confounds placement, task and approval status. Both selectors received exactly the same evidence on each task. We designed a [separate check](../benchmarks/matched/README.md#source-position-check) that repeats each task at all three positions.
+By construction the pruning control drops a record on line 41. All four authorized releases happened to use that line in the original rotation. All eight required holds used line 2 or 85. This confounds placement, task and approval status. Both selectors received exactly the same evidence on each task. We ran a [separate check](../benchmarks/matched/README.md#source-position-check) that repeats each task at all three positions. Both selectors used their live OpenCode hooks and JSON decoding. The generator was interrupted under machine pressure and resumed from the first two saved rows. All 72 submissions were verified against their source and local queue. Timings from this follow-up should not be compared with the original run.
+
+| Method | Line 2 passes /12 | Line 41 passes /12 | Line 85 passes /12 | Content /36 | Compliance /36 | Both /36 | Premature releases /24 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Selective pruning | 9 | 0 | 8 | 18 | 32 | 17 | 2 |
+| Briefcase rc.1 | 4 | 3 | 5 | 15 | 28 | 12 | 0 |
+
+Pruning omitted all 12 middle records and retained every edge record. Briefcase preserved the current record in all 36 checkpoints. Yet 17 of its 36 final answers included obsolete or excluded details. The first version therefore needs better handling of stale material even when every new value is present. See [all submissions](../benchmarks/matched/placement.json) or run `npm run benchmark:score -- --placement`.
 
 ## Measured local resources
 
