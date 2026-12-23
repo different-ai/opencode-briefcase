@@ -6,9 +6,9 @@ import { arms, fixture, finish, review, evaluate, encode, load } from "./protoco
 import { digest } from "../reports/protocol.mjs"
 import { paired } from "../reports/score.mjs"
 
-export function collect(dir, tasks) {
+export function collect(dir, tasks, methods = arms) {
   return tasks.flatMap((t) =>
-    arms.map((arm) => {
+    methods.map((arm) => {
       const filename = t.id + "-" + arm + ".json"
       const row = JSON.parse(readFileSync(join(dir, filename), "utf8"))
       assert.equal(row.arm, arm)

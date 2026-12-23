@@ -243,11 +243,11 @@ def tasks(data):
     return pool
 
 
-def deliver(data, cases, directory, *, write):
+def deliver(data, cases, directory, *, write, arms=ARMS):
     dest = Path(directory)
     total = saved = 0
     for t in cases:
-        for arm in ARMS:
+        for arm in arms:
             name = t["id"] + "-" + arm
             result = json.loads((dest / (name + ".json")).read_text())
             action = result["score"]["action"]
@@ -281,7 +281,10 @@ if __name__ == "__main__":
     prepared = tasks(source)
     if len(sys.argv) == 3:
         Path(sys.argv[2]).write_text(json.dumps(prepared, ensure_ascii=False))
-    elif len(sys.argv) == 4 and sys.argv[2] in {"--write", "--verify"}:
-        deliver(source, prepared, sys.argv[3], write=sys.argv[2] == "--write")
+    elif len(sys.argv) in (4, 5) and sys.argv[2] in {"--write", "--verify"}:
+        if sys.argv[4:] not in ([], ["--briefcase-only"]):
+            sys.exit("Only the explicit --briefcase-only sensitivity run may omit controls.")
+        arms = ("briefcase",) if sys.argv[4:] else ARMS
+        deliver(source, prepared, sys.argv[3], write=sys.argv[2] == "--write", arms=arms)
     else:
         sys.exit("Pass the pinned archive, followed by a local JSON destination or --write DIR or --verify DIR.")

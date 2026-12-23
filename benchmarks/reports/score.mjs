@@ -37,9 +37,9 @@ export function literalCoverage(t, summary) {
   return { target: target.size, found: present(target), other: other.size, noise: present(other) }
 }
 
-export function collect(dir, tasks) {
+export function collect(dir, tasks, methods = arms) {
   return tasks.flatMap((t) =>
-    arms.map((arm) => {
+    methods.map((arm) => {
       const file = t.id + "-" + arm + ".json"
       const r = read(join(dir, file))
       assert.equal(r.id, t.id)

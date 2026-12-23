@@ -4,6 +4,7 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
+import { joint } from "./paired.mjs"
 import { withCoverage } from "./coverage.mjs"
 import * as reports from "./reports/protocol.mjs"
 import * as sheets from "./sheets/protocol.mjs"
@@ -178,6 +179,10 @@ export function pairModels(left, right) {
       const y = b[arm][i]
       assert.equal(key(x), key(y))
       assert.deepEqual(fingerprints(x), fingerprints(y))
+      assert.deepEqual(
+        (x.history ?? [x]).map((r) => r.tailDigest),
+        (y.history ?? [y]).map((r) => r.tailDigest),
+      )
       assert.equal(x.score.expected, y.score.expected)
       return [x.score.success, y.score.success]
     })
@@ -214,7 +219,8 @@ export function evaluate(paths) {
     records[model] = rows
     return { ...separate, all: compare(rows) }
   })
-  return { ...modelResults, replication: pairModels(records.qwen, records.granite) }
+  const replication = pairModels(records.qwen, records.granite)
+  return { ...modelResults, replication, contrasts: joint(matched(records.qwen), matched(records.granite)) }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

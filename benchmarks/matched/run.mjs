@@ -32,6 +32,7 @@ const { values } = parseArgs({
     model: { type: "string", default: "qwen-local" },
     out: { type: "string" },
     arm: { type: "string" },
+    target: { type: "string" },
     pilot: { type: "boolean" },
     placement: { type: "boolean" },
     reports: { type: "string" },
@@ -85,6 +86,11 @@ const papers = study === articles
 const multiple = sheets || study === vintages
 if (external) assert.ok(!values.pilot && !replay && !values.placement)
 if (values.placement) assert.ok(!values.pilot && !replay)
+const target = values.target === undefined ? undefined : Number(values.target)
+if (target !== undefined) {
+  assert.ok(external && values.arm === "briefcase", "A sensitivity run requires one explicit Briefcase arm")
+  assert.ok(Number.isSafeInteger(target) && target >= 128 && target <= 12000)
+}
 const { fixture, finish, grade, arms } = study
 const { placement } = originalProtocol
 function getTasks() {
@@ -299,6 +305,7 @@ async function start(arm, baseURL) {
   const reserve = createServer()
   port = await listen(reserve)
   reserve.close()
+  const directory = home + "/node_modules/opencode-briefcase"
   const plugins = replay
     ? [{ package: home + "/controls", options: { method: "replay" } }]
     : arm === "rc1" || arm === "previous"
@@ -306,7 +313,7 @@ async function start(arm, baseURL) {
       : arm === "opencode" || arm === "full"
         ? []
         : arm === "briefcase"
-          ? [home + "/node_modules/opencode-briefcase"]
+          ? [target === undefined ? directory : { package: directory, options: { targetTokens: target } }]
           : [{ package: home + "/controls", options: { method: arm } }]
   const config = {
     plugins,
@@ -422,6 +429,11 @@ async function trial(arm, t, i) {
     } else {
       assert.equal(!!checkpoint.metadata?.briefcase, ["briefcase", "previous", "rc1"].includes(arm))
       if (arm === "rc1") assert.equal(checkpoint.metadata.briefcase.state.version, 1)
+      if (target !== undefined)
+        assert.equal(
+          checkpoint.metadata.briefcase.diagnostics.budget,
+          Math.min(target, Math.floor(24576 * 0.08)),
+        )
       if (external && ["briefcase", "previous"].includes(arm))
         assert.equal(checkpoint.metadata.briefcase.state.version, 2)
       assert.equal(checkpoint.metadata?.control === "prune", arm === "prune")
@@ -497,6 +509,7 @@ async function trial(arm, t, i) {
       version,
       inputDigest,
       ...(replay ? { replay: true } : {}),
+      ...(target !== undefined ? { target } : {}),
       toolDigest: last.toolDigest,
       tailDigest: last.tailDigest,
       tailSize: last.tailSize,

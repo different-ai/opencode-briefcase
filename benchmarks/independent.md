@@ -97,3 +97,35 @@ The [comparison code](comparison.mjs) groups by domain and ID, checks model and 
 ### Presence of evidence
 
 [Literal support](coverage.mjs) is an exploratory diagnostic added after starting inference. It does not change the score. For financial reports we check whether all distinct table rows and paragraphs mapped by the annotators appear in the checkpoint. For spreadsheets we check every populated input row in the final checkpoint. This is stricter than having the cells needed for a given formula. For papers we look for one complete annotated paragraph, including all wrapped lines. Unanswerable questions have no required paragraph. This check applies only to methods that compact. It allows JSON quoting and markup escaping. It does not verify provenance of a matching substring, capture paraphrases or establish a causal effect. Recomputing these counts requires the local checkpoint text.
+
+### Paired analysis
+
+We compare the same assignment under each method. The two models share inputs, so a pair of replications counts as one assignment when looking across models. For each of the 108 assignments we take the difference in the number of models that passed, from −2 to 2. Dividing the sum by 216 gives the difference in completion rates averaged over the two models. We also count the assignments on which each method won and the ties.
+
+The [paired calculation](paired.mjs) uses the distribution of all sign flips of these differences. Each flip exchanges the two methods for **both** models on one assignment. We count the probability of an absolute difference at least as large as observed, combining identical sums to avoid sampling. We report both raw values and [Holm adjustments](https://www.jstor.org/stable/4615733) for the three comparisons against stock OpenCode, the improved prompt and selective pruning. Full history and rc.1 are descriptive references. The per-model and per-domain sign tests are unadjusted. See [Dror et al. on paired testing](https://aclanthology.org/P18-1128/).
+
+The joint analysis was added during collection and is exploratory. Exchangeability of the methods under the null and independence between assignments are assumptions. Shared templates, repeated source material and model familiarity with public data limit the interpretation. No test here establishes expected performance across all users or model families.
+
+### Testing the effect of a smaller checkpoint
+
+The [offline sweep](budgets.mjs) runs the core with the same ordered prompt and tool text. Targets of 500, 750, 1,000, 1,200, 1,500 and 2,400 use the same 24,576-token window. The last target is capped at 1,966. A failure to fit protected text counts as an overflow for the task, including when an earlier checkpoint worked. The coverage denominator includes overflows. Last-checkpoint size totals include only successful compactions. These are byte-based estimates.
+
+```sh
+node benchmarks/budgets.mjs "$RUN/reports.json" "$RUN/books.json" "$RUN/papers.json"
+```
+
+For the sensitivity comparison we choose the first of 1,000, 1,200 and 1,500 with no protected-text overflow across the three workflows. This choice uses no completion scores. If no target qualifies we report that fact. An endpoint rerun on these assignments is a sensitivity check, never a fresh holdout. This plan was added during collection, after the original protocol and candidate were fixed.
+
+For a smaller-target run keep the model, binary and source paths the same. Use the selected integer in place of `$TARGET`. Each output directory must be new. The driver requires a single Briefcase arm and checks the applied budget in every accepted checkpoint.
+
+```sh
+node benchmarks/matched/run.mjs --binary "$BINARY" --arm briefcase --target "$TARGET" --reports "$RUN/reports.json" --out "$RUN/reduced-finance"
+node benchmarks/matched/run.mjs --binary "$BINARY" --arm briefcase --target "$TARGET" --sheets "$RUN/books.json" --out "$RUN/reduced-books"
+node benchmarks/matched/run.mjs --binary "$BINARY" --arm briefcase --target "$TARGET" --papers "$RUN/papers.json" --out "$RUN/reduced-research"
+python3 -B benchmarks/sheets/workbooks.py "$RUN/books.tar.gz" --write "$RUN/reduced-books" --briefcase-only
+node benchmarks/target.mjs --export reports "$RUN/reports.json" "$RUN/reduced-finance" > "$RUN/reduced-reports.jsonl"
+node benchmarks/target.mjs --export sheets "$RUN/books.json" "$RUN/reduced-books" > "$RUN/reduced-sheets.jsonl"
+node benchmarks/target.mjs --export papers "$RUN/papers.json" "$RUN/reduced-research" > "$RUN/reduced-papers.jsonl"
+```
+
+Use the exported `sensitivity(original, smaller)` function in [target.mjs](target.mjs) with the `briefcase` rows from each run. It compares the model, runtime version, phase sequence and delivered history at each checkpoint. Small runs have their own cache state. Timing differences should be interpreted cautiously.

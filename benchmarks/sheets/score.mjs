@@ -6,9 +6,9 @@ import { arms, load, encode, evaluate, finish, phases } from "./protocol.mjs"
 import { digest } from "../reports/protocol.mjs"
 import { paired } from "../reports/score.mjs"
 
-export function collect(dir, tasks) {
+export function collect(dir, tasks, methods = arms) {
   return tasks.flatMap((t) =>
-    arms.map((arm) => {
+    methods.map((arm) => {
       const name = t.id + "-" + arm
       const r = JSON.parse(readFileSync(join(dir, name + ".json"), "utf8"))
       const prediction = encode(r.answer, t.targets)
