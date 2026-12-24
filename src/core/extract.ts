@@ -170,6 +170,36 @@ function retireDescription(items: Item[], incoming: Item) {
   }
 }
 
+// A direct user correction may invalidate facts from another filename.
+// Only flag the prior read for review. It may contain unchanged wording.
+function reviewFile(items: Item[], incoming: Item) {
+  if (incoming.kind !== "correction") return
+  const clause = norm(incoming.text)
+  if (/\b(?:only|if|when|unless|except|provided|pending|until|and|but|or|after|before|not)\b/.test(clause))
+    return
+  const m = clause.match(
+    /^(it|this (?:document|record|version|file)|[\w.-]+\.\w+) (?:replaces|supersedes) ([\w.-]+\.\w+)(?: for (?:the )?[\w-]+(?: [\w-]+){0,2})?$/,
+  )
+  if (!m || !file.test(m[2]!) || m[1] === m[2]) return
+  const paths = new Set<string>()
+  const sources = new Set<string>()
+  for (const i of items) {
+    if (i.role !== "tool" || i.status !== "active" || !i.readDigest) continue
+    const path = readPath(i.text)
+    if (path && path.split(/[\\/]/).at(-1)?.toLowerCase() === m[2]) {
+      paths.add(path)
+      sources.add(i.source)
+    }
+  }
+  if (paths.size !== 1) return
+  for (const i of items) {
+    if (i.role === "tool" && i.status === "active" && i.kind !== "directive" && sources.has(i.source)) {
+      i.status = "review"
+      i.changedBy = incoming.id
+    }
+  }
+}
+
 export function reconcile(items: Item[], incoming: Item) {
   if (incoming.role === "user") {
     for (const old of items) {
@@ -184,6 +214,7 @@ export function reconcile(items: Item[], incoming: Item) {
     }
     reconcileDistribution(items, incoming)
     retireDescription(items, incoming)
+    reviewFile(items, incoming)
     const change = incoming.kind === "correction" ? replacement(incoming) : undefined
     if (change) {
       const candidates = items.filter((i) => {

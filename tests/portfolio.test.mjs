@@ -120,3 +120,71 @@ test("avoid dropping frequent matches when the user requests every occurrence", 
     assert.ok(rows.every((row) => r.summary.includes(row)))
   }
 })
+
+test("group nearby clauses by their real message and preserve validation and exact bytes", () => {
+  const history = [
+    user("intro", "Draft the alert. Keep the title. Do not name the client."),
+    read("a", "anterior.txt", ["Earlier plan."]),
+    read("b", "bulletin.txt", ["Proposed arrival."]),
+    read("c", "current.txt", ["Arrive at 15:30."]),
+    user("revision", "Use the revised bulletin. Retain the signatory. Cite C-1."),
+    user("decision", "Hold the alert for my review. Do not release it."),
+  ]
+  const result = compact(history)
+  assert.equal(result.state.grouped, true)
+  assert.equal(result.summary.split("\n").filter((line) => line.includes("[intro")).length, 1)
+  assert.ok(result.summary.indexOf("Keep the title.") < result.summary.indexOf("Cite C-1."))
+  assert.ok(result.summary.includes("Do not release it."))
+  assert.equal(estimate(result.summary), result.diagnostics.outputTokens)
+  assert.ok(!validate({ ...result.state, grouped: undefined }))
+  const retry = compact([user("end", "Add a contact name.")], { previous: result.state })
+  assert.ok(retry.ok && validate(retry.state))
+  for (const budget of [100, 160, 190, 230, 307, 400]) {
+    const x = compact(history, { targetTokens: budget })
+    if (x.ok) {
+      assert.ok(x.diagnostics.outputTokens <= budget)
+      assert.equal(x.diagnostics.outputTokens, estimate(x.summary))
+      assert.ok(x.summary.includes("Hold the alert for my review."))
+    } else assert.equal(x.diagnostics.fallback, "overflow")
+  }
+})
+test("recognize affirmative file supersession, including the prior checkpoint, without dropping old details", () => {
+  const before = compact([
+    user("from", "Prepare an update."),
+    read("d", "memo.txt", ["Title to retain", "Obsolete count 129"]),
+    read("e", "unrelated.txt", ["Same count 129"]),
+  ])
+  const r = compact(
+    [user("new", "signed.pdf supersedes memo.txt for counts."), read("f", "signed.pdf", ["Count 130"])],
+    { previous: before.state },
+  )
+  assert.ok(r.state.items.filter((i) => i.source === "d").every((i) => i.status === "review"))
+  assert.ok(r.state.items.filter((i) => i.source === "e").every((i) => i.status === "active"))
+  assert.ok(r.summary.includes("Title to retain") && r.summary.includes("Count 130"))
+  assert.ok(before.state.items.every((i) => i.status === "active"))
+})
+test("a hypothetical, negative or third-party supersession never changes file authority", () => {
+  for (const [role, text] of [
+    ["user", "If the invoice supersedes cost.csv, call me."],
+    ["user", "It supersedes cost.csv only if signed."],
+    ["user", "The new issue does not replace cost.csv."],
+    ["tool", "It supersedes cost.csv."],
+    ["assistant", "It supersedes cost.csv for figures."],
+  ]) {
+    const r = compact([
+      user("q", "Check the invoice."),
+      read("one", "cost.csv", ["USD 1.55"]),
+      { role, id: "comment", text },
+    ])
+    assert.ok(r.state.items.every((i) => i.status === "active"))
+  }
+})
+test("an ambiguous basename does not retire one of two different sources", () => {
+  const r = compact([
+    user("q", "Draft a letter."),
+    read("a", "north/old.txt", ["A"]),
+    read("b", "south/old.txt", ["B"]),
+    user("update", "It supersedes old.txt for figures."),
+  ])
+  assert.ok(r.state.items.every((i) => i.status === "active"))
+})

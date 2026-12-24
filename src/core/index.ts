@@ -305,6 +305,8 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     }
   }
   items = sampleLists(items, diagnostics)
+  const grouped =
+    new Set(items.filter((i) => i.readDigest).map((i) => readPath(i.text))).size >= 3 ? true : undefined
   const protectedItems = items.filter(protectedItem)
   diagnostics.activeUserItems = protectedItems.filter((i) => i.role === "user").length
   diagnostics.unverifiedTails = items.filter((i) => i.role === "tail").length
@@ -313,7 +315,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   if (protectedItems.length > 512) return fail("overflow")
   let ranked: ReturnType<typeof rank> | undefined
   function fit(note = "") {
-    const layout = new Layout(note)
+    const layout = new Layout(note, grouped)
     if (!protectedItems.every((i) => layout.add(i, budget))) return
     ranked ??= rank(items, focus, options)
     const selected = new Set(protectedItems)
@@ -348,7 +350,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   }
   const { layout, selected } = result
   for (const i of selected) if (!i.id) i.id = itemId(i.source, i.role, i.text)
-  const state = seal(coverage, result.items, 2, compareCells)
+  const state = seal(coverage, result.items, 2, compareCells, grouped)
   if (!validate(state)) return fail("invalid-state")
   const summary = render(state)
   if (estimate(summary) !== layout.tokens || layout.tokens > budget) return fail("invalid-state")

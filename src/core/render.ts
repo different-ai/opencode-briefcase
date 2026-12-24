@@ -78,7 +78,10 @@ const title = (name: Section) => "\n### " + headings[name]
 export class Layout {
   private sections = new Set<Section>()
   private bytes: number
-  constructor(extra = "") {
+  private prompts = new Set<string>()
+  private grouped: boolean
+  constructor(extra = "", grouped = false) {
+    this.grouped = grouped
     this.bytes = Buffer.byteLength(header) + Buffer.byteLength(extra)
   }
   add(i: Item, budget: number, required: Item[] = []) {
@@ -91,9 +94,18 @@ export class Layout {
         bytes += Buffer.byteLength(title(group))
         added.push(group)
       }
-      bytes += 1 + Buffer.byteLength(serialize(item, item.source.length > 12 ? "@000" : item.source))
+      const source = item.source.length > 12 ? "@000" : item.source
+      bytes +=
+        1 +
+        Buffer.byteLength(
+          this.grouped && group === "request"
+            ? fragment(item, source, this.prompts.has(item.source))
+            : serialize(item, source),
+        )
       if (bytes > budget * 4) return false
     }
+    // Active user statements are always admitted individually, in input order.
+    if (this.grouped && section(i) === "request") this.prompts.add(i.source)
     for (const group of added) this.sections.add(group)
     this.bytes = bytes
     return true
@@ -102,17 +114,28 @@ export class Layout {
     return Math.ceil(this.bytes / 4)
   }
 }
+function fragment(i: Item, source: string, append: boolean) {
+  return (append ? "" : "- [" + source + "] ") + escape(i.text)
+}
 export function render(state: State) {
   if (!validate(state)) throw new Error("Unsupported or damaged Briefcase checkpoint")
   if (state.version === 1) return legacy(state.items)
   const groups = new Map<Section, string[]>()
   const ids = new Map<string, string>()
+  const prompts = new Map<string, number>()
   for (const i of state.items) {
     const key = section(i)
     const lines = groups.get(key) ?? []
     if (i.source.length > 12 && !ids.has(i.source))
       ids.set(i.source, "@" + String(ids.size + 1).padStart(3, "0"))
-    lines.push(serialize(i, ids.get(i.source) ?? i.source))
+    const source = ids.get(i.source) ?? i.source
+    if (state.grouped && key === "request") {
+      const row = prompts.get(i.source)
+      if (row === undefined) {
+        prompts.set(i.source, lines.length)
+        lines.push(fragment(i, source, false))
+      } else lines[row] += " " + fragment(i, source, true)
+    } else lines.push(serialize(i, source))
     groups.set(key, lines)
   }
   let text = header

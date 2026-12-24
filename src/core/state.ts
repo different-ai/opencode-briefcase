@@ -46,6 +46,8 @@ export interface State {
   checksum: string
   /** Reconstruct a checked pair from the original source items at render time. */
   compareCells?: true
+  /** Message grouping is part of the rendering contract for restored sessions. */
+  grouped?: true
 }
 export interface Options {
   previous?: unknown
@@ -64,8 +66,15 @@ export function seal(
   items: Item[],
   version: State["version"] = 2,
   compareCells?: true,
+  grouped?: true,
 ): State {
-  const data = { version, coverage, items, ...(compareCells ? { compareCells } : {}) }
+  const data = {
+    version,
+    coverage,
+    items,
+    ...(compareCells ? { compareCells } : {}),
+    ...(grouped ? { grouped } : {}),
+  }
   return { ...data, checksum: hash(JSON.stringify(data)) }
 }
 export function validate(input: unknown): input is State {
@@ -75,6 +84,7 @@ export function validate(input: unknown): input is State {
       !s ||
       (s.version !== 1 && s.version !== 2) ||
       (s.compareCells !== undefined && (s.version !== 2 || s.compareCells !== true)) ||
+      (s.grouped !== undefined && (s.version !== 2 || s.grouped !== true)) ||
       !Array.isArray(s.items) ||
       s.items.length > 512 ||
       !/^\w{64}$/.test(s.coverage)
@@ -82,7 +92,7 @@ export function validate(input: unknown): input is State {
       return false
     if (
       JSON.stringify(s).length > 196608 ||
-      s.checksum !== seal(s.coverage, s.items, s.version, s.compareCells).checksum
+      s.checksum !== seal(s.coverage, s.items, s.version, s.compareCells, s.grouped).checksum
     )
       return false
     const seen = new Set<string>()

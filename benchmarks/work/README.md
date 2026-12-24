@@ -37,3 +37,9 @@ node benchmarks/work/score.mjs grids dev qwen.jsonl granite.jsonl | \
 ```
 
 The comparison pairs a given task and model before counting wins. For uncertainty we sum each task's two model differences, then flip signs by task. An exact two-sided sign randomization test and 10,000 task bootstrap draws keep both model observations together. Holm adjustment covers the three primary content comparisons. Joint success and failure, strict handoff differences, family splits, cost and all development comparisons are descriptive. The sample is purposive. Its interval measures sensitivity to the task mix and does not describe the population of OpenCode users.
+
+## Development and holdout separation
+
+The initial runner and six development cases were frozen at [bb5826d](https://github.com/different-ai/opencode-briefcase/tree/bb5826d/benchmarks/work). The first development checkpoint discarded an original heading and contact in favor of repeated roster lines. The saved passenger notice invented a phone number. The next interventions are selective sampling of categorical directories in multi-file tasks, then grouping the active user clauses by their actual message and flagging explicit file replacements for review. Test each change on the same six cases, keeping the fixed controls. Candidate comparisons are exploratory.
+
+For the new tasks the treatment and checks will be fixed before running any method. The primary sample uses Qwen3 4B Instruct and Granite 4.0 Micro. A separate replication with a larger local model checks whether smaller models obscure the comparison. Count its results separately. No model may see a test task during product selection. Clean and uncompressed histories are reference conditions. The three competitors are stock OpenCode, the improved prompt and selective pruning.
