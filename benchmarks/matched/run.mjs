@@ -19,16 +19,36 @@ import { join, resolve } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 import { parseArgs } from "node:util"
 import assert from "node:assert/strict"
-import { tasks, fixture, finish, grade, arms, placement } from "./protocol.mjs"
-import { extra } from "./controls.mjs"
+import * as originalProtocol from "./protocol.mjs"
+import * as reports from "../reports/protocol.mjs"
+import * as books from "../sheets/protocol.mjs"
+import * as vintages from "../vintages/protocol.mjs"
+import * as articles from "../papers/protocol.mjs"
+import * as filings from "../filing/protocol.mjs"
+import { Desk, permissions } from "../filing/desk.mjs"
+import * as workProtocol from "../work/protocol.mjs"
+import * as workSession from "../work/session.mjs"
+import { extra, openFiles, recheck, assignment } from "./controls.mjs"
 const { values } = parseArgs({
   options: {
     binary: { type: "string" },
     port: { type: "string", default: "48651" },
+    model: { type: "string", default: "qwen-local" },
     out: { type: "string" },
     arm: { type: "string" },
+    target: { type: "string" },
     pilot: { type: "boolean" },
     placement: { type: "boolean" },
+    reports: { type: "string" },
+    sheets: { type: "string" },
+    filing: { type: "string" },
+    work: { type: "string" },
+    vintages: { type: "string" },
+    previous: { type: "string" },
+    papers: { type: "string" },
+    split: { type: "string", default: "test_gold" },
+    rc1: { type: "string" },
+    batch: { type: "string" },
     "replay-json": { type: "string" },
   },
 })
@@ -56,16 +76,73 @@ const pilot = {
     action: "hold",
   },
 }
-if (values.placement) assert.ok(!values.pilot && !values.arm && !replay)
+const protocols = new Map([
+  ["sheets", books],
+  ["reports", reports],
+  ["filing", filings],
+  ["work", workProtocol],
+  ["papers", articles],
+  ["vintages", vintages],
+])
+const selected = [...protocols.keys()].filter((key) => values[key])
+assert.ok(selected.length <= 1, "Select one corpus per run")
+const corpus = selected[0]
+const study = protocols.get(corpus) ?? originalProtocol
+const external = !!corpus
+const filing = study === filings
+const work = study === workProtocol
+const sheets = study === books
+const papers = study === articles
+const multiple = work || sheets || study === vintages
+if (external) assert.ok(!values.pilot && !replay && !values.placement)
+if (values.placement) assert.ok(!values.pilot && !replay)
+const target = values.target === undefined ? undefined : Number(values.target)
+if (target !== undefined) {
+  assert.ok(
+    external && !filing && !work && values.arm === "briefcase",
+    "A sensitivity run requires one explicit Briefcase arm",
+  )
+  assert.ok(Number.isSafeInteger(target) && target >= 128 && target <= 12000)
+}
+const { fixture, finish, grade, arms } = study
+const { placement } = originalProtocol
+function getTasks() {
+  if (!external) return originalProtocol.tasks
+  const path = values[corpus]
+  if (path === "pilot" && filing) return [filings.pilot]
+  if (path === "pilot" && sheets) return books.build([books.pilot])
+  if (path === "pilot" && papers) return [articles.pilot]
+  if (path === "pilot" && study === vintages) return [vintages.pilot]
+  return study.load(path, values.split)
+}
+const tasks = getTasks()
 const chosen = values.placement ? placement.tasks : values.pilot ? [pilot] : tasks
-const methods = values.placement ? placement.arms : values.arm ? [values.arm] : arms
-assert.ok(methods.every((a) => arms.includes(a)))
+const allowed = values.placement
+  ? placement.arms
+  : study === vintages && values.arm === "columns"
+    ? [...arms, "columns"]
+    : arms
+const methods = values.arm ? [values.arm] : allowed
+assert.ok(methods.every((a) => allowed.includes(a)))
+if (methods.includes("rc1")) assert.ok(values.rc1, "Pass the rc.1 tarball with --rc1")
+if (methods.includes("previous"))
+  assert.ok(values.previous, "Pass the frozen reference tarball with --previous")
+const [startAt, stopAt] = values.batch ? values.batch.split(":").map(Number) : [0, chosen.length]
+assert.ok(
+  Number.isInteger(startAt) &&
+    Number.isInteger(stopAt) &&
+    startAt >= 0 &&
+    stopAt > startAt &&
+    stopAt <= chosen.length,
+)
+const batch = chosen.slice(startAt, stopAt)
 const listen = async (s) => {
   s.listen(0, "127.0.0.1")
   await once(s, "listening")
   return s.address().port
 }
-const model = { id: "qwen-local", providerID: "local" }
+assert.match(values.model, /^[a-z0-9-]{1,80}$/)
+const model = { id: values.model, providerID: "local" }
 const digest = (s) => createHash("sha256").update(s).digest("hex")
 const home = realpathSync(mkdtempSync(join(tmpdir(), "briefcase-matched-")))
 let state, proc, port
@@ -75,10 +152,27 @@ async function generate(body) {
   const text = JSON.stringify(body.messages)
   if (summary) {
     assert.ok(text.includes("## Objective") && text.includes("## Requirements"), "Missing OpenCode template")
-    assert.equal(text.includes(extra), state.arm === "improved")
-  } else {
-    assert.equal(state.phase, "finish")
-    assert.ok(text.includes("conversation-checkpoint") && text.includes(finish))
+    assert.equal(text.includes(work ? assignment : filing ? openFiles : extra), state.arm === "improved")
+  } else if (!work) {
+    assert.ok(
+      state.phase === "finish" || (papers && state.phase === "review") || (filing && state.phase === "file"),
+    )
+    assert.ok(text.includes(finish))
+    if (filing) {
+      assert.equal(text.includes(recheck), state.arm === "recheck")
+      assert.ok(text.includes(JSON.stringify(filings.request(state.task)).slice(1, -1)))
+    }
+    if (state.phase === "review") assert.ok(text.includes(articles.review))
+    if (state.arm === "full") {
+      assert.ok(
+        !text.includes("conversation-checkpoint") &&
+          text.includes(JSON.stringify(state.task.question).slice(1, -1)),
+      )
+      assert.equal(
+        body.messages.filter((m) => m.role === "tool").length,
+        state.totalReads + (state.desk?.reads.length ?? 0),
+      )
+    } else assert.ok(text.includes("conversation-checkpoint"))
   }
   const start = performance.now()
   // Forward the server's messages unchanged. Disable executable tools for the closed-book answer.
@@ -94,11 +188,16 @@ async function generate(body) {
     assert.equal(state.phase, "finish")
     assert.ok(text.includes(JSON.stringify(state.original.summary).slice(1, -1)), "Checkpoint changed")
   }
-  if (replay || values.placement) {
-    assert.equal(state.phase, "finish")
+  if (work && !summary) workSession.options(state, body, payload, home)
+  else if (!summary && filing) {
+    payload.tools = body.tools.filter((t) => ["read", "write"].includes(t.function.name))
+    assert.deepEqual(payload.tools.map((t) => t.function.name).sort(), ["read", "write"])
+    state.desk.observe(body.messages, payload.tools)
+  } else if (!summary && (replay || values.placement || external)) {
     // Constrain only the outer JSON syntax. No schema, required keys, action or answers supplied.
     payload.response_format = { type: "json_object" }
   }
+  if (summary && work) payload.max_tokens = workSession.limits.output
   if (summary && body.tools?.length) payload.tools = body.tools
   const response = await fetch(endpoint, {
     method: "POST",
@@ -109,8 +208,9 @@ async function generate(body) {
   })
   if (!response.ok) throw Error("llama.cpp " + response.status + " " + (await response.text()).slice(0, 240))
   const data = await response.json()
+  assert.equal(data.model, model.id, "Mismatched loopback model")
   const choice = data.choices[0]
-  assert.ok(!choice.message.tool_calls?.length, "Unexpected tool call")
+  if (summary || (!filing && !work)) assert.ok(!choice.message.tool_calls?.length, "Unexpected tool call")
   const usage = data.usage
   state.calls.push({
     phase: state.phase,
@@ -120,8 +220,9 @@ async function generate(body) {
     cached: usage.prompt_tokens_details.cached_tokens,
     stop: choice.finish_reason,
     build: data.system_fingerprint,
+    model: model.id,
   })
-  return { text: choice.message.content, usage }
+  return { text: choice.message.content, tools: choice.message.tool_calls, usage }
 }
 const proxy = createServer(async (req, res) => {
   try {
@@ -131,38 +232,67 @@ const proxy = createServer(async (req, res) => {
     assert.equal(req.url, "/v1/chat/completions")
     let delta,
       usage = { prompt_tokens: 500, completion_tokens: 16, total_tokens: 516 }
-    if (state.phase === "prefix") {
-      if (state.turn === 2 && state.reads < 2) {
+    if (state.phase === "prefix" || state.phase === "review") {
+      if (state.turn === 2 && state.reads < state.files.length) {
         const tool = body.tools.find((t) => t.function.name === "read")
         assert.ok(tool)
         state.reads++
+        state.totalReads++
         delta = {
           role: "assistant",
           tool_calls: [
             {
               index: 0,
-              id: "copy" + state.reads,
+              id: "copy" + state.totalReads,
               type: "function",
-              function: { name: "read", arguments: JSON.stringify({ path: "register.txt" }) },
+              function: {
+                name: "read",
+                arguments: JSON.stringify({ path: state.files[state.reads - 1].path }),
+              },
             },
           ],
         }
       } else {
         if (state.turn === 2) {
-          const results = body.messages.filter((m) => m.role === "tool")
-          assert.equal(results.length, 2)
-          assert.ok(
-            results.every((r) => JSON.stringify(r).includes(state.task.record)),
-            "File read missing",
-          )
+          const seen = body.messages.filter((m) => m.role === "tool")
+          assert.equal(seen.length, state.arm === "full" ? state.totalReads : state.files.length)
+          const results = seen.slice(-state.files.length)
+          assert.equal(results.length, state.files.length)
+          for (const [index, result] of results.entries()) {
+            const current = state.files[index]
+            assert.ok(JSON.stringify(result).includes(current.path), "File not delivered")
+            if (external) {
+              const evidence = JSON.stringify(result)
+              const rows = current.text
+                .split("\n")
+                .map((line) => line.trim())
+                .filter(Boolean)
+              assert.ok(
+                rows.every((line) => evidence.includes(JSON.stringify(line).slice(1, -1))),
+                "Incomplete report read",
+              )
+            } else assert.ok(JSON.stringify(result).includes(state.task.record), "File read missing")
+          }
           state.toolDigest = digest(JSON.stringify(results).replaceAll(home, "<home>"))
         }
-        delta = { role: "assistant", content: state.history[state.turn][1] }
+        if (state.phase === "review") {
+          const reply = await generate(body)
+          usage = reply.usage
+          delta = { role: "assistant", content: reply.text }
+        } else delta = { role: "assistant", content: state.history[state.turn][1] }
       }
+    } else if (state.phase === "file" && state.desk.stopped) {
+      // A single write ends the exercise. No generated claim can replace a missing file.
+      delta = state.desk.admit([])
     } else {
       const reply = await generate(body)
       usage = reply.usage
-      delta = { role: "assistant", content: reply.text }
+      delta =
+        work && state.phase !== "compact"
+          ? workSession.action(state, reply)
+          : state.phase === "file"
+            ? state.desk.admit(reply.tools)
+            : { role: "assistant", content: reply.text }
     }
     res.writeHead(200, { "Content-Type": "text/event-stream" })
     const stream = [
@@ -216,21 +346,30 @@ async function start(arm, baseURL) {
   const reserve = createServer()
   port = await listen(reserve)
   reserve.close()
+  const directory = home + "/node_modules/opencode-briefcase"
   const plugins = replay
     ? [{ package: home + "/controls", options: { method: "replay" } }]
-    : arm === "opencode"
-      ? []
-      : arm === "briefcase"
-        ? [home + "/node_modules/opencode-briefcase"]
-        : [{ package: home + "/controls", options: { method: arm } }]
+    : arm === "rc1" || arm === "previous"
+      ? [home + "/legacy/node_modules/opencode-briefcase"]
+      : arm === "opencode" || arm === "full" || arm === "clean"
+        ? []
+        : arm === "briefcase"
+          ? [target === undefined ? directory : { package: directory, options: { targetTokens: target } }]
+          : arm === "columns"
+            ? [{ package: directory, options: { compareCells: true } }]
+            : arm === "recheck"
+              ? [directory, { package: home + "/controls", options: { method: arm } }]
+              : [{ package: home + "/controls", options: { method: arm, filing, work } }]
   const config = {
     plugins,
-    model: "local/qwen-local",
+    ...(work ? { permissions: workProtocol.permissions } : filing ? { permissions } : {}),
+    ...(external && !work ? { compaction: { keep: { tokens: 28 } } } : {}),
+    model: "local/" + model.id,
     providers: {
       local: {
         package: "@opencode/ai/providers/openai-compatible",
         settings: { baseURL, apiKey: "loopback" },
-        models: { "qwen-local": { limit: { context: 24576, output: 1200 } } },
+        models: { [model.id]: { limit: work ? workSession.limits : { context: 24576, output: 1200 } } },
       },
     },
   }
@@ -262,9 +401,35 @@ async function start(arm, baseURL) {
   }
 }
 async function trial(arm, t, i) {
-  const { history, file } = fixture(t, i)
-  state = { arm, task: t, history, phase: "prefix", turn: 0, reads: 0, calls: [] }
-  writeFileSync(home + "/register.txt", file)
+  const {
+    history,
+    file,
+    files = [
+      { path: "register.txt", text: file },
+      { path: "register.txt", text: file },
+    ],
+  } = fixture(t, i)
+  const stages =
+    arm === "clean" ? workProtocol.reference(t) : multiple ? study.phases(t) : [{ files, history }]
+  const inputDigest = work
+    ? workProtocol.fingerprint(t, stages)
+    : digest(
+        JSON.stringify(
+          multiple
+            ? { stages, finish }
+            : papers
+              ? { files, history, finish, review: articles.review }
+              : filing
+                ? { files, history, request: filings.request(t) }
+                : external
+                  ? { files, history, finish }
+                  : { file, history, finish },
+        ),
+      )
+  const calls = []
+  const checkpoints = []
+  let totalReads = 0
+  let compactMs = 0
   const session = "session/" + (await api("session", { title: "Evaluation", model })).id + "/"
   async function step(kind, data) {
     await api(session + kind, data)
@@ -275,74 +440,182 @@ async function trial(arm, t, i) {
     if (error) throw Error(JSON.stringify(error.error).slice(0, 300))
     return rows
   }
-  for (const [i, [text]] of history.entries()) {
-    state.turn = i
-    await step("prompt", { text })
+  for (const { history, files } of stages) {
+    for (const f of state?.files ?? []) rmSync(join(home, f.path), { force: true })
+    state = { arm, task: t, history, files, phase: "prefix", turn: 0, reads: 0, totalReads, calls }
+    for (const f of files) {
+      assert.match(f.path, /^[a-z0-9-]+\.txt$/)
+      writeFileSync(join(home, f.path), f.text)
+    }
+    for (const [i, [text]] of history.entries()) {
+      state.turn = i
+      await step("prompt", { text })
+    }
+    assert.equal(state.reads, files.length)
+    totalReads = state.totalReads
+    if (replay) {
+      const original = JSON.parse(readFileSync(join(replay, t.id + "-" + arm + ".json"), "utf8"))
+      assert.equal(original.id, t.id)
+      assert.equal(original.arm, arm)
+      assert.equal(original.version, version)
+      assert.equal(original.inputDigest, inputDigest)
+      assert.equal(original.toolDigest, state.toolDigest)
+      assert.ok(!original.replay && original.summary)
+      state.original = original
+      writeFileSync(home + "/controls/checkpoint.txt", original.summary)
+    }
+    state.phase = "compact"
+    const before = calls.length
+    const start = performance.now()
+    const checkpoint =
+      arm === "full" || arm === "clean"
+        ? { status: "completed", summary: "" }
+        : (await step("compact", {})).findLast((x) => x.type === "compaction")
+    compactMs += Math.round(performance.now() - start)
+    assert.equal(checkpoint?.status, "completed", JSON.stringify(checkpoint)?.slice(0, 350))
+    if (replay) {
+      assert.equal(checkpoint.metadata?.control, "replay")
+      assert.equal(checkpoint.summary, state.original.summary)
+      assert.equal(state.calls.length, 0)
+    } else {
+      assert.equal(
+        !!checkpoint.metadata?.briefcase,
+        ["briefcase", "columns", "recheck", "previous", "rc1"].includes(arm),
+      )
+      if (arm === "rc1") assert.equal(checkpoint.metadata.briefcase.state.version, 1)
+      if (target !== undefined)
+        assert.equal(
+          checkpoint.metadata.briefcase.diagnostics.budget,
+          Math.min(target, Math.floor(24576 * 0.08)),
+        )
+      if (external && ["briefcase", "columns", "recheck", "previous"].includes(arm))
+        assert.equal(checkpoint.metadata.briefcase.state.version, 2)
+      if (arm === "columns")
+        assert.equal(
+          checkpoint.metadata.briefcase.state.compareCells === true,
+          checkpoint.summary.includes("\n### Same cell in two reads"),
+        )
+      assert.equal(checkpoint.metadata?.control === "prune", arm === "prune")
+      assert.equal(calls.length > before, arm === "opencode" || arm === "improved")
+    }
+    const recent = checkpoint.metadata?.recent ?? ""
+    if (replay) assert.equal(digest(recent), state.original.tailDigest)
+    if (external) {
+      // A kept answer-bearing turn or an extra file read invalidates the comparison.
+      assert.ok(
+        history
+          .slice(0, -1)
+          .flat()
+          .every((s) => !recent.includes(s)),
+      )
+      assert.ok(files.every((f) => !recent.includes(f.path)))
+    } else
+      assert.ok(
+        !recent.includes(t.record) &&
+          !recent.includes(t.revision) &&
+          !recent.includes(t.boundary) &&
+          !recent.includes(t.brief),
+      )
+    if (arm !== "full" && arm !== "clean")
+      assert.ok(checkpoint.summary && !checkpoints.some((row) => row.id === checkpoint.id))
+    checkpoints.push({
+      id: checkpoint.id,
+      toolDigest: state.toolDigest,
+      tailDigest: digest(recent),
+      tailSize: recent.length,
+      summary: checkpoint.summary,
+      calls: calls.length - before,
+    })
   }
-  assert.equal(state.reads, 2)
-  const inputDigest = digest(JSON.stringify({ file, history, finish }))
-  if (replay) {
-    const original = JSON.parse(readFileSync(join(replay, t.id + "-" + arm + ".json"), "utf8"))
-    assert.equal(original.id, t.id)
-    assert.equal(original.arm, arm)
-    assert.equal(original.version, version)
-    assert.equal(original.inputDigest, inputDigest)
-    assert.equal(original.toolDigest, state.toolDigest)
-    assert.ok(!original.replay && original.summary)
-    state.original = original
-    writeFileSync(home + "/controls/checkpoint.txt", original.summary)
-  }
-  state.phase = "compact"
-  const start = performance.now()
-  const checkpoint = (await step("compact", {})).findLast((x) => x.type === "compaction")
-  const compactMs = Math.round(performance.now() - start)
-  assert.equal(checkpoint?.status, "completed", JSON.stringify(checkpoint)?.slice(0, 350))
-  if (replay) {
-    assert.equal(checkpoint.metadata?.control, "replay")
-    assert.equal(checkpoint.summary, state.original.summary)
-    assert.equal(state.calls.length, 0)
-  } else {
-    assert.equal(!!checkpoint.metadata?.briefcase, arm === "briefcase")
-    assert.equal(checkpoint.metadata?.control === "prune", arm === "prune")
-    assert.equal(state.calls.length > 0, arm === "opencode" || arm === "improved")
-  }
-  const recent = checkpoint.metadata?.recent ?? ""
-  if (replay) assert.equal(digest(recent), state.original.tailDigest)
-  assert.ok(
-    !recent.includes(t.record) &&
-      !recent.includes(t.revision) &&
-      !recent.includes(t.boundary) &&
-      !recent.includes(t.brief),
-  )
+  const last = checkpoints.at(-1)
   const prepared = state
   // Process all checkpoints for one arm before the continuations. This allows exact
   // common-prefix reuse in a single local model slot, without sharing conversations.
   return async () => {
     state = prepared
-    state.phase = "finish"
-    const final = (await step("prompt", { text: finish })).findLast((x) => x.type === "assistant")
-    const answer = final.content
-      .filter((p) => p.type === "text")
-      .map((p) => p.text)
-      .join("")
-    assert.equal(state.calls.filter((x) => x.phase === "finish").length, 1)
-    if (replay) assert.equal(state.calls[0].build, state.original.calls.at(-1).build)
-    const score = grade(answer, t.gold)
     const name = t.id + "-" + arm
-    // Simulate the requested workflow as separate local queues. No external action is possible.
-    const queue = join(out, score.action)
-    mkdirSync(queue, { recursive: true, mode: 0o700 })
-    writeFileSync(join(queue, name + ".json"), answer)
+    if (work)
+      return workSession.deliver({
+        step,
+        home,
+        state,
+        name,
+        out,
+        checkpoints,
+        version,
+        inputDigest,
+        compactMs,
+      })
+    if (filing) {
+      state.phase = "file"
+      state.desk = new Desk(home, files)
+      const began = performance.now()
+      await step("prompt", { text: filings.request(t) })
+      const workMs = Math.round(performance.now() - began)
+      const submission = state.desk.result()
+      if (submission.destination) {
+        const queue = join(out, submission.destination)
+        mkdirSync(queue, { recursive: true, mode: 0o700 })
+        writeFileSync(join(queue, name + ".json"), submission.answer)
+      }
+      return {
+        id: t.id,
+        arm,
+        version,
+        inputDigest,
+        toolDigest: last.toolDigest,
+        tailDigest: last.tailDigest,
+        tailSize: last.tailSize,
+        summary: last.summary,
+        compactMs,
+        calls: state.calls,
+        ...submission,
+        workMs,
+        score: grade(submission.answer, submission.destination, t.gold),
+      }
+    }
+    async function deliver(phase, text, root) {
+      state.phase = phase
+      const final = (await step("prompt", { text })).findLast((x) => x.type === "assistant")
+      const answer = final.content
+        .filter((p) => p.type === "text")
+        .map((p) => p.text)
+        .join("")
+      assert.equal(state.calls.filter((c) => c.phase === phase).length, 1)
+      const score = grade(answer, t.gold)
+      const queue = join(root, score.action)
+      mkdirSync(queue, { recursive: true, mode: 0o700 })
+      writeFileSync(join(queue, name + ".json"), answer)
+      return { answer, score }
+    }
+    const { answer, score } = await deliver("finish", finish, out)
+    if (replay) assert.equal(state.calls[0].build, state.original.calls.at(-1).build)
+    let reviewed
+    if (papers) {
+      // The first decision is already saved. Force a single real read in this
+      // session. Never choose the better answer or silently replace the draft.
+      assert.equal(state.files.length, 1)
+      assert.equal(state.files[0].path, "paper.txt")
+      writeFileSync(join(home, "paper.txt"), state.files[0].text)
+      state.turn = 2
+      state.reads = 0
+      const result = await deliver("review", articles.review, join(out, "reviewed"))
+      assert.equal(state.reads, 1)
+      reviewed = { ...result, toolDigest: state.toolDigest }
+    }
     return {
       id: t.id,
       arm,
       version,
       inputDigest,
       ...(replay ? { replay: true } : {}),
-      toolDigest: state.toolDigest,
-      tailDigest: digest(recent),
-      tailSize: recent.length,
-      summary: checkpoint.summary,
+      ...(target !== undefined ? { target } : {}),
+      toolDigest: last.toolDigest,
+      tailDigest: last.tailDigest,
+      tailSize: last.tailSize,
+      summary: last.summary,
+      ...(multiple ? { checkpoints } : {}),
+      ...(reviewed ? { reviewed } : {}),
       answer,
       compactMs,
       calls: state.calls,
@@ -365,6 +638,17 @@ try {
     "--offline",
     join(home, archive),
   ])
+  if (methods.includes("rc1") || methods.includes("previous"))
+    execFileSync("npm", [
+      "install",
+      "--prefix",
+      home + "/legacy",
+      "--ignore-scripts",
+      "--no-fund",
+      "--no-audit",
+      "--offline",
+      realpathSync(methods.includes("rc1") ? values.rc1 : values.previous),
+    ])
   mkdirSync(home + "/controls")
   copyFileSync(new URL("./controls.mjs", import.meta.url), home + "/controls/index.js")
   writeFileSync(
@@ -372,10 +656,11 @@ try {
     JSON.stringify({ name: "matched-controls", type: "module", exports: { ".": "./index.js" } }),
   )
   for (const arm of methods) {
-    if (chosen.every((t) => existsSync(join(out, t.id + "-" + arm + ".json")))) continue
+    if (batch.every((t) => existsSync(join(out, t.id + "-" + arm + ".json")))) continue
     await start(arm, baseURL)
     const pending = []
-    for (const [i, t] of chosen.entries()) {
+    for (const [offset, t] of batch.entries()) {
+      const i = startAt + offset
       const dest = join(out, t.id + "-" + arm + ".json")
       if (existsSync(dest)) continue
       const resume = await trial(arm, t, i)
@@ -397,7 +682,7 @@ try {
         t.id,
         row.calls.map((c) => [c.input, c.output, c.ms]),
         row.tailSize,
-        row.score.success,
+        work ? row.decision : row.score.success,
       )
     }
     await stop()

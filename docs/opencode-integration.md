@@ -4,7 +4,7 @@ Use a v2 release binary. The server SDK for these versions is [`@opencode/plugin
 
 ## Install and configure
 
-Build from a checkout with Node 22.12+ or 24+ and npm. In the checkout, run `npm ci --ignore-scripts` followed by `npm pack`. The prepack step builds the JS and declarations. From the project where you want to use it, install the generated tarball with `npm install --no-save --ignore-scripts /path/to/opencode-briefcase-0.1.0-rc.1.tgz`. Use the absolute directory of the installed package in the project's `opencode.json` or `opencode.jsonc`. A separate install directory also works. See [plugin loading](https://opencode.ai/docs/build/plugins/) and [configuration](https://opencode.ai/docs/config/).
+Build from a checkout with Node 22.12+ or 24+ and npm. In the checkout, run `npm ci --ignore-scripts` followed by `npm pack`. The prepack step builds the JS and declarations. From the project where you want to use it, install the generated tarball with `npm install --no-save --ignore-scripts /path/to/opencode-briefcase-0.1.0-rc.4.tgz`. Use the absolute directory of the installed package in the project's `opencode.json` or `opencode.jsonc`. A separate install directory also works. See [plugin loading](https://opencode.ai/docs/build/plugins/) and [configuration](https://opencode.ai/docs/config/).
 
 ```json
 {
@@ -20,6 +20,7 @@ Build from a checkout with Node 22.12+ or 24+ and npm. In the checkout, run `npm
 The `plugins` array also accepts a plain absolute directory string. Merge into the existing list and reload or restart the server. A future registry installation can use `"opencode-briefcase"` once published. Do not use that name to fetch an unverified registry package today.
 
 - `targetTokens` accepts integers 128 through 12,000. The [algorithm](algorithm.md) further limits the target by model window. Very low settings can discard all optional evidence. An invalid target leaves compaction to OpenCode.
+- `compareCells` is experimental and off by default. When two reads of the same range have matching headers and one unambiguous changed cell named in the brief, it can add a literal side-by-side comparison. See [eligibility and limits](algorithm.md#comparing-a-revised-cell).
 - `reinforce` adds a constant reminder to ordinary model requests. It restates no user-specific claims. Off by default.
 - `debug` emits content-free fallback reasons via console warnings. No telemetry or provider logs.
 
@@ -49,16 +50,20 @@ A fork may remap message IDs. Item source IDs from an inherited checkpoint refer
 
 ## Compatibility
 
+The following runs used [the rc.3 build](https://github.com/different-ai/opencode-briefcase/tree/d891e0cdb5ea4ce053e5551750a256da891c9af5).
+
 | Released binary | macOS arm64 | Linux x64 | Provider |
 | --- | --- | --- | --- |
-| 2.4.6 | 22/22 | 22/22 | Loopback Chat Completions |
-| 2.6.7 | 22/22 | 22/22 | Loopback Chat Completions |
+| 2.4.6 | 31/31 | 28/28 | Loopback Chat Completions |
+| 2.6.7 | 31/31 | 28/28 | Loopback Chat Completions |
 
-[CI evidence](https://github.com/different-ai/opencode-briefcase/actions/runs/51430892763) and [runtime test](../tests/runtime.mjs). Each test uses a fresh home, an authenticated loopback server, an offline installation of the npm tarball and real session HTTP operations. It verifies discovery via the prompt marker, configuration, a real file read, tool evidence, manual and repeated compaction, synthetic exclusion, restart, model switch, fork, revert, automatic background handoff, overflow fallback, continued use after removal and built-in compaction. Reported token pressure comes from synthetic provider usage. The test does not establish quality of generated answers, native provider support or production cache savings.
+[CI evidence](https://github.com/different-ai/opencode-briefcase/actions/runs/51467984238) and [runtime test](../tests/runtime.mjs). The local macOS runs include three optional checks for migrating an existing v1 checkpoint, preserving unchanged restrictions and reconciling a new correction after restart. The Linux job uses the current package alone. Both platforms check two readings of a file that changes between compactions when the provider reuses a call ID. Both values keep distinct attribution and the user’s hold remains active. Each test uses a fresh home, an authenticated loopback server, an offline installation of the npm tarball and real session HTTP operations. It verifies discovery via the prompt marker, configuration, a real file read, tool evidence, manual and repeated compaction, synthetic exclusion, restart, model switch, fork, revert, automatic background handoff, overflow fallback, continued use after removal and built-in compaction. Reported token pressure comes from synthetic provider usage. The test does not establish quality of generated answers, native provider support or production cache savings.
 
 ```sh
 npm run build
 npm run test:runtime -- /absolute/path/to/opencode
+# Optionally include the previous package to exercise the upgrade.
+npm run test:runtime -- /absolute/path/to/opencode /path/to/opencode-briefcase-0.1.0-rc.1.tgz
 ```
 
 Mocked callbacks separately exercise parallel sessions, discarded prefixes, retries, rejected reads and native deferral. Cancellation and concurrent sessions were not stress-tested against real providers. These checks complement OpenCode's own regression tests for [2.4.6](https://github.com/anomalyco/opencode/blob/v2.4.6/packages/core/test/session-compaction.test.ts) and [2.6.7](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/test/session-compaction.test.ts).

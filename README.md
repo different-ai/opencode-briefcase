@@ -18,14 +18,14 @@ Suppose you ask for a February investor update, exclude VAT and require review b
 
 ## Install the release candidate
 
-**0.1.0-rc.1 is available from source. There is no npm release yet.** Use OpenCode v2, Node 22.12+ or 24+ and npm. Tested on OpenCode 2.4.6 and 2.6.7.
+**0.1.0-rc.4 is available from source. There is no npm release yet.** Use OpenCode v2, Node 22.12+ or 24+ and npm. Tested on OpenCode 2.4.6 and 2.6.7.
 
 ```sh
 git clone https://github.com/different-ai/opencode-briefcase.git
 cd opencode-briefcase
 npm ci --ignore-scripts
 npm pack
-npm install --prefix "$HOME/.local/share/briefcase" --ignore-scripts --no-save ./opencode-briefcase-0.1.0-rc.1.tgz
+npm install --prefix "$HOME/.local/share/briefcase" --ignore-scripts --no-save ./opencode-briefcase-0.1.0-rc.4.tgz
 echo "$HOME/.local/share/briefcase/node_modules/opencode-briefcase"
 ```
 
@@ -82,7 +82,7 @@ flowchart LR
 ```
 
 - **Preserve intent independently.** Match original prompt text to typed session records. Keep synthetic content, proposals and evidence out of the user instruction list.
-- **Track changes.** Reconcile explicit corrections within their scope. Mark potentially stale work for review and retain the exact evidence behind it.
+- **Track changes.** Reconcile explicit corrections within their scope. Flag potentially stale work for review. When the same file range changes, distinguish the two readings so the agent can compare them.
 - **Control size.** Deduplicate tool output, sample repetitive rows and allocate space to active requirements first. Leave live tool exchanges alone.
 - **Use accepted history.** OpenCode controls when compaction runs and which result is saved. A prepared checkpoint never becomes a separate source of truth.
 
@@ -90,18 +90,21 @@ The plugin adds **zero model calls**. A successful checkpoint replaces the norma
 
 ## What the tests show
 
-In a [matched local model evaluation](docs/matched-model.md), Briefcase kept all 12 current source records. With JSON decoding, Qwen3 4B completed 5/12 assignments with Briefcase, 6/12 with stock OpenCode, 5/12 with an improved prompt and 7/12 with pruning. Briefcase respected every required hold but used old details on six assignments. In the original unconstrained pass, Markdown fences caused 39/48 submissions to be rejected. The report separates both passes and includes the actual documents.
+In the original rc.1 [matched local model evaluation](docs/matched-model.md), Briefcase kept all 12 current source records. With JSON decoding, Qwen3 4B completed 5/12 assignments with Briefcase, 6/12 with stock OpenCode, 5/12 with an improved prompt and 7/12 with pruning. Briefcase respected every required hold but used old details on six assignments. In the original unconstrained pass, Markdown fences caused 39/48 submissions to be rejected. The report separates both passes and includes the actual documents.
+
+On the same twelve assignments at three source positions, [development experiments](docs/optimization.md) improved from 12 to 18 complete submissions out of 36 placements. Pruning scored 17. The revised checkpoint cut continuation input by 24.5% compared with rc.1, but the model still mentioned a prohibited term four times. These are tuning results.
 
 ### Offline retention tests
 
-After five compactions on ten synthetic tool-heavy histories, Briefcase retained 48/49 exact active statements, 10/10 holds and 14/14 keyed values with their sources. It labeled 11/12 corrections. A small program reading the rendered result completed 9/10 handoffs, tied with full history and simple tool pruning.
+After five compactions on ten synthetic tool-heavy histories, rc.2 retained 48/49 exact active statements, 10/10 holds and 14/14 keyed values with their sources. It labeled 11/12 corrections. A small program reading the rendered result completed 9/10 handoffs, tied with full history and simple tool pruning.
 
-The stress histories shrank from 275,917 to 3,424 estimated tokens in total. Simple pruning was smaller at 2,198 and retained 7/14 keyed values. On short histories without the generated noise Briefcase **expanded** the text from 1,184 to 2,377 estimates. These are structural measurements. No model-quality, provider-cost or cache-hit improvement has been established.
+The stress histories shrank from 275,917 to 3,219 estimated tokens in total. Simple pruning was smaller at 2,198 and retained 7/14 keyed values. On short histories without the generated noise Briefcase **expanded** the text from 1,184 to 2,339 estimates. These are structural measurements. No model-quality, provider-cost or cache-hit improvement has been established.
 
 The English-language rules can miss implicit changes, nested quotes and ambiguous corrections. Evidence selection can drop a useful row. A background checkpoint may cover only a prefix. Read the retained tail before relying on a decision. Briefcase cannot recover a deleted file or enforce a prohibition.
 
 ## Explore and contribute
 
 - [Algorithm and diagnostics](docs/algorithm.md) · [OpenCode hooks and compatibility](docs/opencode-integration.md)
+- [Development experiments](docs/optimization.md) · [Public data and local model protocol](benchmarks/independent.md) · [Revised files](benchmarks/vintages/README.md)
 - [Research](docs/research.md) · [Prior implementations](docs/prior-art.md) · [Benchmark methodology and results](docs/evaluation.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)

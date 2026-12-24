@@ -10,6 +10,7 @@ export interface Turn {
 const kinds = {
   user: [
     "objective",
+    "background",
     "requirement",
     "prohibition",
     "approval",
@@ -21,7 +22,7 @@ const kinds = {
     "prompt",
   ],
   assistant: ["proposal", "progress", "artifact", "next", "reported", "question"],
-  tool: ["document", "evidence", "output", "error"],
+  tool: ["directive", "document", "evidence", "output", "error"],
   external: ["reference"],
   tail: ["unverified"],
 } as const
@@ -34,18 +35,23 @@ export interface Item {
   text: string
   scope: string
   status: "active" | "review" | "superseded" | "expired"
+  /** Present on a v2 file heading, for recognizing an identical reread. */
+  readDigest?: string
   changedBy?: string
 }
 export interface State {
-  version: 1
+  version: 1 | 2
   coverage: string
   items: Item[]
   checksum: string
+  /** Reconstruct a checked pair from the original source items at render time. */
+  compareCells?: true
 }
 export interface Options {
   previous?: unknown
   targetTokens?: number
   contextWindow?: number
+  compareCells?: boolean
   /** Optional semantic ranking of existing excerpts only. Cannot add claims or demote protected items. */
   relevance?: (item: Readonly<Item>) => number
 }
@@ -53,8 +59,13 @@ export const hash = (s: string) => createHash("sha256").update(s).digest("hex")
 export const estimate = (s: string) => Math.ceil(Buffer.byteLength(s) / 4)
 export const itemId = (source: string, role: Role, text: string) =>
   hash(JSON.stringify([source, role, text])).slice(0, 24)
-export function seal(coverage: string, items: Item[]): State {
-  const data = { version: 1 as const, coverage, items }
+export function seal(
+  coverage: string,
+  items: Item[],
+  version: State["version"] = 2,
+  compareCells?: true,
+): State {
+  const data = { version, coverage, items, ...(compareCells ? { compareCells } : {}) }
   return { ...data, checksum: hash(JSON.stringify(data)) }
 }
 export function validate(input: unknown): input is State {
@@ -62,17 +73,24 @@ export function validate(input: unknown): input is State {
     const s = input as State
     if (
       !s ||
-      s.version !== 1 ||
+      (s.version !== 1 && s.version !== 2) ||
+      (s.compareCells !== undefined && (s.version !== 2 || s.compareCells !== true)) ||
       !Array.isArray(s.items) ||
       s.items.length > 512 ||
       !/^\w{64}$/.test(s.coverage)
     )
       return false
-    if (JSON.stringify(s).length > 196608 || s.checksum !== seal(s.coverage, s.items).checksum) return false
+    if (
+      JSON.stringify(s).length > 196608 ||
+      s.checksum !== seal(s.coverage, s.items, s.version, s.compareCells).checksum
+    )
+      return false
     const seen = new Set<string>()
     for (const i of s.items) {
       if (
         !Object.hasOwn(kinds, i.role) ||
+        (s.version === 1 &&
+          (i.kind === "background" || i.kind === "directive" || i.readDigest !== undefined)) ||
         !(kinds[i.role] as readonly string[]).includes(i.kind) ||
         typeof i.text !== "string" ||
         !i.text ||
@@ -81,6 +99,8 @@ export function validate(input: unknown): input is State {
         i.id !== itemId(i.source, i.role, i.text) ||
         seen.has(i.id) ||
         !["active", "review", "superseded", "expired"].includes(i.status) ||
+        (i.readDigest !== undefined &&
+          (s.version !== 2 || i.role !== "tool" || !/^[a-f0-9]{64}$/.test(i.readDigest))) ||
         (i.changedBy !== undefined && !/^[a-f0-9]{24}$/.test(i.changedBy))
       )
         return false

@@ -1,0 +1,170 @@
+import type { Item } from "./state.js"
+
+export const file = /\.(?:xlsx?|csv|tsv|ods|pdf|pptx?|docx?|md|eml|txt|json|html?)\b|https?:\/\//i
+const read = /^Read file (.+), lines (\d+)-(\d+)\s*$/i
+const stop = new Set(
+  "and for from with the this that into what have which only are use before after file files read report table document source current please using include keep under data".split(
+    " ",
+  ),
+)
+const terms = (text: string) => text.toLowerCase().match(/[\p{L}\d_-]{3,}/gu) ?? []
+const filenames = (text: string) =>
+  text
+    .toLowerCase()
+    .match(/[\p{L}\d_.-]+\.(?:xlsx?|csv|tsv|ods|pdf|pptx?|docx?|md|eml|txt|json|html?)\b/gu) ?? []
+
+// Match excerpts to the user's own words. No assistant or file may add query terms.
+export class Focus {
+  private keys = new Set<string>()
+  private words?: RegExp | null
+  private files = new Set<string>()
+  private exclusive = false
+  private comparison = false
+  private historical = false
+  learn(i: Item, selected?: string) {
+    if (i.role !== "user" || i.status !== "active" || i.kind === "background") return
+    if (
+      /\b(?:compar\w*|reconcile|combine|contrast|both|against|across|merge|cross[- ]check|each file|difference between (?:the )?(?:files|versions|reports|sources))\b/i.test(
+        i.text,
+      )
+    )
+      this.comparison = true
+    if (
+      /\b(?:(?:earlier|older|first|previous|initial|original|prior|archived) (?:copy|release|revision|version|record|figure|value|report|file|draft|estimate)|as (?:originally|first) published)\b/i.test(
+        i.text,
+      )
+    )
+      this.historical = true
+    if (
+      i.kind !== "prohibition" &&
+      filenames(selected ?? i.text).length === 1 &&
+      (/^use only\b/i.test(i.text) ||
+        /^use [\w.-]+\.\w+ (?:instead of [\w.-]+\.\w+ )?for (?:the |this )?(?:answer|calculation|result|figures|totals|estimate)\b/i.test(
+          i.text,
+        ))
+    )
+      this.exclusive = true
+    this.words = undefined
+    for (const term of terms(selected ?? i.text)) if (!stop.has(term)) this.keys.add(term)
+    if (i.kind !== "prohibition") for (const path of filenames(selected ?? i.text)) this.files.add(path)
+  }
+  // Inverse excerpt frequency. One vote per distinct query token and row.
+  // A shared column or date must not drown out a rare branch name.
+  scores(rows: readonly (Item | string)[]) {
+    const scores = new Float64Array(rows.length)
+    if (!this.keys.size) return scores
+    // Query terms are exclusively letters, digits, "_" and "-". Match them
+    // directly for small queries. Larger queries keep the simple token scan.
+    if (this.words === undefined) {
+      const query = this.keys.size <= 32 ? [...this.keys].join("|") : ""
+      this.words =
+        query && query.length <= 480
+          ? new RegExp(String.raw`(?<![\p{L}\d_-])(?:${query})(?![\p{L}\d_-])`, "gu")
+          : null
+    }
+    const matches = new Map<string, number[]>()
+    for (let index = 0; index < rows.length; index++) {
+      const row = rows[index]!
+      const text = typeof row === "string" ? row : row.text
+      let hits = 0
+      const tokens = this.words ? (text.toLowerCase().match(this.words) ?? []) : terms(text)
+      for (const word of tokens) {
+        if (!this.keys.has(word)) continue
+        const found = matches.get(word)
+        if (!found) matches.set(word, [index])
+        else if (found[found.length - 1] !== index) found.push(index)
+        else continue
+        if (++hits === 8) break
+      }
+    }
+    for (const indices of matches.values()) {
+      const weight = Math.min(46, 1 + 6 * Math.log((rows.length + 1) / (indices.length + 0.5)))
+      for (const n of indices) scores[n] = scores[n]! + weight
+    }
+    return scores
+  }
+  get wantsHistory() {
+    return this.comparison || this.historical
+  }
+  get singleSource() {
+    return this.exclusive && !this.comparison && this.files.size === 1
+  }
+  named(header: string) {
+    return this.files.size > 0 && filenames(header).some((s) => this.files.has(s))
+  }
+}
+
+export function readPath(text: string) {
+  return text.match(read)?.[1]
+}
+
+// Look past the display gutter, never strip it from the saved quote. Vary only a
+// structural ordinal. A changed amount, date, unit or comment breaks the match.
+function sample(lines: string[], numbered: boolean) {
+  const groups = new Map<string, number[]>()
+  lines.forEach((line, n) => {
+    if (file.test(line)) return
+    const raw = numbered ? line.replace(/^\s*\d+:\s*/, "") : line
+    const key = raw.replace(/\b(row|line|page|entry|step) \d+\b/i, "$1 #")
+    if (key === raw) return
+    const group = groups.get(key) ?? []
+    group.push(n)
+    groups.set(key, group)
+  })
+  const skip = new Set<number>()
+  for (const group of groups.values()) if (group.length >= 5) for (const n of group.slice(1, -1)) skip.add(n)
+  return lines.filter((_, n) => !skip.has(n))
+}
+
+export interface Sampling {
+  sampledLines: number
+  sampledTurns: number
+}
+export function excerpts(text: string, isTool: boolean, focus: Focus, stats: Sampling) {
+  const raw = text.split("\n", 4097)
+  const truncated = raw.length > 4096
+  if (truncated) {
+    raw.pop()
+    raw.push(...text.slice(-4096).split("\n").slice(1))
+  }
+  const long = raw.some((line) => line.length > 2048)
+  const fields = long
+    ? raw.flatMap((line) =>
+        line.length <= 2048
+          ? [line]
+          : line.split(/,(?=\s*"[^"]{1,80}"\s*:)/, 128).filter((p) => p.length <= 2048),
+      )
+    : raw
+  const unique = [...new Set(fields)]
+  // Ordinary numeric tables have no structural ordinals to collapse.
+  const ordinal = isTool && (truncated || /\b(?:row|line|page|entry|step) \d+\b/i.test(text))
+  let parts = ordinal ? sample(unique, !!readPath(unique[0] ?? "")) : unique
+  const limit = isTool ? 64 : 40
+  if (parts.length > limit) {
+    const pinned = isTool && readPath(parts[0] ?? "") ? 2 : 0
+    const relevance = focus.scores(parts)
+    const scores = parts.map((line, n) => {
+      return (
+        (n < 3 ? 14 : 0) +
+        (file.test(line) ? 8 : 0) +
+        (/[$%€£]|\d\.\d|[A-Z]\d+:[A-Z]\d+/.test(line) ? 3 : 0) +
+        (n === parts.length - 1 ? 2 : 0) +
+        relevance[n]!
+      )
+    })
+    // Preserve nearby units, column headings and notes when the match spans lines.
+    parts = parts
+      .map((line, n) => ({
+        line,
+        n,
+        score: scores[n]! + 0.32 * Math.max(scores[n - 1] ?? 0, scores[n + 1] ?? 0),
+      }))
+      .sort((a, b) => Number(b.n < pinned) - Number(a.n < pinned) || b.score - a.score)
+      .slice(0, limit)
+      .sort((a, b) => a.n - b.n)
+      .map((x) => x.line)
+  }
+  stats.sampledLines += unique.length - parts.length
+  if (truncated || unique.length > parts.length || long) stats.sampledTurns++
+  return parts
+}
