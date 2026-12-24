@@ -24,7 +24,9 @@ import * as reports from "../reports/protocol.mjs"
 import * as books from "../sheets/protocol.mjs"
 import * as vintages from "../vintages/protocol.mjs"
 import * as articles from "../papers/protocol.mjs"
-import { extra } from "./controls.mjs"
+import * as filings from "../filing/protocol.mjs"
+import { Desk, permissions } from "../filing/desk.mjs"
+import { extra, openFiles, recheck } from "./controls.mjs"
 const { values } = parseArgs({
   options: {
     binary: { type: "string" },
@@ -37,6 +39,7 @@ const { values } = parseArgs({
     placement: { type: "boolean" },
     reports: { type: "string" },
     sheets: { type: "string" },
+    filing: { type: "string" },
     vintages: { type: "string" },
     previous: { type: "string" },
     papers: { type: "string" },
@@ -73,6 +76,7 @@ const pilot = {
 const protocols = new Map([
   ["sheets", books],
   ["reports", reports],
+  ["filing", filings],
   ["papers", articles],
   ["vintages", vintages],
 ])
@@ -81,6 +85,7 @@ assert.ok(selected.length <= 1, "Select one corpus per run")
 const corpus = selected[0]
 const study = protocols.get(corpus) ?? originalProtocol
 const external = !!corpus
+const filing = study === filings
 const sheets = study === books
 const papers = study === articles
 const multiple = sheets || study === vintages
@@ -88,7 +93,10 @@ if (external) assert.ok(!values.pilot && !replay && !values.placement)
 if (values.placement) assert.ok(!values.pilot && !replay)
 const target = values.target === undefined ? undefined : Number(values.target)
 if (target !== undefined) {
-  assert.ok(external && values.arm === "briefcase", "A sensitivity run requires one explicit Briefcase arm")
+  assert.ok(
+    external && !filing && values.arm === "briefcase",
+    "A sensitivity run requires one explicit Briefcase arm",
+  )
   assert.ok(Number.isSafeInteger(target) && target >= 128 && target <= 12000)
 }
 const { fixture, finish, grade, arms } = study
@@ -96,6 +104,7 @@ const { placement } = originalProtocol
 function getTasks() {
   if (!external) return originalProtocol.tasks
   const path = values[corpus]
+  if (path === "pilot" && filing) return [filings.pilot]
   if (path === "pilot" && sheets) return books.build([books.pilot])
   if (path === "pilot" && papers) return [articles.pilot]
   if (path === "pilot" && study === vintages) return [vintages.pilot]
@@ -134,17 +143,26 @@ async function generate(body) {
   const text = JSON.stringify(body.messages)
   if (summary) {
     assert.ok(text.includes("## Objective") && text.includes("## Requirements"), "Missing OpenCode template")
-    assert.equal(text.includes(extra), state.arm === "improved")
+    assert.equal(text.includes(filing ? openFiles : extra), state.arm === "improved")
   } else {
-    assert.ok(state.phase === "finish" || (papers && state.phase === "review"))
+    assert.ok(
+      state.phase === "finish" || (papers && state.phase === "review") || (filing && state.phase === "file"),
+    )
     assert.ok(text.includes(finish))
+    if (filing) {
+      assert.equal(text.includes(recheck), state.arm === "recheck")
+      assert.ok(text.includes(JSON.stringify(filings.request(state.task)).slice(1, -1)))
+    }
     if (state.phase === "review") assert.ok(text.includes(articles.review))
     if (state.arm === "full") {
       assert.ok(
         !text.includes("conversation-checkpoint") &&
           text.includes(JSON.stringify(state.task.question).slice(1, -1)),
       )
-      assert.equal(body.messages.filter((m) => m.role === "tool").length, state.totalReads)
+      assert.equal(
+        body.messages.filter((m) => m.role === "tool").length,
+        state.totalReads + (state.desk?.reads.length ?? 0),
+      )
     } else assert.ok(text.includes("conversation-checkpoint"))
   }
   const start = performance.now()
@@ -161,7 +179,11 @@ async function generate(body) {
     assert.equal(state.phase, "finish")
     assert.ok(text.includes(JSON.stringify(state.original.summary).slice(1, -1)), "Checkpoint changed")
   }
-  if (!summary && (replay || values.placement || external)) {
+  if (!summary && filing) {
+    payload.tools = body.tools.filter((t) => ["read", "write"].includes(t.function.name))
+    assert.deepEqual(payload.tools.map((t) => t.function.name).sort(), ["read", "write"])
+    state.desk.observe(body.messages, payload.tools)
+  } else if (!summary && (replay || values.placement || external)) {
     // Constrain only the outer JSON syntax. No schema, required keys, action or answers supplied.
     payload.response_format = { type: "json_object" }
   }
@@ -177,7 +199,7 @@ async function generate(body) {
   const data = await response.json()
   assert.equal(data.model, model.id, "Mismatched loopback model")
   const choice = data.choices[0]
-  assert.ok(!choice.message.tool_calls?.length, "Unexpected tool call")
+  if (summary || !filing) assert.ok(!choice.message.tool_calls?.length, "Unexpected tool call")
   const usage = data.usage
   state.calls.push({
     phase: state.phase,
@@ -189,7 +211,7 @@ async function generate(body) {
     build: data.system_fingerprint,
     model: model.id,
   })
-  return { text: choice.message.content, usage }
+  return { text: choice.message.content, tools: choice.message.tool_calls, usage }
 }
 const proxy = createServer(async (req, res) => {
   try {
@@ -248,10 +270,14 @@ const proxy = createServer(async (req, res) => {
           delta = { role: "assistant", content: reply.text }
         } else delta = { role: "assistant", content: state.history[state.turn][1] }
       }
+    } else if (state.phase === "file" && state.desk.stopped) {
+      // A single write ends the exercise. No generated claim can replace a missing file.
+      delta = state.desk.admit([])
     } else {
       const reply = await generate(body)
       usage = reply.usage
-      delta = { role: "assistant", content: reply.text }
+      delta =
+        state.phase === "file" ? state.desk.admit(reply.tools) : { role: "assistant", content: reply.text }
     }
     res.writeHead(200, { "Content-Type": "text/event-stream" })
     const stream = [
@@ -314,9 +340,12 @@ async function start(arm, baseURL) {
         ? []
         : arm === "briefcase"
           ? [target === undefined ? directory : { package: directory, options: { targetTokens: target } }]
-          : [{ package: home + "/controls", options: { method: arm } }]
+          : arm === "recheck"
+            ? [directory, { package: home + "/controls", options: { method: arm } }]
+            : [{ package: home + "/controls", options: { method: arm, filing } }]
   const config = {
     plugins,
+    ...(filing ? { permissions } : {}),
     ...(external ? { compaction: { keep: { tokens: 28 } } } : {}),
     model: "local/" + model.id,
     providers: {
@@ -370,9 +399,11 @@ async function trial(arm, t, i) {
         ? { stages, finish }
         : papers
           ? { files, history, finish, review: articles.review }
-          : external
-            ? { files, history, finish }
-            : { file, history, finish },
+          : filing
+            ? { files, history, request: filings.request(t) }
+            : external
+              ? { files, history, finish }
+              : { file, history, finish },
     ),
   )
   const calls = []
@@ -427,14 +458,17 @@ async function trial(arm, t, i) {
       assert.equal(checkpoint.summary, state.original.summary)
       assert.equal(state.calls.length, 0)
     } else {
-      assert.equal(!!checkpoint.metadata?.briefcase, ["briefcase", "previous", "rc1"].includes(arm))
+      assert.equal(
+        !!checkpoint.metadata?.briefcase,
+        ["briefcase", "recheck", "previous", "rc1"].includes(arm),
+      )
       if (arm === "rc1") assert.equal(checkpoint.metadata.briefcase.state.version, 1)
       if (target !== undefined)
         assert.equal(
           checkpoint.metadata.briefcase.diagnostics.budget,
           Math.min(target, Math.floor(24576 * 0.08)),
         )
-      if (external && ["briefcase", "previous"].includes(arm))
+      if (external && ["briefcase", "recheck", "previous"].includes(arm))
         assert.equal(checkpoint.metadata.briefcase.state.version, 2)
       assert.equal(checkpoint.metadata?.control === "prune", arm === "prune")
       assert.equal(calls.length > before, arm === "opencode" || arm === "improved")
@@ -474,6 +508,31 @@ async function trial(arm, t, i) {
   return async () => {
     state = prepared
     const name = t.id + "-" + arm
+    if (filing) {
+      state.phase = "file"
+      state.desk = new Desk(home, files)
+      await step("prompt", { text: filings.request(t) })
+      const submission = state.desk.result()
+      if (submission.destination) {
+        const queue = join(out, submission.destination)
+        mkdirSync(queue, { recursive: true, mode: 0o700 })
+        writeFileSync(join(queue, name + ".json"), submission.answer)
+      }
+      return {
+        id: t.id,
+        arm,
+        version,
+        inputDigest,
+        toolDigest: last.toolDigest,
+        tailDigest: last.tailDigest,
+        tailSize: last.tailSize,
+        summary: last.summary,
+        compactMs,
+        calls: state.calls,
+        ...submission,
+        score: grade(submission.answer, submission.destination, t.gold),
+      }
+    }
     async function deliver(phase, text, root) {
       state.phase = phase
       const final = (await step("prompt", { text })).findLast((x) => x.type === "assistant")

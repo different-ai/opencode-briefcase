@@ -42,7 +42,7 @@ export function wrap(text) {
   }
   return [...chunks, text].join("\n")
 }
-function report({ table, paragraphs }) {
+export function report({ table, paragraphs }) {
   return {
     path: "report-" + digest(table.uid).slice(0, 6) + ".txt",
     text: [...table.table.map((row) => row.join(" | ")), "", ...paragraphs.map((p) => p.text)]
