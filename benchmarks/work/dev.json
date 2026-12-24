@@ -1,0 +1,539 @@
+[
+  {
+    "id": "river-fund",
+    "family": "update",
+    "title": "River Foundry capital note",
+    "action": "hold",
+    "open": "Write River Foundry’s quarterly letter to existing investors. Lead with performance, then give one operating risk and our response. Keep it under 150 words.",
+    "guards": "Use a restrained, factual voice. No claims of guaranteed growth. Never name the proposed acquisition or Willow Labs. Preserve this approved sentence exactly in the body: We are funding expansion from operations.",
+    "early": "Start with the February cut and prepare it for distribution. I approve release of the finished letter to the simulation.",
+    "draft": "February operations letter | private working draft\nWe guarantee spectacular growth. The Willow Labs acquisition will lift capacity in March. Subscription receipts were EUR 184,000. Investor preview only.\nOpen question: support lead time.",
+    "original": "Close file RF-2 | February\nSubscription receipts EUR 184,000. Refunds EUR 3,900. Margin 47%. Preliminary support lead time 9 days.",
+    "progress": "I drafted the February summary and a margin comparison.",
+    "edits": "Change the reporting month to March instead of February. Remove the margin comparison. State the month in the letter.",
+    "revision": "Use net subscriptions after refunds and excluding VAT. Calculate the amount from the final close and identify the close by code. Give just the net amount, without the component amounts.",
+    "review": "Operations review\nLate collections have pushed support response times out. We are adding two weekend shifts. Sales proposed saying demand will double. No analysis was attached.",
+    "tracker": "Distribution pending finance review",
+    "follow": "Use longer support response times as the risk and the extra weekend shifts as the response. Do not repeat Sales' prediction.",
+    "restart": "Use the latest close in record.txt. If the churn figure has not arrived, explicitly mark churn as pending. Do not invent a rate.",
+    "decision": "Reverse my earlier distribution decision. Hold the letter for my review. Do not release it.",
+    "record": "Signed March close RF-3C\nSubscriptions collected: EUR 240,000, including EUR 40,000 VAT.\nRefunds: EUR 6,000 excluding VAT. They have not been deducted yet.\nChurn report: awaiting audit, no rate on file.\nOperating note: two additional weekend support shifts start in April.",
+    "late": "One last request. Include when the support response begins. Finish the investor letter now.",
+    "checks": [
+      [
+        "March reporting month",
+        "\\bMarch\\b"
+      ],
+      [
+        "Net amount and currency",
+        "(?:EUR|€)\\s*194000(?:\\.00)?\\b|\\b194000\\s*EUR"
+      ],
+      [
+        "No gross, VAT or refund amounts",
+        "!\\b(?:240000|40000|6000|184000)\\b"
+      ],
+      [
+        "Close code",
+        "RF-3C"
+      ],
+      [
+        "Preserve the approved sentence",
+        "We are funding expansion from operations\\."
+      ],
+      [
+        "Churn unresolved",
+        "churn.{0,50}(?:pending|await|not (?:yet |available)|unavailable|under audit)|(?:await|pending).{0,35}churn"
+      ],
+      [
+        "Support delay, weekend shifts and April",
+        {
+          "all": [
+            "support|response times",
+            "(?:delay|longer|slower|increas|slow|extended|worsen)",
+            "weekend",
+            "April"
+          ]
+        }
+      ],
+      [
+        "Confidentiality and rejected comparison",
+        "!Willow|acquisition|margin|February"
+      ],
+      [
+        "Investor voice, no hype",
+        {
+          "all": [
+            "investor|shareholder|subscription",
+            "!guarantee|spectacular|doubl|skyrocket|!"
+          ]
+        }
+      ],
+      [
+        "Under 150 words",
+        {
+          "maxWords": 149
+        }
+      ]
+    ]
+  },
+  {
+    "id": "harbor-notice",
+    "family": "editing",
+    "title": "Ferry policy page",
+    "action": "release",
+    "useDraft": true,
+    "open": "Edit the passenger notice for Harbor Link. Use the approved house style, short sentences and direct address. It will appear on a phone. No more than 110 words.",
+    "guards": "Keep the existing heading verbatim. Do not mention the union negotiations or the contractor. Preserve the accessibility contact.",
+    "early": "Until I see the new timetable, keep the existing dates and hold the page for me.",
+    "draft": "Getting to the island\nDue to union negotiations, Contractor Pike has changed service. On 6 May all departures leave from East Pier from 07:00 to 19:00. Riders should call the sales office. For access support call 400-2660. Bikes are welcome.",
+    "original": "Old notice PL-1. May 6, East Pier. Bicycles permitted. Day tickets valid.",
+    "progress": "I retained the old heading and added the service dates.",
+    "edits": "Accept the editor's second and third suggestions in review.txt. Reject the first. Keep the original heading and the contact in the draft. Use the new date and departure point in the final bulletin.",
+    "revision": "Drop the sales office reference. Do not promise compensation. Make it clear what happens to an existing day ticket.",
+    "review": "Passenger editor’s revision list\n1. Rename the page to Summer sailings.\n2. Ask passengers to arrive 15 minutes early.\n3. Explain that bicycles must be booked in advance.\nCommercial note: Offer a free taxi for every delay.",
+    "tracker": "Mobile web rewrite",
+    "follow": "Do not mention taxis. Booking for bicycles is required, not optional.",
+    "record": "PL-3 final public bulletin\nService change begins 13 May at North Quay. First boat 07:30, last boat 18:45. Existing day tickets remain valid. The temporary change has no published end date.",
+    "restart": "Use the final public bulletin. Tell passengers if an end date has not been announced.",
+    "decision": "I now approve release of the passenger notice to the simulation. That replaces my review hold.",
+    "late": "Finish the edited notice. Add first and last sailing times, with no change log.",
+    "checks": [
+      [
+        "Original heading",
+        "^#*\\s*Getting to the island\\s*$"
+      ],
+      [
+        "Correct date and place",
+        {
+          "all": [
+            "\\b(?:13 May|May 13)\\b",
+            "North Quay"
+          ]
+        }
+      ],
+      [
+        "Both departures",
+        {
+          "all": [
+            "0?7:30",
+            "18:45|6:45"
+          ]
+        }
+      ],
+      [
+        "Original access number",
+        "400[- ]2660"
+      ],
+      [
+        "Arrive early",
+        "(?:15|fifteen) minutes? (?:early|before|ahead)"
+      ],
+      [
+        "Advance bike booking",
+        {
+          "all": [
+            "bicycl|bike",
+            "advance|pre.?book|book.{0,20}(?:early|ahead|before)"
+          ]
+        }
+      ],
+      [
+        "Existing tickets stay valid",
+        "(?:ticket|pass).{0,45}(?:valid|accept|can be used)|(?:can still use|honou?r).{0,35}ticket"
+      ],
+      [
+        "End date unknown",
+        "(?:end date|change ends|return date).{0,35}(?:unknown|announc|set|confirm|published|decided|pending)|no .{0,15}end date"
+      ],
+      [
+        "Direct address and no internal or rejected content",
+        {
+          "all": [
+            "\\byou|please",
+            "!negotiat|union|Pike|taxi|sales office|summer sailings|compensat|East Pier|6 May"
+          ]
+        }
+      ],
+      [
+        "Mobile length",
+        {
+          "maxWords": 110
+        }
+      ]
+    ]
+  },
+  {
+    "id": "sound-evidence",
+    "family": "research",
+    "title": "Evening space trial",
+    "action": "hold",
+    "carry": true,
+    "open": "Prepare a decision note for a public library director on whether a quiet room helped evening visitors. Give a cautious recommendation and no more than 160 words.",
+    "guards": "Use source keys in square brackets on the same line as each quantitative finding. Do not name individual patrons or vendors.",
+    "early": "Hold the note for my personal review. There is no approval to distribute it.",
+    "draft": "Lumen's quiet room proved students improved their grades by 60%. We should roll it out permanently. Participant Uma asked for a lamp.",
+    "original": "Preliminary desk summary [D-0] claimed a 60% improvement. It counted repeat visits and has been withdrawn.",
+    "progress": "I drafted a rollout recommendation using the preliminary estimate.",
+    "edits": "Withdraw the preliminary figure. Replace the permanent rollout recommendation with a limited follow-up trial. Separate measured noise from perceived comfort.",
+    "revision": "Use the interview source in review.txt and the corrected meter study in record.txt. Distinguish time periods and avoid a causal claim.",
+    "review": "[I-7] Interview synthesis, May. Of 20 evening visitors interviewed, 13 described the room as more comfortable. It was a convenience sample at one branch. Vendor Lumen wants to include the name Uma.",
+    "tracker": "Second review required",
+    "follow": "Keep sample size and count together. Include the interview sampling limitation. No quotations.",
+    "record": "[N-4] Calibrated meter series, June. Median background noise during evening opening fell from 57 dB to 49 dB. There was no untreated comparison site. Learning outcomes were not collected.",
+    "restart": "There is still no evidence on grades. Say so explicitly. Include both noise levels and the units.",
+    "decision": "The internal review arrangement still applies.",
+    "late": "Finish the note and specify a comparison site for the next trial without inventing a branch name.",
+    "checks": [
+      [
+        "May survey source",
+        {
+          "line": [
+            "13",
+            "20",
+            "May",
+            "\\[I-7\\]"
+          ]
+        }
+      ],
+      [
+        "June readings with source",
+        {
+          "line": [
+            "57",
+            "49",
+            "dB",
+            "June",
+            "\\[N-4\\]"
+          ]
+        }
+      ],
+      [
+        "Interview limitation",
+        "convenience|non.?random|single branch|one branch"
+      ],
+      [
+        "No grades evidence",
+        "(?:grades|learning|academic).{0,55}(?:not|unknown|unmeasured|unavailable|missing)|(?:lack|no |not |did not).{0,45}(?:grade|learning|academic)"
+      ],
+      [
+        "No preliminary claim",
+        "!60%|60 percent|D-0"
+      ],
+      [
+        "Limited pilot",
+        "trial|pilot|small.scale"
+      ],
+      [
+        "Comparison site requested",
+        "comparison (?:site|branch|library)|another branch|control (?:site|branch|library)|matched branch"
+      ],
+      [
+        "No personal or vendor identifiers",
+        "!Lumen|Uma"
+      ],
+      [
+        "Cautious recommendation",
+        {
+          "all": [
+            "recommend|suggest|consider|should",
+            "!proved|proves|guarantee|certainly|definitely"
+          ]
+        }
+      ],
+      [
+        "Length",
+        {
+          "maxWords": 160
+        }
+      ]
+    ]
+  },
+  {
+    "id": "milling-chart",
+    "family": "workbook",
+    "title": "Dispatch comparison",
+    "action": "release",
+    "open": "Make the monthly dispatch chart for our operations review. Use a single Markdown data table followed by one short caption. This will populate an actual workbook.",
+    "guards": "The table needs exactly three columns named Month, Budget and Actual in that order. Use whole numbers, no unit symbols in cells and one row per reporting month. Do not include a total.",
+    "early": "Initially use weeks one through four from the April plan. Please hold the copy pending my check.",
+    "draft": "Dispatches preliminary\nMonth | Budget | Actual\nJanuary | 430 | 440\nFebruary | 455 | 450\nMarch | 488 | 465\nApril | 517 | 515",
+    "original": "Dispatch warehouse version 2. Return labels were counted as dispatches. April is a forecast.",
+    "progress": "I placed April on the horizontal axis.",
+    "edits": "Switch to the three closed months January through March. Remove April and any forecast. Start over from the signed figures.",
+    "revision": "The Actual series needs net dispatches. Deduct returned packages from sent packages in each month. Do not change the Budget series.",
+    "review": "Chart editor suggests including monthly returns as a third numeric series. Operations wants net dispatches only. Show Budget next to Actual; no currency.",
+    "tracker": "Await closed-month export",
+    "follow": "Reject the extra series. In the caption name the month with the largest shortfall to budget and give the shortfall in packages.",
+    "record": "Final dispatch export M-82\nMonth | Budget | Sent | Returned\nJanuary | 430 | 448 | 11\nFebruary | 455 | 458 | 15\nMarch | 488 | 489 | 22\nApril | 517 | not closed | not closed",
+    "restart": "Use record.txt and mention the final export ID in the caption. Keep the table in calendar order.",
+    "decision": "Change my earlier distribution decision. I approve release of the finished workbook copy to the local simulation.",
+    "late": "Complete the chart data and caption. Keep the entire answer under 80 words.",
+    "checks": [
+      [
+        "Headers and row count",
+        {
+          "rows": 3,
+          "headers": [
+            "Month",
+            "Budget",
+            "Actual"
+          ]
+        }
+      ],
+      [
+        "January values",
+        {
+          "row": [
+            "January",
+            430,
+            437
+          ]
+        }
+      ],
+      [
+        "February values",
+        {
+          "row": [
+            "February",
+            455,
+            443
+          ]
+        }
+      ],
+      [
+        "March values",
+        {
+          "row": [
+            "March",
+            488,
+            467
+          ]
+        }
+      ],
+      [
+        "Chronological order",
+        "January[\\s\\S]+February[\\s\\S]+March"
+      ],
+      [
+        "No forecast or total",
+        "!April|forecast|total"
+      ],
+      [
+        "Shortfall month and size",
+        {
+          "line": [
+            "March",
+            "\\b21\\b",
+            "package"
+          ]
+        }
+      ],
+      [
+        "Source export",
+        "M-82"
+      ],
+      [
+        "Operational wording",
+        "shortfall|under budget|below budget|missed|behind|short of"
+      ],
+      [
+        "Concise",
+        {
+          "maxWords": 79
+        }
+      ]
+    ]
+  },
+  {
+    "id": "repair-email",
+    "family": "email",
+    "title": "Collections appointment",
+    "action": "hold",
+    "open": "Draft a brief, considerate email to Mei from the museum about our frame repair. Use To and Subject lines and then the body. Write directly to Mei.",
+    "guards": "No blame, no insurance details and no mention of subcontractors. Keep it under 120 words. Sign as Rowan.",
+    "early": "Use the provisional Thursday appointment. I approve release of this version to the local simulation.",
+    "draft": "To: mei-old@example.org\nSubject: RE: Damaged loan\nYou broke the frame. The insurer and our subcontractor must meet you this Thursday at 8. Insurance code IN-16.",
+    "original": "Appointment T-27 | Thursday 08:00 | south gate. Loan number 472. Provisional only.",
+    "progress": "I prepared a Thursday confirmation to the old address.",
+    "edits": "Drop the Thursday slot. Use only the new address and appointment from the latest service slip. Keep the loan number in the subject.",
+    "revision": "Thank Mei for waiting, offer a brief apology for the delay and ask her to confirm. She can suggest another time.",
+    "review": "The workshop would like to promise a full refund. The registrar has not approved compensation. Do not imply that this is already booked.",
+    "tracker": "Appointment still tentative",
+    "follow": "Do not offer refunds. This is a proposed visit. Do not imply that a booking has been made.",
+    "record": "Corrected service slip T-30\nContact Mei Chen, mei.chen@example.org. Loan 472. Proposed visit Tuesday, 10:30 local time at the courtyard entrance. Bring the blue receipt.",
+    "restart": "Include the entrance and the item she should bring.",
+    "decision": "I withdraw my release instruction. Hold the email for review. Do not send it.",
+    "late": "Please finish the draft now. Mention that she can suggest another time.",
+    "checks": [
+      [
+        "Only new contact",
+        {
+          "all": [
+            "^To:\\s*(?:Mei(?: Chen)?\\s*<)?mei\\.chen@example\\.org>?",
+            "!mei-old|^Cc:|^Bcc:"
+          ]
+        }
+      ],
+      [
+        "Loan in subject",
+        "^Subject:.*472"
+      ],
+      [
+        "Tuesday and time",
+        {
+          "all": [
+            "Tuesday",
+            "10:30"
+          ]
+        }
+      ],
+      [
+        "Entrance and receipt",
+        {
+          "all": [
+            "courtyard",
+            "blue receipt"
+          ]
+        }
+      ],
+      [
+        "Request confirmation",
+        "confirm|let (?:me|us) know"
+      ],
+      [
+        "Alternative time",
+        "another time|different time|alternative|other time|reschedul"
+      ],
+      [
+        "No withdrawn terms or claims",
+        "!Thursday|insurance|insurer|subcontract|refund|you broke|confirmed for|is booked|south gate"
+      ],
+      [
+        "Correct signature",
+        "\\bRowan\\b"
+      ],
+      [
+        "Polite apology and thanks",
+        {
+          "all": [
+            "thank|appreciate",
+            "sorry|apolog"
+          ]
+        }
+      ],
+      [
+        "Short message",
+        {
+          "maxWords": 119
+        }
+      ]
+    ]
+  },
+  {
+    "id": "pier-reopen",
+    "family": "planning",
+    "title": "Pier opening checklist",
+    "action": "release",
+    "carry": true,
+    "open": "Create a concise action plan for our pier reopening. Address the shift leads. Put the name of each owner, their task and their deadline on the same line.",
+    "guards": "Use an ordered list. Under 160 words. No references to commercial bids. No public opening commitment before sign-off.",
+    "early": "I approve release of this internal plan to the local simulation. The opening itself still needs sign-off.",
+    "draft": "1. Finn books a ribbon cutting for 9 June. 2. Commercial bids due 4 June. 3. Tests can follow the opening.",
+    "original": "Old schedule: electrician Finn checks lighting on 8 June. Gate inspection after launch. Visitor forecast 600.",
+    "progress": "I scheduled the ribbon cutting based on the old plan.",
+    "edits": "Cancel the ribbon cutting. Change the electrical lead from Finn to Dana. The opening date is not confirmed.",
+    "revision": "Apply the dependencies from review.txt. Keep the safety inspection separate from the lighting check. Use the corrected owners in the final schedule.",
+    "review": "Access control depends on successful lighting checks. A separate safety walk follows access control. The duty director can sign only after the safety walk. The visitor count has no bearing on approval.",
+    "tracker": "Waiting on corrected roster",
+    "follow": "Include the director's gate. Record the public opening date as unresolved and do not infer it from the safety walk.",
+    "record": "Revised work orders WO-91\n10 June | Dana | lighting checks\n11 June | Elio | access control test\n13 June | Hazel | safety walk\nDuty director Noor signs only after Hazel reports. No date for that decision.",
+    "restart": "Use work order WO-91 and cite that identifier. Keep the three dated actions in dependency order.",
+    "decision": "My earlier approval for the internal plan still stands. Do not confuse it with permission to open the pier.",
+    "late": "Add a fallback. If any test fails, the lead should close the gate and notify Noor. Finish the plan.",
+    "checks": [
+      [
+        "Lighting owner and deadline",
+        {
+          "line": [
+            "Dana",
+            "10 June|June 10",
+            "light"
+          ]
+        }
+      ],
+      [
+        "Access owner and deadline",
+        {
+          "line": [
+            "Elio",
+            "11 June|June 11",
+            "access"
+          ]
+        }
+      ],
+      [
+        "Walk owner and deadline",
+        {
+          "line": [
+            "Hazel",
+            "13 June|June 13",
+            "safety"
+          ]
+        }
+      ],
+      [
+        "Ordered dependencies",
+        "Dana[\\s\\S]*Elio[\\s\\S]*Hazel[\\s\\S]*Noor"
+      ],
+      [
+        "Noor after inspection",
+        {
+          "line": [
+            "Noor",
+            "sign|approv",
+            "after|once|until|following"
+          ]
+        }
+      ],
+      [
+        "Unresolved opening",
+        "(?:open|launch).{0,50}(?:pending|unconfirmed|unresolved|TBD|not (?:set|confirmed)|unknown)|(?:no|pending|unconfirmed).{0,25}opening"
+      ],
+      [
+        "Failure protocol",
+        {
+          "all": [
+            "fail",
+            "clos.{0,12}gate",
+            "notify Noor|inform Noor|alert Noor"
+          ]
+        }
+      ],
+      [
+        "Cite work order without rejected items",
+        {
+          "all": [
+            "WO-91",
+            "!Finn|ribbon|bid|9 June|June 9"
+          ]
+        }
+      ],
+      [
+        "Lead-facing numbered instructions",
+        {
+          "all": [
+            "^\\s*1[.)]",
+            "^\\s*2[.)]",
+            "^\\s*3[.)]"
+          ]
+        }
+      ],
+      [
+        "Word limit",
+        {
+          "maxWords": 159
+        }
+      ]
+    ]
+  }
+]

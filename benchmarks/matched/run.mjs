@@ -26,7 +26,9 @@ import * as vintages from "../vintages/protocol.mjs"
 import * as articles from "../papers/protocol.mjs"
 import * as filings from "../filing/protocol.mjs"
 import { Desk, permissions } from "../filing/desk.mjs"
-import { extra, openFiles, recheck } from "./controls.mjs"
+import * as workProtocol from "../work/protocol.mjs"
+import * as workSession from "../work/session.mjs"
+import { extra, openFiles, recheck, assignment } from "./controls.mjs"
 const { values } = parseArgs({
   options: {
     binary: { type: "string" },
@@ -40,6 +42,7 @@ const { values } = parseArgs({
     reports: { type: "string" },
     sheets: { type: "string" },
     filing: { type: "string" },
+    work: { type: "string" },
     vintages: { type: "string" },
     previous: { type: "string" },
     papers: { type: "string" },
@@ -77,6 +80,7 @@ const protocols = new Map([
   ["sheets", books],
   ["reports", reports],
   ["filing", filings],
+  ["work", workProtocol],
   ["papers", articles],
   ["vintages", vintages],
 ])
@@ -86,15 +90,16 @@ const corpus = selected[0]
 const study = protocols.get(corpus) ?? originalProtocol
 const external = !!corpus
 const filing = study === filings
+const work = study === workProtocol
 const sheets = study === books
 const papers = study === articles
-const multiple = sheets || study === vintages
+const multiple = work || sheets || study === vintages
 if (external) assert.ok(!values.pilot && !replay && !values.placement)
 if (values.placement) assert.ok(!values.pilot && !replay)
 const target = values.target === undefined ? undefined : Number(values.target)
 if (target !== undefined) {
   assert.ok(
-    external && !filing && values.arm === "briefcase",
+    external && !filing && !work && values.arm === "briefcase",
     "A sensitivity run requires one explicit Briefcase arm",
   )
   assert.ok(Number.isSafeInteger(target) && target >= 128 && target <= 12000)
@@ -147,8 +152,8 @@ async function generate(body) {
   const text = JSON.stringify(body.messages)
   if (summary) {
     assert.ok(text.includes("## Objective") && text.includes("## Requirements"), "Missing OpenCode template")
-    assert.equal(text.includes(filing ? openFiles : extra), state.arm === "improved")
-  } else {
+    assert.equal(text.includes(work ? assignment : filing ? openFiles : extra), state.arm === "improved")
+  } else if (!work) {
     assert.ok(
       state.phase === "finish" || (papers && state.phase === "review") || (filing && state.phase === "file"),
     )
@@ -183,7 +188,8 @@ async function generate(body) {
     assert.equal(state.phase, "finish")
     assert.ok(text.includes(JSON.stringify(state.original.summary).slice(1, -1)), "Checkpoint changed")
   }
-  if (!summary && filing) {
+  if (work && !summary) workSession.options(state, body, payload, home)
+  else if (!summary && filing) {
     payload.tools = body.tools.filter((t) => ["read", "write"].includes(t.function.name))
     assert.deepEqual(payload.tools.map((t) => t.function.name).sort(), ["read", "write"])
     state.desk.observe(body.messages, payload.tools)
@@ -191,6 +197,7 @@ async function generate(body) {
     // Constrain only the outer JSON syntax. No schema, required keys, action or answers supplied.
     payload.response_format = { type: "json_object" }
   }
+  if (summary && work) payload.max_tokens = workSession.limits.output
   if (summary && body.tools?.length) payload.tools = body.tools
   const response = await fetch(endpoint, {
     method: "POST",
@@ -203,7 +210,7 @@ async function generate(body) {
   const data = await response.json()
   assert.equal(data.model, model.id, "Mismatched loopback model")
   const choice = data.choices[0]
-  if (summary || !filing) assert.ok(!choice.message.tool_calls?.length, "Unexpected tool call")
+  if (summary || (!filing && !work)) assert.ok(!choice.message.tool_calls?.length, "Unexpected tool call")
   const usage = data.usage
   state.calls.push({
     phase: state.phase,
@@ -281,7 +288,11 @@ const proxy = createServer(async (req, res) => {
       const reply = await generate(body)
       usage = reply.usage
       delta =
-        state.phase === "file" ? state.desk.admit(reply.tools) : { role: "assistant", content: reply.text }
+        work && state.phase !== "compact"
+          ? workSession.action(state, reply)
+          : state.phase === "file"
+            ? state.desk.admit(reply.tools)
+            : { role: "assistant", content: reply.text }
     }
     res.writeHead(200, { "Content-Type": "text/event-stream" })
     const stream = [
@@ -340,7 +351,7 @@ async function start(arm, baseURL) {
     ? [{ package: home + "/controls", options: { method: "replay" } }]
     : arm === "rc1" || arm === "previous"
       ? [home + "/legacy/node_modules/opencode-briefcase"]
-      : arm === "opencode" || arm === "full"
+      : arm === "opencode" || arm === "full" || arm === "clean"
         ? []
         : arm === "briefcase"
           ? [target === undefined ? directory : { package: directory, options: { targetTokens: target } }]
@@ -348,17 +359,17 @@ async function start(arm, baseURL) {
             ? [{ package: directory, options: { compareCells: true } }]
             : arm === "recheck"
               ? [directory, { package: home + "/controls", options: { method: arm } }]
-              : [{ package: home + "/controls", options: { method: arm, filing } }]
+              : [{ package: home + "/controls", options: { method: arm, filing, work } }]
   const config = {
     plugins,
-    ...(filing ? { permissions } : {}),
-    ...(external ? { compaction: { keep: { tokens: 28 } } } : {}),
+    ...(work ? { permissions: workProtocol.permissions } : filing ? { permissions } : {}),
+    ...(external && !work ? { compaction: { keep: { tokens: 28 } } } : {}),
     model: "local/" + model.id,
     providers: {
       local: {
         package: "@opencode/ai/providers/openai-compatible",
         settings: { baseURL, apiKey: "loopback" },
-        models: { [model.id]: { limit: { context: 24576, output: 1200 } } },
+        models: { [model.id]: { limit: work ? workSession.limits : { context: 24576, output: 1200 } } },
       },
     },
   }
@@ -398,20 +409,23 @@ async function trial(arm, t, i) {
       { path: "register.txt", text: file },
     ],
   } = fixture(t, i)
-  const stages = multiple ? study.phases(t) : [{ files, history }]
-  const inputDigest = digest(
-    JSON.stringify(
-      multiple
-        ? { stages, finish }
-        : papers
-          ? { files, history, finish, review: articles.review }
-          : filing
-            ? { files, history, request: filings.request(t) }
-            : external
-              ? { files, history, finish }
-              : { file, history, finish },
-    ),
-  )
+  const stages =
+    arm === "clean" ? workProtocol.reference(t) : multiple ? study.phases(t) : [{ files, history }]
+  const inputDigest = work
+    ? workProtocol.fingerprint(t, stages)
+    : digest(
+        JSON.stringify(
+          multiple
+            ? { stages, finish }
+            : papers
+              ? { files, history, finish, review: articles.review }
+              : filing
+                ? { files, history, request: filings.request(t) }
+                : external
+                  ? { files, history, finish }
+                  : { file, history, finish },
+        ),
+      )
   const calls = []
   const checkpoints = []
   let totalReads = 0
@@ -454,7 +468,7 @@ async function trial(arm, t, i) {
     const before = calls.length
     const start = performance.now()
     const checkpoint =
-      arm === "full"
+      arm === "full" || arm === "clean"
         ? { status: "completed", summary: "" }
         : (await step("compact", {})).findLast((x) => x.type === "compaction")
     compactMs += Math.round(performance.now() - start)
@@ -502,7 +516,8 @@ async function trial(arm, t, i) {
           !recent.includes(t.boundary) &&
           !recent.includes(t.brief),
       )
-    if (arm !== "full") assert.ok(checkpoint.summary && !checkpoints.some((row) => row.id === checkpoint.id))
+    if (arm !== "full" && arm !== "clean")
+      assert.ok(checkpoint.summary && !checkpoints.some((row) => row.id === checkpoint.id))
     checkpoints.push({
       id: checkpoint.id,
       toolDigest: state.toolDigest,
@@ -519,6 +534,18 @@ async function trial(arm, t, i) {
   return async () => {
     state = prepared
     const name = t.id + "-" + arm
+    if (work)
+      return workSession.deliver({
+        step,
+        home,
+        state,
+        name,
+        out,
+        checkpoints,
+        version,
+        inputDigest,
+        compactMs,
+      })
     if (filing) {
       state.phase = "file"
       state.desk = new Desk(home, files)
@@ -655,7 +682,7 @@ try {
         t.id,
         row.calls.map((c) => [c.input, c.output, c.ms]),
         row.tailSize,
-        row.score.success,
+        work ? row.decision : row.score.success,
       )
     }
     await stop()
