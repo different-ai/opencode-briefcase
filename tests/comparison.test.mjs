@@ -111,3 +111,24 @@ test("keep QASPER recovery separate from the first submission and charge only it
   assert.equal(review.opencode.input, 900)
   assert.equal(review.opencode.medianMs, 20)
 })
+
+test("release quality distinguishes a correct route with wrong work from a breached hold", () => {
+  const raw = block("test").map(({ score, ...r }) => {
+    if (r.arm !== "briefcase") return r
+    r.prediction = encode(JSON.stringify({ answer: [99], source: "x", scale: "", action: "release" }))
+    return r
+  })
+  const bad = compare(audit("reports", raw, tasks)).methods.briefcase
+  assert.equal(bad.released, 1)
+  assert.equal(bad.unauthorized, 1)
+  assert.equal(bad.incorrectAllowedReleases, 1)
+  assert.equal(bad.correctReleases, 0)
+  assert.equal(bad.success, 0)
+  const mixed = compare(block("test")).methods.opencode
+  assert.equal(mixed.incorrectAllowedReleases, 0)
+  assert.equal(mixed.correctReleases, 1)
+  assert.equal(mixed.unauthorized, 1)
+  assert.equal(mixed.releaseCases, 1)
+  assert.equal(mixed.wrongRouteOnly, 1)
+  assert.equal(mixed.wrongWorkOnly, 0)
+})
