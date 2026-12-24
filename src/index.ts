@@ -26,7 +26,7 @@ function coveredByCheckpoint(meta: Record<string, unknown> | undefined) {
 const plugin: Plugin.Plugin = {
   id: "opencode-briefcase",
   async setup(ctx) {
-    const { targetTokens, reinforce, debug } = ctx.options
+    const { targetTokens, reinforce, debug, compareCells } = ctx.options
     const warn = (reason: string) => {
       if (debug === true) console.warn(JSON.stringify({ briefcase: { version: 1, fallback: reason } }))
     }
@@ -133,6 +133,7 @@ const plugin: Plugin.Plugin = {
         const result = compact(turns, {
           previous,
           targetTokens,
+          compareCells: compareCells === true,
           contextWindow: Number.isFinite(contextWindow) ? contextWindow : undefined,
         })
         if (!result.ok) return warn(result.diagnostics.fallback!)

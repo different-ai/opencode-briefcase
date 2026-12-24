@@ -1,3 +1,4 @@
+import { pairedCell } from "./columns.js"
 import { validate, type State, type Item } from "./state.js"
 
 // The runtime stores the previous rendering. Exact comparison must also work on v1 sessions.
@@ -76,7 +77,10 @@ function serialize(i: Item, source: string) {
 const title = (name: Section) => "\n### " + headings[name]
 export class Layout {
   private sections = new Set<Section>()
-  private bytes = Buffer.byteLength(header)
+  private bytes: number
+  constructor(extra = "") {
+    this.bytes = Buffer.byteLength(header) + Buffer.byteLength(extra)
+  }
   add(i: Item, budget: number, required: Item[] = []) {
     // Charge a row, filename and any column line in one transaction.
     let bytes = this.bytes
@@ -113,6 +117,7 @@ export function render(state: State) {
   }
   let text = header
   for (const key of Object.keys(headings) as Section[]) {
+    if (key === "request" && state.compareCells) text += pairedCell(state.items) ?? ""
     const rows = groups.get(key)
     if (rows) text += title(key) + "\n" + rows.join("\n")
   }

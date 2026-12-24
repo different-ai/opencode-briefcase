@@ -1,3 +1,4 @@
+import { pairedCell } from "./columns.js"
 import { render, Layout } from "./render.js"
 import { Focus, readPath } from "./evidence.js"
 export { render }
@@ -307,28 +308,45 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   diagnostics.unverifiedTails = items.filter((i) => i.role === "tail").length
   diagnostics.superseded = items.filter((i) => i.status === "superseded").length
   if (!diagnostics.activeUserItems) return fail("no-intent")
-  const layout = new Layout()
-  if (protectedItems.length > 512 || !protectedItems.every((i) => layout.add(i, budget)))
-    return fail("overflow")
-  const selected = new Set(protectedItems)
-  const ranked = rank(items, focus, options)
-  for (const { i, heading, column } of ranked) {
-    if (layout.tokens >= budget || selected.size >= 512) break
-    if (selected.has(i)) continue
-    const required: Item[] = []
-    if (heading && !selected.has(heading)) required.push(heading)
-    if (column && !selected.has(column)) required.push(column)
-    if (selected.size + required.length + 1 > 512) continue
-    if (layout.add(i, budget, required)) {
-      for (const parent of required) selected.add(parent)
-      selected.add(i)
+  if (protectedItems.length > 512) return fail("overflow")
+  let ranked: ReturnType<typeof rank> | undefined
+  function fit(note = "") {
+    const layout = new Layout(note)
+    if (!protectedItems.every((i) => layout.add(i, budget))) return
+    ranked ??= rank(items, focus, options)
+    const selected = new Set(protectedItems)
+    for (const { i, heading, column } of ranked) {
+      if (layout.tokens >= budget || selected.size >= 512) break
+      if (selected.has(i)) continue
+      const required: Item[] = []
+      if (heading && !selected.has(heading)) required.push(heading)
+      if (column && !selected.has(column)) required.push(column)
+      if (selected.size + required.length + 1 > 512) continue
+      if (layout.add(i, budget, required)) {
+        for (const parent of required) selected.add(parent)
+        selected.add(i)
+      }
+    }
+
+    return { layout, selected, items: items.filter((i) => selected.has(i)) }
+  }
+  let result = fit()
+  if (!result) return fail("overflow")
+  let compareCells: true | undefined
+  if (options.compareCells === true) {
+    const note = pairedCell(result.items)
+    if (note && estimate(note) <= budget / 8) {
+      // Admit the comparison only when it fits with all supporting rows.
+      const withNote = fit(note)
+      if (withNote && pairedCell(withNote.items) === note) {
+        result = withNote
+        compareCells = true
+      }
     }
   }
+  const { layout, selected } = result
   for (const i of selected) if (!i.id) i.id = itemId(i.source, i.role, i.text)
-  const state = seal(
-    coverage,
-    items.filter((i) => selected.has(i)),
-  )
+  const state = seal(coverage, result.items, 2, compareCells)
   if (!validate(state)) return fail("invalid-state")
   const summary = render(state)
   if (estimate(summary) !== layout.tokens || layout.tokens > budget) return fail("invalid-state")

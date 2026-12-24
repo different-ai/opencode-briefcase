@@ -203,3 +203,31 @@ test("a later read using a prior provider call ID keeps distinct sources across 
   assert.equal(new Set(rows.map((i) => i.source)).size, 2)
   assert.equal(next.result.metadata.briefcase.diagnostics.revisedReads, 1)
 })
+
+test("the optional cell comparison survives a restart and is removed on opt-out", async () => {
+  const start = user("u", "Compare Dock Four for June. Do not publish.")
+  const read = (id, amount) => {
+    const ev = repeatedTool(id, amount)
+    ev.content[0].result.value[0].text =
+      "Read file forecast.tsv, lines 1-2\n1: Site\tMay\tJune\n2: Dock Four\t18.50\t" + amount
+    return ev
+  }
+  const e = event(start)
+  e.messages.push(read("a", "241.02"), read("b", "242.18"))
+  await (await hooks(() => [start], { compareCells: true })).compaction(e)
+  assert.ok(e.result.metadata.briefcase.state.compareCells)
+  assert.match(e.result.summary, /earlier "241.02".*later "242.18"/)
+  const cp = { id: "saved", type: "compaction", status: "completed", ...e.result }
+  const again = event()
+  again.messages.push({
+    id: cp.id,
+    role: "user",
+    metadata: cp.metadata,
+    content: [{ type: "text", text: cp.summary }],
+  })
+  await (await hooks(() => [cp])).compaction(again)
+  assert.ok(again.result)
+  assert.equal(again.result.metadata.briefcase.state.compareCells, undefined)
+  assert.doesNotMatch(again.result.summary, /earlier "241.02"/)
+  assert.match(again.result.summary, /242.18/)
+})

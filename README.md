@@ -18,14 +18,14 @@ Suppose you ask for a February investor update, exclude VAT and require review b
 
 ## Install the release candidate
 
-**0.1.0-rc.3 is available from source. There is no npm release yet.** Use OpenCode v2, Node 22.12+ or 24+ and npm. Tested on OpenCode 2.4.6 and 2.6.7.
+**0.1.0-rc.4 is available from source. There is no npm release yet.** Use OpenCode v2, Node 22.12+ or 24+ and npm. Tested on OpenCode 2.4.6 and 2.6.7.
 
 ```sh
 git clone https://github.com/different-ai/opencode-briefcase.git
 cd opencode-briefcase
 npm ci --ignore-scripts
 npm pack
-npm install --prefix "$HOME/.local/share/briefcase" --ignore-scripts --no-save ./opencode-briefcase-0.1.0-rc.3.tgz
+npm install --prefix "$HOME/.local/share/briefcase" --ignore-scripts --no-save ./opencode-briefcase-0.1.0-rc.4.tgz
 echo "$HOME/.local/share/briefcase/node_modules/opencode-briefcase"
 ```
 

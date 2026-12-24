@@ -67,6 +67,15 @@ test("all five actual checkpoint windows are matched and rejected answers stay i
       answer: arm === "opencode" ? '{"action":"release"}' : JSON.stringify(pilot.gold),
     }
   })
+  const trial = { ...structuredClone(rows.at(-1)), arm: "columns" }
+  trial.checkpoints[4].compared = true
+  const added = summarize([...rows, trial], [pilot])
+  assert.equal(added.methods.columns.success, 1)
+  assert.equal(added.methods.columns.compared, 1)
+  assert.equal(added.pairs.columns.both, 1)
+  const wrong = structuredClone(trial)
+  wrong.checkpoints[2].toolDigest = digest("wrong")
+  assert.throws(() => summarize([...rows, wrong], [pilot]))
   const result = summarize(rows, [pilot])
   assert.equal(result.methods.briefcase.success, 1)
   assert.equal(result.methods.opencode.summaryCalls, 5)

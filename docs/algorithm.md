@@ -61,3 +61,13 @@ A successful result has `ok`, `state`, `summary` and `diagnostics`. The adapter 
 | `durationMs`, `inferenceCalls`, `valid`, `fallback` | Local core time, extra calls by the algorithm, validation outcome and optional reason. On failure only the core returns the diagnostic object. Debug mode logs a reason code and the runtime owns fallback. |
 
 Use [the runnable example](../examples/report.mjs) to inspect the actual rendering. A successful validation establishes structural consistency only.
+
+## Comparing a revised cell
+
+`compareCells: true` enables an experimental [comparison](../src/core/columns.ts). Two selected rows can contain all the right numbers and still leave the reader counting delimiters. This option puts a single earlier value next to its later counterpart and labels both with the filename, line, row and column. The original tool excerpts remain available beside it. The comparison stays inside the checkpoint as untrusted data.
+
+This applies to exactly two retained readings of the same range starting on line one, linked by a detected revision. Both readings need the same simple pipe or tab header, distinct nonempty column names, equal row widths and an identical first field on the same line. The user must mention the row and one comparable numeric column. We use the selected replacement for an explicit correction. Numbers keep their original punctuation and precision. Different explicit unit fields or mismatched currency symbols prevent the comparison. There is no arithmetic or currency conversion.
+
+The comparison may use at most one eighth of the existing budget. We first select without it. If a comparison is possible, we try the same ranking with its bytes reserved. Both original rows and their headers must still support the same comparison. Otherwise we keep the first selection. Active instructions are always fitted first. The optional v2 state flag `compareCells` participates in the checksum. Rendering reconstructs the comparison from retained quotations. A later compaction with the option off drops the comparison and continues to use the underlying items.
+
+A positional match cannot establish that a supplier kept the meaning of a column unchanged. Duplicates outside the saved selection, transposed rows, ambiguous names, quoted delimiters, mixed dates and changes in an accompanying unit note can defeat the heuristic. Inspect the sources before acting. [The release comparison study](../benchmarks/vintages/README.md) tests this option separately from the default.

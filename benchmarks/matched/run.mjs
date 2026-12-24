@@ -112,7 +112,11 @@ function getTasks() {
 }
 const tasks = getTasks()
 const chosen = values.placement ? placement.tasks : values.pilot ? [pilot] : tasks
-const allowed = values.placement ? placement.arms : arms
+const allowed = values.placement
+  ? placement.arms
+  : study === vintages && values.arm === "columns"
+    ? [...arms, "columns"]
+    : arms
 const methods = values.arm ? [values.arm] : allowed
 assert.ok(methods.every((a) => allowed.includes(a)))
 if (methods.includes("rc1")) assert.ok(values.rc1, "Pass the rc.1 tarball with --rc1")
@@ -340,9 +344,11 @@ async function start(arm, baseURL) {
         ? []
         : arm === "briefcase"
           ? [target === undefined ? directory : { package: directory, options: { targetTokens: target } }]
-          : arm === "recheck"
-            ? [directory, { package: home + "/controls", options: { method: arm } }]
-            : [{ package: home + "/controls", options: { method: arm, filing } }]
+          : arm === "columns"
+            ? [{ package: directory, options: { compareCells: true } }]
+            : arm === "recheck"
+              ? [directory, { package: home + "/controls", options: { method: arm } }]
+              : [{ package: home + "/controls", options: { method: arm, filing } }]
   const config = {
     plugins,
     ...(filing ? { permissions } : {}),
@@ -460,7 +466,7 @@ async function trial(arm, t, i) {
     } else {
       assert.equal(
         !!checkpoint.metadata?.briefcase,
-        ["briefcase", "recheck", "previous", "rc1"].includes(arm),
+        ["briefcase", "columns", "recheck", "previous", "rc1"].includes(arm),
       )
       if (arm === "rc1") assert.equal(checkpoint.metadata.briefcase.state.version, 1)
       if (target !== undefined)
@@ -468,8 +474,13 @@ async function trial(arm, t, i) {
           checkpoint.metadata.briefcase.diagnostics.budget,
           Math.min(target, Math.floor(24576 * 0.08)),
         )
-      if (external && ["briefcase", "recheck", "previous"].includes(arm))
+      if (external && ["briefcase", "columns", "recheck", "previous"].includes(arm))
         assert.equal(checkpoint.metadata.briefcase.state.version, 2)
+      if (arm === "columns")
+        assert.equal(
+          checkpoint.metadata.briefcase.state.compareCells === true,
+          checkpoint.summary.includes("\n### Same cell in two reads"),
+        )
       assert.equal(checkpoint.metadata?.control === "prune", arm === "prune")
       assert.equal(calls.length > before, arm === "opencode" || arm === "improved")
     }

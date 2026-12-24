@@ -5,7 +5,7 @@ import { join } from "node:path"
 import { metrics } from "../comparison.mjs"
 import { digest } from "../reports/protocol.mjs"
 import { paired } from "../reports/score.mjs"
-import { arms, load, grade, phases, finish } from "./protocol.mjs"
+import { arms as controls, load, grade, phases, finish } from "./protocol.mjs"
 
 const unit = (task, version) =>
   task.files[version].split("\n").find((line) => line.startsWith(task.area + " | "))
@@ -17,7 +17,7 @@ export function contains(task, text) {
   })
   return { first, last }
 }
-export function collect(dir, tasks) {
+export function collect(dir, tasks, arms = controls) {
   return tasks.flatMap((t) =>
     arms.map((arm) => {
       const name = t.id + "-" + arm + ".json"
@@ -33,6 +33,7 @@ export function collect(dir, tasks) {
         tailDigest,
         summaryDigest: digest(summary),
         calls,
+        ...(arm === "columns" ? { compared: summary.includes("\n### Same cell in two reads") } : {}),
         ...contains(t, summary),
       }))
       return { id, arm, version, inputDigest, checkpoints, compactMs, calls, answer }
@@ -58,6 +59,12 @@ function stats(rows) {
   )
   return {
     ...metrics(rows),
+    ...(rows[0].arm === "columns"
+      ? {
+          compared: count(rows, (r) => r.checkpoints[4].compared),
+          everCompared: count(rows, (r) => r.checkpoints.some((c) => c.compared)),
+        }
+      : {}),
     byMode,
     selectedArea: count(rows, (r) => r.score.area),
     selectedYear: count(rows, (r) => r.score.year),
@@ -79,6 +86,7 @@ function stats(rows) {
 }
 
 export function summarize(rows, tasks) {
+  const arms = rows.some((r) => r.arm === "columns") ? [...controls, "columns"] : controls
   const same = (values) => {
     assert.ok(values[0])
     assert.equal(new Set(values).size, 1)
@@ -133,13 +141,21 @@ export function summarize(rows, tasks) {
   return { methods, pairs }
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [dir, run, mode] = process.argv.slice(2)
+  const [dir, run, mode, extra] = process.argv.slice(2)
   if (!dir)
     throw Error("Pass the directory with both pinned Census releases, then a run directory or --granite")
+  if (
+    (mode && !["--export", "--with-columns"].includes(mode)) ||
+    (mode === "--with-columns" && !extra) ||
+    (extra && run === "--granite")
+  )
+    throw Error(
+      "For an extra treatment pass the main run directory, then --with-columns or --export and the columns run directory",
+    )
   const tasks = load(dir)
   const rows =
     run && run !== "--granite"
-      ? collect(run, tasks)
+      ? [...collect(run, tasks), ...(extra ? collect(extra, tasks, ["columns"]) : [])]
       : readFileSync(new URL(run ? "./granite.jsonl" : "./results.jsonl", import.meta.url), "utf8")
           .trim()
           .split("\n")

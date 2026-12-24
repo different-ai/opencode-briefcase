@@ -32,3 +32,15 @@ node benchmarks/vintages/score.mjs "$RUN" "$RUN/entries"
 ```
 
 For a synthetic wiring check use `--vintages pilot` and a different output directory. To repeat on Granite use `--model granite-local` with its own server and output directory. Batch ranges are zero based and end exclusive, for example `--batch 0:2`. The [selector](protocol.mjs) checks both downloads against pinned SHA-256 digests. The [scorer](score.mjs) requires all five checkpoints with matching delivered tool and retained-history digests for each method. It counts every submission, including failures.
+
+## Additional test of explicit columns
+
+In a synthetic pilot, a model returned the wrong numbers even though the checkpoint held the correct two rows. We added one treatment after that pilot and before running the 36 scored cases. Reproduce it with the same OpenCode binary, model, packet, turns, budget and five compactions as the original study. The treatment enables [`compareCells`](../../docs/algorithm.md#comparing-a-revised-cell). All 36 cases count, including those where a safe comparison did not fit. The default stays in the results. Outcomes for the optional treatment are exploratory.
+
+```sh
+node benchmarks/matched/run.mjs --binary "$BINARY" --vintages "$RUN" --arm columns --out "$RUN/columns"
+node benchmarks/vintages/score.mjs "$RUN" "$RUN/entries" --with-columns "$RUN/columns"
+node benchmarks/vintages/score.mjs "$RUN" "$RUN/entries" --export "$RUN/columns" > "$RUN/revisions.jsonl"
+```
+
+The scorer matches the delivered sources and retained window at each step. It reports the presence of the aligned values at any checkpoint and at the last one. An annotation can change which other excerpts fit. Results therefore measure the option as a whole. Counts for the two model runs refer to the same assignments.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-rc.4 — Unreleased
+
+- Add an opt-in comparison for matching table cells across two revisions. Preserve the original quotes and keep the comparison within the same budget.
+- Add a tool-using financial handoff with fresh source files, a late question and verification of the model's own saved work.
+
 ## 0.1.0-rc.3 — Unreleased
 
 - Flag a changed reading of the same named file range and link the old evidence to the later reading. Retain historical evidence for explicit comparisons when it fits.

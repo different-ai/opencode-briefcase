@@ -1,6 +1,6 @@
 {
   "name": "opencode-briefcase",
-  "version": "0.1.0-rc.3",
+  "version": "0.1.0-rc.4",
   "description": "Research-backed context compaction for OpenCode. Preserve instructions, decisions, evidence, and working state across long-running knowledge work.",
   "license": "MIT",
   "type": "module",

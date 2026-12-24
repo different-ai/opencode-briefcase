@@ -4,7 +4,7 @@ Use a v2 release binary. The server SDK for these versions is [`@opencode/plugin
 
 ## Install and configure
 
-Build from a checkout with Node 22.12+ or 24+ and npm. In the checkout, run `npm ci --ignore-scripts` followed by `npm pack`. The prepack step builds the JS and declarations. From the project where you want to use it, install the generated tarball with `npm install --no-save --ignore-scripts /path/to/opencode-briefcase-0.1.0-rc.3.tgz`. Use the absolute directory of the installed package in the project's `opencode.json` or `opencode.jsonc`. A separate install directory also works. See [plugin loading](https://opencode.ai/docs/build/plugins/) and [configuration](https://opencode.ai/docs/config/).
+Build from a checkout with Node 22.12+ or 24+ and npm. In the checkout, run `npm ci --ignore-scripts` followed by `npm pack`. The prepack step builds the JS and declarations. From the project where you want to use it, install the generated tarball with `npm install --no-save --ignore-scripts /path/to/opencode-briefcase-0.1.0-rc.4.tgz`. Use the absolute directory of the installed package in the project's `opencode.json` or `opencode.jsonc`. A separate install directory also works. See [plugin loading](https://opencode.ai/docs/build/plugins/) and [configuration](https://opencode.ai/docs/config/).
 
 ```json
 {
@@ -20,6 +20,7 @@ Build from a checkout with Node 22.12+ or 24+ and npm. In the checkout, run `npm
 The `plugins` array also accepts a plain absolute directory string. Merge into the existing list and reload or restart the server. A future registry installation can use `"opencode-briefcase"` once published. Do not use that name to fetch an unverified registry package today.
 
 - `targetTokens` accepts integers 128 through 12,000. The [algorithm](algorithm.md) further limits the target by model window. Very low settings can discard all optional evidence. An invalid target leaves compaction to OpenCode.
+- `compareCells` is experimental and off by default. When two reads of the same range have matching headers and one unambiguous changed cell named in the brief, it can add a literal side-by-side comparison. See [eligibility and limits](algorithm.md#comparing-a-revised-cell).
 - `reinforce` adds a constant reminder to ordinary model requests. It restates no user-specific claims. Off by default.
 - `debug` emits content-free fallback reasons via console warnings. No telemetry or provider logs.
 
