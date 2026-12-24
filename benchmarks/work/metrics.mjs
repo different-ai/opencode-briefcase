@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { matchedDifferences, holm } from "../paired.mjs"
+import { traceTotals } from "./trace.mjs"
 import { screened, qualityPairs } from "./inspection.mjs"
 import { arms, families } from "./protocol.mjs"
 
@@ -113,6 +114,7 @@ const byArm = (fn) => Object.fromEntries(arms.map((a) => [a, fn(a)]))
 export function report(desk) {
   return {
     total: byArm((a) => summarize(desk[a])),
+    trace: byArm((a) => traceTotals(desk[a])),
     comparisons: byArm((a) => paired(desk, a)),
     screened: byArm((a) => qualityPairs(desk.briefcase, desk[a])),
     families: Object.fromEntries(

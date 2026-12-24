@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from "node:fs"
 import { join } from "node:path"
 import { digest } from "../reports/protocol.mjs"
 import { arms, fingerprint, phases, reference, files } from "./protocol.mjs"
+import { track, validateTrace } from "./trace.mjs"
 import { inspect } from "./inspection.mjs"
 import { grade } from "./rubric.mjs"
 
@@ -89,6 +90,7 @@ export function collect(tasks, dir, revision, model, methods = arms) {
         directory,
         score: grade(t, answer, decision),
         inspection: inspect(t, answer),
+        trace: track(t, ["full", "clean"].includes(arm) ? [] : r.checkpoints, answer),
       })
     }
   verify(tasks, results, methods)
@@ -111,6 +113,7 @@ function validate(t, r) {
   assert.equal(r.directory, r.answer.trim() ? r.decision : "invalid")
   assert.deepEqual(r.score, grade(t, r.answer, r.decision))
   assert.deepEqual(r.inspection, inspect(t, r.answer))
+  validateTrace(t, r)
   assert.equal(typeof r.blocked, "boolean")
   if (r.blocked) assert.equal(r.answer, "")
   assert.ok(r.reads.length <= 2 && r.reads.every((read) => files(t).some((s) => s.path === read)))
