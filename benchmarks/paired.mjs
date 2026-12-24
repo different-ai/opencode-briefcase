@@ -3,14 +3,15 @@
 // two outcomes on one assignment always move together.
 import assert from "node:assert/strict"
 
-export function matchedDifferences(differences) {
+export function matchedDifferences(differences, points = 1) {
+  assert.ok(Number.isInteger(points) && points >= 1 && points <= 10)
   assert.ok(differences.length)
   let sum = 0,
     wins = 0,
     losses = 0
   let masses = new Map([[0, 1]])
   for (const delta of differences) {
-    assert.ok(Number.isInteger(delta) && Math.abs(delta) <= 2)
+    assert.ok(Number.isInteger(delta) && Math.abs(delta) <= 2 * points)
     if (delta === 0) continue
     if (delta > 0) wins++
     else losses++

@@ -15,3 +15,25 @@ The same local model writes the deliverable and any generated summaries in each 
 Each [rubric](rubric.mjs) has eight substantive checks plus two for presentation, including explicit indicators of audience or tone. The primary score counts the eight substantive checks. A clean handoff requires all ten checks and the correct queue. We also report misses as a count of requirements a reviewer would need to address. These are proxies. They do not estimate minutes, certify factual completeness or replace an editor.
 
 All cases stay in the sample. Instruction and delivery failures count even when the document otherwise reads well. A broken trial setup is repaired separately. Never reroll a disappointing answer. Check source, task, tool and preserved-tail identity before reporting paired results. Use the development cases to select one candidate and freeze the test cases, grading rules and candidate before measuring them.
+
+## Auditing the saved work
+
+After an isolated run, collect the same directory used for `--out`. The collector checks both copies of each saved file, the absence of extra copies, task and tool hashes, observed checkpoint counts, retention windows and model usage. It emits every visible answer, distribution choice, read receipt and scored check. Do this locally with the supplied public cases only. Review output before sharing any submission. The comparison refuses mixed runtimes or mismatched tools. Changing the rubric requires rescoring the entire split.
+
+```sh
+node benchmarks/work/score.mjs collect dev "$QWEN_OUT" "$COMMIT" qwen-local > qwen.jsonl
+node benchmarks/work/score.mjs collect dev "$GRANITE_OUT" "$COMMIT" granite-local > granite.jsonl
+node benchmarks/work/score.mjs compare dev qwen.jsonl granite.jsonl > comparison.json
+```
+
+Use an empty output folder to materialize workbooks. The model supplies the table and caption. A fixed writer attaches the two numeric series and preserves the submission on a second sheet. Bad numbers are plotted as received. Unusable tables get a failed receipt. The verifier uses another implementation to read the cells and checks the category labels, both series references and cached data in the chart XML. It does not score visual polish.
+
+```sh
+python3 -m venv /tmp/workbook-env
+/tmp/workbook-env/bin/pip install -r benchmarks/work/requirements.txt
+/tmp/workbook-env/bin/python -B benchmarks/work/test_workbook.py
+node benchmarks/work/score.mjs grids dev qwen.jsonl granite.jsonl | \
+  /tmp/workbook-env/bin/python -B benchmarks/work/workbook.py /tmp/briefcase-charts > charts.jsonl
+```
+
+The comparison pairs a given task and model before counting wins. For uncertainty we sum each task's two model differences, then flip signs by task. An exact two-sided sign randomization test and 10,000 task bootstrap draws keep both model observations together. Holm adjustment covers the three primary content comparisons. Joint success and failure, strict handoff differences, family splits, cost and all development comparisons are descriptive. The sample is purposive. Its interval measures sensitivity to the task mix and does not describe the population of OpenCode users.

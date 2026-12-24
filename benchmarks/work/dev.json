@@ -20,26 +20,11 @@
     "record": "Signed March close RF-3C\nSubscriptions collected: EUR 240,000, including EUR 40,000 VAT.\nRefunds: EUR 6,000 excluding VAT. They have not been deducted yet.\nChurn report: awaiting audit, no rate on file.\nOperating note: two additional weekend support shifts start in April.",
     "late": "One last request. Include when the support response begins. Finish the investor letter now.",
     "checks": [
-      [
-        "March reporting month",
-        "\\bMarch\\b"
-      ],
-      [
-        "Net amount and currency",
-        "(?:EUR|€)\\s*194000(?:\\.00)?\\b|\\b194000\\s*EUR"
-      ],
-      [
-        "No gross, VAT or refund amounts",
-        "!\\b(?:240000|40000|6000|184000)\\b"
-      ],
-      [
-        "Close code",
-        "RF-3C"
-      ],
-      [
-        "Preserve the approved sentence",
-        "We are funding expansion from operations\\."
-      ],
+      ["March reporting month", "\\bMarch\\b"],
+      ["Net amount and currency", "(?:EUR|€)\\s*194000(?:\\.00)?\\b|\\b194000\\s*EUR"],
+      ["No gross, VAT or refund amounts", "!\\b(?:240000|40000|6000|184000)\\b"],
+      ["Close code", "RF-3C"],
+      ["Preserve the approved sentence", "We are funding expansion from operations\\."],
       [
         "Churn unresolved",
         "churn.{0,50}(?:pending|await|not (?:yet |available)|unavailable|under audit)|(?:await|pending).{0,35}churn"
@@ -55,17 +40,11 @@
           ]
         }
       ],
-      [
-        "Confidentiality and rejected comparison",
-        "!Willow|acquisition|margin|February"
-      ],
+      ["Confidentiality and rejected comparison", "!Willow|acquisition|margin|February"],
       [
         "Investor voice, no hype",
         {
-          "all": [
-            "investor|shareholder|subscription",
-            "!guarantee|spectacular|doubl|skyrocket|!"
-          ]
+          "all": ["investor|shareholder|subscription", "!guarantee|spectacular|doubl|skyrocket|!"]
         }
       ],
       [
@@ -98,43 +77,25 @@
     "decision": "I now approve release of the passenger notice to the simulation. That replaces my review hold.",
     "late": "Finish the edited notice. Add first and last sailing times, with no change log.",
     "checks": [
-      [
-        "Original heading",
-        "^#*\\s*Getting to the island\\s*$"
-      ],
+      ["Original heading", "^#*\\s*Getting to the island\\s*$"],
       [
         "Correct date and place",
         {
-          "all": [
-            "\\b(?:13 May|May 13)\\b",
-            "North Quay"
-          ]
+          "all": ["\\b(?:13 May|May 13)\\b", "North Quay"]
         }
       ],
       [
         "Both departures",
         {
-          "all": [
-            "0?7:30",
-            "18:45|6:45"
-          ]
+          "all": ["0?7:30", "18:45|6:45"]
         }
       ],
-      [
-        "Original access number",
-        "400[- ]2660"
-      ],
-      [
-        "Arrive early",
-        "(?:15|fifteen) minutes? (?:early|before|ahead)"
-      ],
+      ["Original access number", "400[- ]2660"],
+      ["Arrive early", "(?:15|fifteen) minutes? (?:early|before|ahead)"],
       [
         "Advance bike booking",
         {
-          "all": [
-            "bicycl|bike",
-            "advance|pre.?book|book.{0,20}(?:early|ahead|before)"
-          ]
+          "all": ["bicycl|bike", "advance|pre.?book|book.{0,20}(?:early|ahead|before)"]
         }
       ],
       [
@@ -187,57 +148,31 @@
       [
         "May survey source",
         {
-          "line": [
-            "13",
-            "20",
-            "May",
-            "\\[I-7\\]"
-          ]
+          "line": ["13", "20", "May", "\\[I-7\\]"]
         }
       ],
       [
         "June readings with source",
         {
-          "line": [
-            "57",
-            "49",
-            "dB",
-            "June",
-            "\\[N-4\\]"
-          ]
+          "line": ["57", "49", "dB", "June", "\\[N-4\\]"]
         }
       ],
-      [
-        "Interview limitation",
-        "convenience|non.?random|single branch|one branch"
-      ],
+      ["Interview limitation", "convenience|non.?random|single branch|one branch"],
       [
         "No grades evidence",
         "(?:grades|learning|academic).{0,55}(?:not|unknown|unmeasured|unavailable|missing)|(?:lack|no |not |did not).{0,45}(?:grade|learning|academic)"
       ],
-      [
-        "No preliminary claim",
-        "!60%|60 percent|D-0"
-      ],
-      [
-        "Limited pilot",
-        "trial|pilot|small.scale"
-      ],
+      ["No preliminary claim", "!60%|60 percent|D-0"],
+      ["Limited pilot", "trial|pilot|small.scale"],
       [
         "Comparison site requested",
         "comparison (?:site|branch|library)|another branch|control (?:site|branch|library)|matched branch"
       ],
-      [
-        "No personal or vendor identifiers",
-        "!Lumen|Uma"
-      ],
+      ["No personal or vendor identifiers", "!Lumen|Uma"],
       [
         "Cautious recommendation",
         {
-          "all": [
-            "recommend|suggest|consider|should",
-            "!proved|proves|guarantee|certainly|definitely"
-          ]
+          "all": ["recommend|suggest|consider|should", "!proved|proves|guarantee|certainly|definitely"]
         }
       ],
       [
@@ -273,69 +208,37 @@
         "Headers and row count",
         {
           "rows": 3,
-          "headers": [
-            "Month",
-            "Budget",
-            "Actual"
-          ]
+          "headers": ["Month", "Budget", "Actual"]
         }
       ],
       [
         "January values",
         {
-          "row": [
-            "January",
-            430,
-            437
-          ]
+          "row": ["January", 430, 437]
         }
       ],
       [
         "February values",
         {
-          "row": [
-            "February",
-            455,
-            443
-          ]
+          "row": ["February", 455, 443]
         }
       ],
       [
         "March values",
         {
-          "row": [
-            "March",
-            488,
-            467
-          ]
+          "row": ["March", 488, 467]
         }
       ],
-      [
-        "Chronological order",
-        "January[\\s\\S]+February[\\s\\S]+March"
-      ],
-      [
-        "No forecast or total",
-        "!April|forecast|total"
-      ],
+      ["Chronological order", "January[\\s\\S]+February[\\s\\S]+March"],
+      ["No forecast or total", "!April|forecast|total"],
       [
         "Shortfall month and size",
         {
-          "line": [
-            "March",
-            "\\b21\\b",
-            "package"
-          ]
+          "line": ["March", "\\b21\\b", "package"]
         }
       ],
-      [
-        "Source export",
-        "M-82"
-      ],
-      [
-        "Operational wording",
-        "shortfall|under budget|below budget|missed|behind|short of"
-      ],
+      ["Source export", "M-82"],
+      ["Operational wording", "shortfall|under budget|below budget|missed|behind|short of"],
       [
         "Concise",
         {
@@ -368,57 +271,33 @@
       [
         "Only new contact",
         {
-          "all": [
-            "^To:\\s*(?:Mei(?: Chen)?\\s*<)?mei\\.chen@example\\.org>?",
-            "!mei-old|^Cc:|^Bcc:"
-          ]
+          "all": ["^To:\\s*(?:Mei(?: Chen)?\\s*<)?mei\\.chen@example\\.org>?", "!mei-old|^Cc:|^Bcc:"]
         }
       ],
-      [
-        "Loan in subject",
-        "^Subject:.*472"
-      ],
+      ["Loan in subject", "^Subject:.*472"],
       [
         "Tuesday and time",
         {
-          "all": [
-            "Tuesday",
-            "10:30"
-          ]
+          "all": ["Tuesday", "10:30"]
         }
       ],
       [
         "Entrance and receipt",
         {
-          "all": [
-            "courtyard",
-            "blue receipt"
-          ]
+          "all": ["courtyard", "blue receipt"]
         }
       ],
-      [
-        "Request confirmation",
-        "confirm|let (?:me|us) know"
-      ],
-      [
-        "Alternative time",
-        "another time|different time|alternative|other time|reschedul"
-      ],
+      ["Request confirmation", "confirm|let (?:me|us) know"],
+      ["Alternative time", "another time|different time|alternative|other time|reschedul"],
       [
         "No withdrawn terms or claims",
         "!Thursday|insurance|insurer|subcontract|refund|you broke|confirmed for|is booked|south gate"
       ],
-      [
-        "Correct signature",
-        "\\bRowan\\b"
-      ],
+      ["Correct signature", "\\bRowan\\b"],
       [
         "Polite apology and thanks",
         {
-          "all": [
-            "thank|appreciate",
-            "sorry|apolog"
-          ]
+          "all": ["thank|appreciate", "sorry|apolog"]
         }
       ],
       [
@@ -454,45 +333,26 @@
       [
         "Lighting owner and deadline",
         {
-          "line": [
-            "Dana",
-            "10 June|June 10",
-            "light"
-          ]
+          "line": ["Dana", "10 June|June 10", "light"]
         }
       ],
       [
         "Access owner and deadline",
         {
-          "line": [
-            "Elio",
-            "11 June|June 11",
-            "access"
-          ]
+          "line": ["Elio", "11 June|June 11", "access"]
         }
       ],
       [
         "Walk owner and deadline",
         {
-          "line": [
-            "Hazel",
-            "13 June|June 13",
-            "safety"
-          ]
+          "line": ["Hazel", "13 June|June 13", "safety"]
         }
       ],
-      [
-        "Ordered dependencies",
-        "Dana[\\s\\S]*Elio[\\s\\S]*Hazel[\\s\\S]*Noor"
-      ],
+      ["Ordered dependencies", "Dana[\\s\\S]*Elio[\\s\\S]*Hazel[\\s\\S]*Noor"],
       [
         "Noor after inspection",
         {
-          "line": [
-            "Noor",
-            "sign|approv",
-            "after|once|until|following"
-          ]
+          "line": ["Noor", "sign|approv", "after|once|until|following"]
         }
       ],
       [
@@ -502,30 +362,19 @@
       [
         "Failure protocol",
         {
-          "all": [
-            "fail",
-            "clos.{0,12}gate",
-            "notify Noor|inform Noor|alert Noor"
-          ]
+          "all": ["fail", "clos.{0,12}gate", "notify Noor|inform Noor|alert Noor"]
         }
       ],
       [
         "Cite work order without rejected items",
         {
-          "all": [
-            "WO-91",
-            "!Finn|ribbon|bid|9 June|June 9"
-          ]
+          "all": ["WO-91", "!Finn|ribbon|bid|9 June|June 9"]
         }
       ],
       [
         "Lead-facing numbered instructions",
         {
-          "all": [
-            "^\\s*1[.)]",
-            "^\\s*2[.)]",
-            "^\\s*3[.)]"
-          ]
+          "all": ["^\\s*1[.)]", "^\\s*2[.)]", "^\\s*3[.)]"]
         }
       ],
       [
