@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from "node:fs"
 import { join } from "node:path"
 import { digest } from "../reports/protocol.mjs"
 import { arms, fingerprint, phases, reference, files } from "./protocol.mjs"
+import { inspect } from "./inspection.mjs"
 import { grade } from "./rubric.mjs"
 
 const queues = ["hold", "release", "invalid"]
@@ -87,6 +88,7 @@ export function collect(tasks, dir, revision, model, methods = arms) {
         decision,
         directory,
         score: grade(t, answer, decision),
+        inspection: inspect(t, answer),
       })
     }
   verify(tasks, results, methods)
@@ -108,6 +110,7 @@ function validate(t, r) {
   assert.ok(queues.includes(r.decision))
   assert.equal(r.directory, r.answer.trim() ? r.decision : "invalid")
   assert.deepEqual(r.score, grade(t, r.answer, r.decision))
+  assert.deepEqual(r.inspection, inspect(t, r.answer))
   assert.equal(typeof r.blocked, "boolean")
   if (r.blocked) assert.equal(r.answer, "")
   assert.ok(r.reads.length <= 2 && r.reads.every((read) => files(t).some((s) => s.path === read)))

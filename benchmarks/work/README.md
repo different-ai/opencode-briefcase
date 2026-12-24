@@ -43,3 +43,31 @@ The comparison pairs a given task and model before counting wins. For uncertaint
 The initial runner and six development cases were frozen at [bb5826d](https://github.com/different-ai/opencode-briefcase/tree/bb5826d/benchmarks/work). The first development checkpoint discarded an original heading and contact in favor of repeated roster lines. The saved passenger notice invented a phone number. The next interventions are selective sampling of categorical directories in multi-file tasks, then grouping the active user clauses by their actual message and flagging explicit file replacements for review. Test each change on the same six cases, keeping the fixed controls. Candidate comparisons are exploratory.
 
 For the new tasks the treatment and checks will be fixed before running any method. The primary sample uses Qwen3 4B Instruct and Granite 4.0 Micro. A separate replication with a larger local model checks whether smaller models obscure the comparison. Count its results separately. No model may see a test task during product selection. Clean and uncompressed histories are reference conditions. The three competitors are stock OpenCode, the improved prompt and selective pruning.
+
+## Editorial checks
+
+A requirement can match a document the reader could never use. An [additional screen](inspection.mjs) flags short non-answers, a verbatim source in place of a deliverable, tool markup and likely process notes. This is reported alongside the original content checks. A separate number check reports digit strings unseen in the current brief, its selected sources and explicitly registered calculations. Consider these leads for review. It can flag valid explanatory numbers and miss a value taken from the wrong cell.
+
+The [blinded review](editor.mjs) supplements the checklists with a different local model. It sees the current brief, relevant files and final copy without method, model, action, prior score, checks or reference answers. Give each of the two smaller models' submissions a correction category, then compare each Briefcase and stock pair twice in opposite orders. FIRST followed by FIRST indicates order sensitivity. Only agreement for the same underlying draft counts as a preference. The larger model's own submissions stay out of this exercise. Calibration uses 16 standalone ratings and ten pairs including two identical pairs. Treat preferences as exploratory only if at least 12 standalone labels match, at least six of eight flawed drafts lose both ways and both identical pairs tie both ways. If any condition fails, report the failed calibration and withhold the editorial interpretation.
+
+Use the [Qwen3.5 9B](https://huggingface.co/Qwen/Qwen3.5-9B) model with [Q4_K_M weights](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf), SHA-256 `03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8`. With llama.cpp b13667 start a separate server on the same loopback port after stopping the previous model.
+
+```sh
+llama-server -m "$WEIGHTS" -a nine-local --host 127.0.0.1 --port 48651 \
+  -np 1 -c 40960 --cache-ram 0 --temp 0 --seed 17 --jinja --no-webui \
+  --reasoning off --chat-template-kwargs '{"enable_thinking":false}'
+```
+
+Use empty folders for private receipts. Substitute a half-open interval such as `0:48` for `all` to split a run. The packet command emits the same blinded material for a human reviewer.
+
+```sh
+node benchmarks/work/blind.mjs run anchors /tmp/editor-controls all
+node benchmarks/work/blind.mjs collect anchors /tmp/editor-controls all > anchors.jsonl
+node benchmarks/work/blind.mjs report anchors anchors.jsonl all
+node benchmarks/work/blind.mjs run test /tmp/editor all qwen.jsonl granite.jsonl
+node benchmarks/work/blind.mjs collect test /tmp/editor all qwen.jsonl granite.jsonl > judgments.jsonl
+node benchmarks/work/blind.mjs report test judgments.jsonl all qwen.jsonl granite.jsonl
+node benchmarks/work/blind.mjs packet test - all qwen.jsonl granite.jsonl > packet.jsonl
+```
+
+The review is a local model's opinion of correction effort, with a forced label and no human validation. It may reward fluent but unsupported prose. It is never a substitute for checking the numbers, accepted revisions and approval decision.

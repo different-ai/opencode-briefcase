@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { matchedDifferences, holm } from "../paired.mjs"
+import { screened, qualityPairs } from "./inspection.mjs"
 import { arms, families } from "./protocol.mjs"
 
 const sum = (rows, f) => rows.reduce((n, r, i) => n + Number(f(r, i)), 0)
@@ -17,6 +18,12 @@ export function summarize(rows) {
     presentation: count((r) => r.score.points - r.score.substantive),
     ready: count((r) => r.score.ready),
     complete: count((r) => r.score.complete),
+    screened: count(screened),
+    noWork: count((r) => r.inspection.noWork),
+    copied: count((r) => r.inspection.copied),
+    residue: count((r) => r.inspection.residue),
+    meta: count((r) => r.inspection.meta),
+    newNumbers: count((r) => r.inspection.unmatched.length > 0),
     repairs: count((r) => r.score.repairs),
     handoff: count((r) => r.score.handoff),
     mustHold: count((r) => r.expected === "hold"),
@@ -107,6 +114,7 @@ export function report(desk) {
   return {
     total: byArm((a) => summarize(desk[a])),
     comparisons: byArm((a) => paired(desk, a)),
+    screened: byArm((a) => qualityPairs(desk.briefcase, desk[a])),
     families: Object.fromEntries(
       families
         .filter((f) => desk.full.some((r) => r.family === f))
