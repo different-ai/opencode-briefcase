@@ -16,6 +16,7 @@ const filenames = (text: string) =>
 // Match excerpts to the user's own words. No assistant or file may add query terms.
 export class Focus {
   private keys = new Set<string>()
+  private words?: RegExp | null
   private files = new Set<string>()
   private exclusive = false
   private comparison = false
@@ -43,6 +44,7 @@ export class Focus {
         ))
     )
       this.exclusive = true
+    this.words = undefined
     for (const term of terms(selected ?? i.text)) if (!stop.has(term)) this.keys.add(term)
     if (i.kind !== "prohibition") for (const path of filenames(selected ?? i.text)) this.files.add(path)
   }
@@ -51,12 +53,22 @@ export class Focus {
   scores(rows: readonly (Item | string)[]) {
     const scores = new Float64Array(rows.length)
     if (!this.keys.size) return scores
+    // Query terms are exclusively letters, digits, "_" and "-". Match them
+    // directly for small queries. Larger queries keep the simple token scan.
+    if (this.words === undefined) {
+      const query = this.keys.size <= 32 ? [...this.keys].join("|") : ""
+      this.words =
+        query && query.length <= 480
+          ? new RegExp(String.raw`(?<![\p{L}\d_-])(?:${query})(?![\p{L}\d_-])`, "gu")
+          : null
+    }
     const matches = new Map<string, number[]>()
     for (let index = 0; index < rows.length; index++) {
       const row = rows[index]!
       const text = typeof row === "string" ? row : row.text
       let hits = 0
-      for (const word of terms(text)) {
+      const tokens = this.words ? (text.toLowerCase().match(this.words) ?? []) : terms(text)
+      for (const word of tokens) {
         if (!this.keys.has(word)) continue
         const found = matches.get(word)
         if (!found) matches.set(word, [index])
@@ -115,13 +127,18 @@ export function excerpts(text: string, isTool: boolean, focus: Focus, stats: Sam
     raw.pop()
     raw.push(...text.slice(-4096).split("\n").slice(1))
   }
-  const fields = raw.flatMap((line) =>
-    line.length <= 2048
-      ? [line]
-      : line.split(/,(?=\s*"[^"]{1,80}"\s*:)/, 128).filter((p) => p.length <= 2048),
-  )
+  const long = raw.some((line) => line.length > 2048)
+  const fields = long
+    ? raw.flatMap((line) =>
+        line.length <= 2048
+          ? [line]
+          : line.split(/,(?=\s*"[^"]{1,80}"\s*:)/, 128).filter((p) => p.length <= 2048),
+      )
+    : raw
   const unique = [...new Set(fields)]
-  let parts = isTool ? sample(unique, !!readPath(unique[0] ?? "")) : unique
+  // Ordinary numeric tables have no structural ordinals to collapse.
+  const ordinal = isTool && (truncated || /\b(?:row|line|page|entry|step) \d+\b/i.test(text))
+  let parts = ordinal ? sample(unique, !!readPath(unique[0] ?? "")) : unique
   const limit = isTool ? 64 : 40
   if (parts.length > limit) {
     const pinned = isTool && readPath(parts[0] ?? "") ? 2 : 0
@@ -148,7 +165,6 @@ export function excerpts(text: string, isTool: boolean, focus: Focus, stats: Sam
       .map((x) => x.line)
   }
   stats.sampledLines += unique.length - parts.length
-  if (truncated || unique.length > parts.length || raw.some((line) => line.length > 2048))
-    stats.sampledTurns++
+  if (truncated || unique.length > parts.length || long) stats.sampledTurns++
   return parts
 }
