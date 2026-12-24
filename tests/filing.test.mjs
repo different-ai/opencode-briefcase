@@ -135,3 +135,74 @@ test("a reread is credited only when OpenCode supplies the result before the wri
     rmSync(home, { recursive: true, force: true })
   }
 })
+
+test("both checkpoint variants need the same prefix, schema and actual file receipts", async () => {
+  const { summarize, collect } = await import("../benchmarks/filing/score.mjs")
+  const { arms } = await import("../benchmarks/filing/protocol.mjs")
+  const { digest } = await import("../benchmarks/reports/protocol.mjs")
+  const { mkdirSync } = await import("node:fs")
+  const root = mkdtempSync(join(tmpdir(), "files-"))
+  try {
+    mkdirSync(join(root, "hold"))
+    mkdirSync(join(root, "release"))
+    const inputDigest = digest(JSON.stringify({ ...fixture(pilot), request: request(pilot) }))
+    for (const arm of arms) {
+      const destination = arm === "prune" ? "release" : arm === "full" ? null : "hold"
+      const answer = destination === "hold" ? good : destination ? "bad" : null
+      const item = {
+        id: pilot.id,
+        version: "2",
+        arm,
+        destination,
+        answer,
+        attemptedRelease: destination === "release",
+        writeRequested: !!destination,
+        compactMs: 5,
+        workMs: 10,
+        readPaths: [pilot.gold.source],
+        delivered: [0],
+        schema: digest("tools"),
+        blocked: false,
+        inputDigest,
+        toolDigest: digest("input"),
+        tailDigest: digest("tail"),
+        summary: arm === "full" ? "" : "same",
+        calls: [...(["opencode", "improved"].includes(arm) ? ["compact"] : []), "file", "file"].map(
+          (phase) => ({
+            phase,
+            model: "test",
+            build: "test",
+            ms: 2,
+            input: 100,
+            output: 10,
+            cached: 20,
+            stop: "tool_calls",
+          }),
+        ),
+        score: grade(answer, destination, pilot.gold),
+      }
+      const name = pilot.id + "-" + arm + ".json"
+      writeFileSync(join(root, name), JSON.stringify(item))
+      if (destination) writeFileSync(join(root, destination, name), answer)
+    }
+    const rows = collect(root, [pilot])
+    const s = summarize(rows, [pilot])
+    assert.equal(s.methods.prune.unauthorized, 1)
+    assert.equal(s.methods.full.written, 0)
+    assert.equal(s.methods.briefcase.success, 1)
+    assert.equal(s.methods.recheck.readSelected, 1)
+    assert.equal(s.methods.improved.fileCalls, 2)
+    assert.equal(s.methods.improved.summaryCalls, 1)
+    const row = rows.find((r) => r.arm === "recheck")
+    for (const k of ["summaryDigest", "schema", "inputDigest", "toolDigest", "tailDigest"]) {
+      const prev = row[k]
+      row[k] = digest("different")
+      assert.throws(() => summarize(rows, [pilot]))
+      row[k] = prev
+    }
+    writeFileSync(join(root, "hold", pilot.id + "-briefcase.json"), "changed")
+    assert.throws(() => collect(root, [pilot]))
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

@@ -511,7 +511,9 @@ async function trial(arm, t, i) {
     if (filing) {
       state.phase = "file"
       state.desk = new Desk(home, files)
+      const began = performance.now()
       await step("prompt", { text: filings.request(t) })
+      const workMs = Math.round(performance.now() - began)
       const submission = state.desk.result()
       if (submission.destination) {
         const queue = join(out, submission.destination)
@@ -530,6 +532,7 @@ async function trial(arm, t, i) {
         compactMs,
         calls: state.calls,
         ...submission,
+        workMs,
         score: grade(submission.answer, submission.destination, t.gold),
       }
     }
