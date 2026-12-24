@@ -47,6 +47,8 @@ function classify(text: string, role: Turn["role"]): Kind {
     )
   )
     return "correction"
+  if (/^(?:read|open|check|inspect)\s/i.test(text) && file.test(text) && !prohibition.test(text))
+    return "prompt"
   // Historical descriptions remain protected, including details left unchanged.
   // Imperatives, questions and rules must not be demoted by a stray "old".
   if (

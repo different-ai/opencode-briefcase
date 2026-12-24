@@ -1,3 +1,4 @@
+import { sampleLists } from "./lists.js"
 import { pairedCell } from "./columns.js"
 import { render, Layout } from "./render.js"
 import { Focus, readPath } from "./evidence.js"
@@ -303,6 +304,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
       diagnostics.omitted += diagnostics.deferredRows
     }
   }
+  items = sampleLists(items, diagnostics)
   const protectedItems = items.filter(protectedItem)
   diagnostics.activeUserItems = protectedItems.filter((i) => i.role === "user").length
   diagnostics.unverifiedTails = items.filter((i) => i.role === "tail").length
