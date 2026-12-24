@@ -82,6 +82,7 @@ export function collect(tasks, dir, revision, model, methods = arms) {
         delivered,
         blocked,
         answer,
+        ...(r.guidance === true ? { guidance: true } : {}),
         bodyDigest: digest(answer),
         decision,
         directory,

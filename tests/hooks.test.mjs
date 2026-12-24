@@ -231,3 +231,44 @@ test("the optional cell comparison survives a restart and is removed on opt-out"
   assert.doesNotMatch(again.result.summary, /earlier "241.02"/)
   assert.match(again.result.summary, /242.18/)
 })
+
+test("a multi-document restart gets one stable writing reminder and supports an explicit opt-out", async () => {
+  const row = user("msg", "Prepare the board report. Keep the length short.")
+  const h = await hooks(() => [row])
+  const e = event(row)
+  for (const name of ["dates", "audience", "plan"])
+    e.messages.push({
+      role: "tool",
+      content: [
+        {
+          type: "tool-result",
+          id: name,
+          name: "read",
+          result: {
+            type: "content",
+            value: [{ type: "text", text: "Read file " + name + ".txt, lines 1-1\n1: Plain input." }],
+          },
+        },
+      ],
+    })
+  await h.compaction(e)
+  const delivered = { messages: [{ metadata: e.result.metadata }], system: [] }
+  await h.context(delivered)
+  assert.equal(delivered.system.length, 1)
+  assert.match(delivered.system[0].text, /reader/i)
+  assert.ok(!delivered.system[0].text.includes("board report"))
+  const disabled = await hooks(() => [row], { reinforce: false })
+  const muted = { messages: delivered.messages, system: [] }
+  await disabled.context(muted)
+  assert.equal(muted.system.length, 0)
+  const empty = { messages: [], system: [] }
+  await h.context(empty)
+  assert.equal(empty.system.length, 0)
+  const caution = {
+    messages: [{ metadata: { ...e.result.metadata, recent: "a new change", keepID: "other" } }],
+    system: [],
+  }
+  await h.context(caution)
+  assert.equal(caution.system.length, 1)
+  assert.ok(!caution.system[0].text.match(/reader/i))
+})

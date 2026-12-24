@@ -23,6 +23,11 @@ export function options(state, body, payload, home) {
       body.messages.filter((m) => m.role === "tool").length,
       state.totalReads + state.reader.reads.length,
     )
+  if (!state.reader.reads.length)
+    state.guidance = body.messages.some(
+      (m) =>
+        m.role === "system" && JSON.stringify(m.content).includes("When continuing work across documents"),
+    )
   payload.max_tokens = 1024
   if (state.reader.remaining) {
     const tools = body.tools.filter((t) => t.function.name === "read")
@@ -94,6 +99,7 @@ export async function deliver({
     workMs: Math.round(performance.now() - started),
     calls: state.calls,
     toolSchema: state.toolSchema,
+    guidance: state.guidance,
     ...state.reader.receipt(),
     answer,
     decision: destination,
