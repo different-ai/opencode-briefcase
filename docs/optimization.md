@@ -64,6 +64,25 @@ A [separate microbenchmark](../benchmarks/scale.mjs) asks about the Silver branc
 
 The extra work on the largest history cost 8.3 ms at the median. The second revision had missed the target in both distinct-file probes. [Second run timings](../benchmarks/matched/iterations/second-scale.json) and [ranking run timings](../benchmarks/matched/iterations/ranking-scale.json) include every measured duration. Compare timings within a run. These are synchronous core calls, excluding OpenCode and model time.
 
+### Retest with revision tracking
+
+The [rc.3 measurements](../benchmarks/matched/iterations/rc3-scale.json) use the same inputs and alternating order. The original still found the row and file only on the short input. The new build found both on all four. Compared within this run, median core time changed from 0.176 to 0.255 ms for the short input, 6.736 to 5.792 ms for repeated reads, 19.300 to 22.745 ms for 120 files and 48.662 to 57.342 ms for 300 files. Additional document handling costs time on distinct inputs. The experiment does not isolate the cost of revision tracking alone.
+
+## How much evidence fits?
+
+We [reconstructed the checkpoints](../benchmarks/budgets.mjs) for three workflows with independently authored questions. These counts measure literal support before evaluating an answer. A report needs all annotated rows and paragraphs, a spreadsheet needs every populated input line, and an answerable paper needs one complete accepted supporting paragraph. The eight unanswerable papers have no such paragraph. A numerical answer may be possible with a partial row. An entire row may still be misread.
+
+| Requested estimate | Reports / 48 | Complete sheets / 36 | Answerable papers / 16 | Tasks overflowing / 108 |
+| ---: | ---: | ---: | ---: | ---: |
+| 500 | 42 | 0 | 2 | 8 |
+| 750 | 46 | 7 | 4 | 0 |
+| 1,000 | 48 | 27 | 7 | 0 |
+| 1,200 | 48 | 32 | 9 | 0 |
+| 1,500 | 48 | 34 | 12 | 0 |
+| 2,400 | 48 | 34 | 13 | 0 |
+
+The 24,576-token model limit caps the default estimate at 1,966. The [recorded results](../benchmarks/budgets.json) include every setting and count a protected-text overflow against coverage. The smaller-target continuation test uses 1,000 by the [selection rule](../benchmarks/independent.md). None of these structural counts says whether a model completed the task.
+
 ## Reproduce
 
 ```sh

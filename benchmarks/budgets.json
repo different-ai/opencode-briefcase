@@ -1,0 +1,191 @@
+{
+  "results": {
+    "reports": [
+      {
+        "target": 500,
+        "applied": 500,
+        "tasks": 48,
+        "overflow": 0,
+        "eligible": 48,
+        "covered": 42,
+        "totalLastEstimates": 23758,
+        "maxLastEstimate": 500
+      },
+      {
+        "target": 750,
+        "applied": 750,
+        "tasks": 48,
+        "overflow": 0,
+        "eligible": 48,
+        "covered": 46,
+        "totalLastEstimates": 31435,
+        "maxLastEstimate": 750
+      },
+      {
+        "target": 1000,
+        "applied": 1000,
+        "tasks": 48,
+        "overflow": 0,
+        "eligible": 48,
+        "covered": 48,
+        "totalLastEstimates": 35198,
+        "maxLastEstimate": 1000
+      },
+      {
+        "target": 1200,
+        "applied": 1200,
+        "tasks": 48,
+        "overflow": 0,
+        "eligible": 48,
+        "covered": 48,
+        "totalLastEstimates": 36579,
+        "maxLastEstimate": 1200
+      },
+      {
+        "target": 1500,
+        "applied": 1500,
+        "tasks": 48,
+        "overflow": 0,
+        "eligible": 48,
+        "covered": 48,
+        "totalLastEstimates": 37119,
+        "maxLastEstimate": 1496
+      },
+      {
+        "target": 2400,
+        "applied": 1966,
+        "tasks": 48,
+        "overflow": 0,
+        "eligible": 48,
+        "covered": 48,
+        "totalLastEstimates": 37387,
+        "maxLastEstimate": 1764
+      }
+    ],
+    "sheets": [
+      {
+        "target": 500,
+        "applied": 500,
+        "tasks": 36,
+        "overflow": 8,
+        "eligible": 36,
+        "covered": 0,
+        "totalLastEstimates": 13917,
+        "maxLastEstimate": 500
+      },
+      {
+        "target": 750,
+        "applied": 750,
+        "tasks": 36,
+        "overflow": 0,
+        "eligible": 36,
+        "covered": 7,
+        "totalLastEstimates": 26818,
+        "maxLastEstimate": 750
+      },
+      {
+        "target": 1000,
+        "applied": 1000,
+        "tasks": 36,
+        "overflow": 0,
+        "eligible": 36,
+        "covered": 27,
+        "totalLastEstimates": 35482,
+        "maxLastEstimate": 1000
+      },
+      {
+        "target": 1200,
+        "applied": 1200,
+        "tasks": 36,
+        "overflow": 0,
+        "eligible": 36,
+        "covered": 32,
+        "totalLastEstimates": 39373,
+        "maxLastEstimate": 1200
+      },
+      {
+        "target": 1500,
+        "applied": 1500,
+        "tasks": 36,
+        "overflow": 0,
+        "eligible": 36,
+        "covered": 34,
+        "totalLastEstimates": 41076,
+        "maxLastEstimate": 1499
+      },
+      {
+        "target": 2400,
+        "applied": 1966,
+        "tasks": 36,
+        "overflow": 0,
+        "eligible": 36,
+        "covered": 34,
+        "totalLastEstimates": 42162,
+        "maxLastEstimate": 1962
+      }
+    ],
+    "papers": [
+      {
+        "target": 500,
+        "applied": 500,
+        "tasks": 24,
+        "overflow": 0,
+        "eligible": 16,
+        "covered": 2,
+        "totalLastEstimates": 11920,
+        "maxLastEstimate": 500
+      },
+      {
+        "target": 750,
+        "applied": 750,
+        "tasks": 24,
+        "overflow": 0,
+        "eligible": 16,
+        "covered": 4,
+        "totalLastEstimates": 17941,
+        "maxLastEstimate": 750
+      },
+      {
+        "target": 1000,
+        "applied": 1000,
+        "tasks": 24,
+        "overflow": 0,
+        "eligible": 16,
+        "covered": 7,
+        "totalLastEstimates": 23903,
+        "maxLastEstimate": 1000
+      },
+      {
+        "target": 1200,
+        "applied": 1200,
+        "tasks": 24,
+        "overflow": 0,
+        "eligible": 16,
+        "covered": 9,
+        "totalLastEstimates": 28730,
+        "maxLastEstimate": 1200
+      },
+      {
+        "target": 1500,
+        "applied": 1500,
+        "tasks": 24,
+        "overflow": 0,
+        "eligible": 16,
+        "covered": 12,
+        "totalLastEstimates": 35942,
+        "maxLastEstimate": 1500
+      },
+      {
+        "target": 2400,
+        "applied": 1966,
+        "tasks": 24,
+        "overflow": 0,
+        "eligible": 16,
+        "covered": 13,
+        "totalLastEstimates": 47106,
+        "maxLastEstimate": 1966
+      }
+    ]
+  },
+  "smallerTarget": 1000
+}

@@ -49,14 +49,14 @@ A fork may remap message IDs. Item source IDs from an inherited checkpoint refer
 
 ## Compatibility
 
-The following runs used the frozen rc.2 build.
+The following runs used [the rc.3 build](https://github.com/different-ai/opencode-briefcase/tree/d891e0cdb5ea4ce053e5551750a256da891c9af5).
 
 | Released binary | macOS arm64 | Linux x64 | Provider |
 | --- | --- | --- | --- |
-| 2.4.6 | 28/28 | 25/25 | Loopback Chat Completions |
-| 2.6.7 | 28/28 | 25/25 | Loopback Chat Completions |
+| 2.4.6 | 31/31 | 28/28 | Loopback Chat Completions |
+| 2.6.7 | 31/31 | 28/28 | Loopback Chat Completions |
 
-[CI evidence](https://github.com/different-ai/opencode-briefcase/actions/runs/51460367920) and [runtime test](../tests/runtime.mjs). The local macOS runs include three optional checks for migrating an existing v1 checkpoint, preserving unchanged restrictions and reconciling a new correction after restart. The Linux job uses the current package alone. Each test uses a fresh home, an authenticated loopback server, an offline installation of the npm tarball and real session HTTP operations. It verifies discovery via the prompt marker, configuration, a real file read, tool evidence, manual and repeated compaction, synthetic exclusion, restart, model switch, fork, revert, automatic background handoff, overflow fallback, continued use after removal and built-in compaction. Reported token pressure comes from synthetic provider usage. The test does not establish quality of generated answers, native provider support or production cache savings.
+[CI evidence](https://github.com/different-ai/opencode-briefcase/actions/runs/51467984238) and [runtime test](../tests/runtime.mjs). The local macOS runs include three optional checks for migrating an existing v1 checkpoint, preserving unchanged restrictions and reconciling a new correction after restart. The Linux job uses the current package alone. Both platforms check two readings of a file that changes between compactions when the provider reuses a call ID. Both values keep distinct attribution and the user’s hold remains active. Each test uses a fresh home, an authenticated loopback server, an offline installation of the npm tarball and real session HTTP operations. It verifies discovery via the prompt marker, configuration, a real file read, tool evidence, manual and repeated compaction, synthetic exclusion, restart, model switch, fork, revert, automatic background handoff, overflow fallback, continued use after removal and built-in compaction. Reported token pressure comes from synthetic provider usage. The test does not establish quality of generated answers, native provider support or production cache savings.
 
 ```sh
 npm run build
