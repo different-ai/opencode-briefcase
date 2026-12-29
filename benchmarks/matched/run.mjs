@@ -157,8 +157,11 @@ const home = realpathSync(mkdtempSync(join(tmpdir(), "briefcase-matched-")))
 let state, proc, port
 const password = randomUUID()
 async function generate(body) {
-  const summary = state.phase === "compact"
+  const request = state
+  const phase = request.phase
+  const summary = phase === "compact"
   const text = JSON.stringify(body.messages)
+  if (work) workSession.assertPhase(request, state, phase, text)
   if (summary) {
     assert.ok(text.includes("## Objective") && text.includes("## Requirements"), "Missing OpenCode template")
     assert.equal(text.includes(work ? assignment : filing ? openFiles : extra), state.arm === "improved")
@@ -218,12 +221,13 @@ async function generate(body) {
   })
   if (!response.ok) throw Error("llama.cpp " + response.status + " " + (await response.text()).slice(0, 240))
   const data = await response.json()
+  if (work) workSession.assertPhase(request, state, phase, text)
   assert.equal(data.model, model.id, "Mismatched loopback model")
   const choice = data.choices[0]
   if (summary || (!filing && !work)) assert.ok(!choice.message.tool_calls?.length, "Unexpected tool call")
   const usage = data.usage
-  state.calls.push({
-    phase: state.phase,
+  request.calls.push({
+    phase,
     ms: Math.round(performance.now() - start),
     input: usage.prompt_tokens,
     output: usage.completion_tokens,
@@ -372,7 +376,11 @@ async function start(arm, baseURL) {
               : [{ package: home + "/controls", options: { method: arm, filing, work } }]
   const config = {
     plugins,
-    ...(work ? { permissions: workProtocol.permissions } : filing ? { permissions } : {}),
+    ...(work
+      ? { permissions: workProtocol.permissions, ...workSession.settings(arm) }
+      : filing
+        ? { permissions }
+        : {}),
     ...(external && !work ? { compaction: { keep: { tokens: 28 } } } : {}),
     model: "local/" + model.id,
     providers: {

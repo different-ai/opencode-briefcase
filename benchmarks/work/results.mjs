@@ -141,6 +141,7 @@ function validate(t, r) {
     assert.equal(c.phase, index < compactions ? "compact" : index === calls.length - 1 ? "route" : "compose")
     for (const v of [c.input, c.output, c.ms, c.cached]) natural(v)
     assert.ok(c.cached <= c.input && c.input > 0)
+    if (c.phase === "route") assert.ok(c.output <= 8, "Unexpected output in the two-choice routing step")
     assert.ok(c.build && c.model && c.stop)
   }
   for (const v of [r.composeMs, r.workMs, r.compactMs]) natural(v)
