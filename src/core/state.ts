@@ -39,6 +39,8 @@ export interface Item {
   readDigest?: string
   changedBy?: string
 }
+export type Presentation = "separate" | "concise"
+export const isPresentation = (s: unknown): s is Presentation => s === "separate" || s === "concise"
 export interface State {
   version: 1 | 2
   coverage: string
@@ -48,6 +50,7 @@ export interface State {
   compareCells?: true
   /** Message grouping is part of the rendering contract for restored sessions. */
   grouped?: true
+  presentation?: Presentation
 }
 export interface Options {
   previous?: unknown
@@ -56,6 +59,8 @@ export interface Options {
   compareCells?: boolean
   /** Experimental grouping of related clauses and review of explicitly replaced files. */
   grouped?: boolean
+  /** Alternative ways to render the same selected sources. */
+  presentation?: Presentation
   /** Optional semantic ranking of existing excerpts only. Cannot add claims or demote protected items. */
   relevance?: (item: Readonly<Item>) => number
 }
@@ -69,6 +74,7 @@ export function seal(
   version: State["version"] = 2,
   compareCells?: true,
   grouped?: true,
+  presentation?: Presentation,
 ): State {
   const data = {
     version,
@@ -76,6 +82,7 @@ export function seal(
     items,
     ...(compareCells ? { compareCells } : {}),
     ...(grouped ? { grouped } : {}),
+    ...(presentation ? { presentation } : {}),
   }
   return { ...data, checksum: hash(JSON.stringify(data)) }
 }
@@ -87,6 +94,7 @@ export function validate(input: unknown): input is State {
       (s.version !== 1 && s.version !== 2) ||
       (s.compareCells !== undefined && (s.version !== 2 || s.compareCells !== true)) ||
       (s.grouped !== undefined && (s.version !== 2 || s.grouped !== true)) ||
+      (s.presentation !== undefined && (s.version !== 2 || s.grouped || !isPresentation(s.presentation))) ||
       !Array.isArray(s.items) ||
       s.items.length > 512 ||
       !/^\w{64}$/.test(s.coverage)
@@ -94,7 +102,7 @@ export function validate(input: unknown): input is State {
       return false
     if (
       JSON.stringify(s).length > 196608 ||
-      s.checksum !== seal(s.coverage, s.items, s.version, s.compareCells, s.grouped).checksum
+      s.checksum !== seal(s.coverage, s.items, s.version, s.compareCells, s.grouped, s.presentation).checksum
     )
       return false
     const seen = new Set<string>()

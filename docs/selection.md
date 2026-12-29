@@ -60,13 +60,15 @@ node benchmarks/work/score.mjs compare dev benchmarks/work/results/dev/w0-qwen.j
 
 ## Locked comparison on new work
 
-Use the exact [selected plugin](https://github.com/different-ai/opencode-briefcase/tree/7d4ec641cae46b4b352a6910ecc389aeed5cac38) and the [measurement code](https://github.com/different-ai/opencode-briefcase/tree/1d7cd72b8bedde104ef9c97bbc1f8bca408f151e/benchmarks) together. The test set, rubrics and measurement code were completed before the first test submission. The following creates an isolated reproduction directory under the repository root. Continue with step 2 of the [test instructions](../benchmarks/work/README.md#reproduce-the-matched-test) inside it.
+For a fresh run, use the [updated measurement code](https://github.com/different-ai/opencode-briefcase/tree/11d0ac0aa7ad5e68ada15789485900c71a8c7250/benchmarks). A [full-history reference repair](../benchmarks/work/README.md#full-history-reference-and-background-activity) followed the first pair. It disables automatic compaction only for that uncompressed reference. No test response was used to change a product choice or scoring criterion.
+
+The initial setup used the exact [selected plugin](https://github.com/different-ai/opencode-briefcase/tree/7d4ec641cae46b4b352a6910ecc389aeed5cac38) and the [measurement code](https://github.com/different-ai/opencode-briefcase/tree/1d7cd72b8bedde104ef9c97bbc1f8bca408f151e/benchmarks) together. The test set, rubrics and measurement code were completed before the first test submission. The following creates an isolated reproduction directory under the repository root. Continue with step 2 of the [test instructions](../benchmarks/work/README.md#reproduce-the-matched-test) inside it.
 
 ```sh
 set -eu
 study="$(mktemp -d .study.XXXXXXXX)"
 git archive 7d4ec641cae46b4b352a6910ecc389aeed5cac38 src package.json package-lock.json README.md LICENSE CHANGELOG.md tsconfig.json tests | tar -xf - -C "$study"
-git archive 1d7cd72b8bedde104ef9c97bbc1f8bca408f151e benchmarks | tar -xf - -C "$study"
+git archive 11d0ac0aa7ad5e68ada15789485900c71a8c7250 benchmarks | tar -xf - -C "$study"
 cd "$study"
 ```
 

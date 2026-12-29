@@ -1,6 +1,6 @@
 import { sampleLists } from "./lists.js"
 import { pairedCell } from "./columns.js"
-import { render, Layout } from "./render.js"
+import { render, format, Layout } from "./render.js"
 import { Focus, readPath } from "./evidence.js"
 export { render }
 import { extract, reconcile, replacement } from "./extract.js"
@@ -8,6 +8,7 @@ import {
   estimate,
   hash,
   itemId,
+  isPresentation,
   protectedItem,
   seal,
   validate,
@@ -18,7 +19,7 @@ import {
   type Turn,
 } from "./state.js"
 export { estimate, validate } from "./state.js"
-export type { Turn, Role, Item, Kind, State, Options } from "./state.js"
+export type { Turn, Role, Item, Kind, State, Options, Presentation } from "./state.js"
 
 export interface Diagnostics {
   version: 1
@@ -42,6 +43,9 @@ export interface Diagnostics {
   unverifiedTails: number
   duplicateExcerpts: number
   deferredRows: number
+  partialFiles?: number
+  omittedAcknowledgements?: number
+  presentationFallback?: "budget" | "state" | "configuration"
   valid: boolean
   fallback?: "overflow" | "invalid-state" | "invalid-input" | "no-intent"
 }
@@ -353,10 +357,30 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   }
   const { layout, selected } = result
   for (const i of selected) if (!i.id) i.id = itemId(i.source, i.role, i.text)
-  const state = seal(coverage, result.items, 2, compareCells, grouped)
+  let state = seal(coverage, result.items, 2, compareCells, grouped)
   if (!validate(state)) return fail("invalid-state")
-  const summary = render(state)
+  let summary = render(state)
   if (estimate(summary) !== layout.tokens || layout.tokens > budget) return fail("invalid-state")
+  if (options.presentation !== undefined) {
+    // A presentation may only use the selected items. If its labels exceed
+    // the available space, use the ordinary rendering without pruning more.
+    if (!isPresentation(options.presentation) || options.grouped === true)
+      diagnostics.presentationFallback = "configuration"
+    else {
+      const variant = seal(coverage, result.items, 2, compareCells, undefined, options.presentation)
+      if (!validate(variant)) diagnostics.presentationFallback = "state"
+      else {
+        const view = format(variant)
+        if (estimate(view.summary) > budget) diagnostics.presentationFallback = "budget"
+        else {
+          state = variant
+          summary = view.summary
+          diagnostics.partialFiles = view.partialFiles
+          diagnostics.omittedAcknowledgements = view.omittedAcknowledgements
+        }
+      }
+    }
+  }
   diagnostics.outputTokens = estimate(summary)
   diagnostics.reduction = 1 - diagnostics.outputTokens / Math.max(1, diagnostics.inputTokens)
   diagnostics.preservedUserItems = state.items.filter(

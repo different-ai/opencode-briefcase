@@ -172,7 +172,8 @@ function retireDescription(items: Item[], incoming: Item) {
 
 // A direct user correction may invalidate facts from another filename.
 // Only flag the prior read for review. It may contain unchanged wording.
-function reviewFile(items: Item[], incoming: Item) {
+export function earlierReads(items: readonly Item[], incoming: Item) {
+  if (incoming.role !== "user" || incoming.status !== "active") return
   if (incoming.kind !== "correction") return
   const clause = norm(incoming.text)
   if (/\b(?:only|if|when|unless|except|provided|pending|until|and|but|or|after|before|not)\b/.test(clause))
@@ -191,7 +192,11 @@ function reviewFile(items: Item[], incoming: Item) {
       sources.add(i.source)
     }
   }
-  if (paths.size !== 1) return
+  return paths.size === 1 ? sources : undefined
+}
+function reviewFile(items: Item[], incoming: Item) {
+  const sources = earlierReads(items, incoming)
+  if (!sources) return
   for (const i of items) {
     if (i.role === "tool" && i.status === "active" && i.kind !== "directive" && sources.has(i.source)) {
       i.status = "review"

@@ -279,3 +279,34 @@ test("reopening an experimental checkpoint leaves the default system prompt unch
   await h.context(e)
   assert.deepEqual(e.system, [])
 })
+
+test("presentation choices round-trip as metadata without any rewriting of live context", async () => {
+  const row = user("msg", "Write a short thank you note.")
+  const h = await hooks(() => [row], { presentation: "concise" })
+  const e = event(row)
+  e.messages.push({
+    role: "assistant",
+    id: "a",
+    content: [{ type: "text", text: "I recorded your requirements." }],
+  })
+  await h.compaction(e)
+  assert.equal(e.result.metadata.briefcase.state.presentation, "concise")
+  assert.equal(e.result.metadata.briefcase.diagnostics.omittedAcknowledgements, 1)
+  assert.doesNotMatch(e.result.summary, /recorded your requirements/)
+  const cp = { id: "compaction", type: "compaction", status: "completed", ...e.result }
+  const follow = user("later", "Include the department name.")
+  const next = event(follow)
+  next.messages.unshift({
+    id: cp.id,
+    role: "assistant",
+    metadata: structuredClone(cp.metadata),
+    content: [{ type: "text", text: cp.summary }],
+  })
+  const live = { messages: structuredClone(next.messages), system: [] }
+  await h.context(live)
+  assert.deepEqual(live, { messages: next.messages, system: [] })
+  await (await hooks(() => [cp, follow])).compaction(next)
+  assert.equal(next.result.metadata.briefcase.state.presentation, undefined)
+  assert.match(next.result.summary, /recorded your requirements/)
+  assert.match(next.result.summary, /Include the department name/)
+})

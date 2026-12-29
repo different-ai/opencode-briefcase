@@ -1,6 +1,6 @@
 import type { Plugin } from "@opencode/plugin"
 import { compact, render, validate, type State, type Turn } from "./core/index.js"
-import { hash, validSource } from "./core/state.js"
+import { hash, validSource, isPresentation } from "./core/state.js"
 
 interface Checkpoint {
   state: State
@@ -28,7 +28,7 @@ function coveredByCheckpoint(meta: Record<string, unknown> | undefined) {
 const plugin: Plugin.Plugin = {
   id: "opencode-briefcase",
   async setup(ctx) {
-    const { targetTokens, reinforce, debug, compareCells, grouped } = ctx.options
+    const { targetTokens, reinforce, debug, compareCells, grouped, presentation } = ctx.options
     const warn = (reason: string) => {
       if (debug === true) console.warn(JSON.stringify({ briefcase: { version: 1, fallback: reason } }))
     }
@@ -147,6 +147,7 @@ const plugin: Plugin.Plugin = {
           targetTokens,
           compareCells: compareCells === true,
           grouped: grouped === true,
+          presentation: isPresentation(presentation) ? presentation : undefined,
           contextWindow: Number.isFinite(contextWindow) ? contextWindow : undefined,
         })
         if (!result.ok) return warn(result.diagnostics.fallback!)

@@ -48,6 +48,12 @@ Active user spans, ambiguous external blocks and uncovered tails get first claim
 
 The selector charges exact rendered bytes for each proposed group, including new section headings. It avoids reformatting the full checkpoint after every insertion. Stable IDs for optional rows can wait until selection when no callback needs them. Input is limited to 10,000 turns. At 4,096 intermediate items, retain user and protected history plus the best 768 optional candidates and any required headings before continuing. A crowded early batch can lose a dependency. The final validated state has at most 512 items and 196,608 JavaScript string units of serialized data. A short conversation can expand.
 
+## Experimental presentation
+
+A [second pass](../src/core/presentation.ts) over the selected items can change how the model sees them. It never changes the set of items or the coverage hash. With `presentation: "separate"`, draft filenames and earlier reads named by explicit replacements move to a separate section. This is a hint about where to look. A draft may contain the current approved title. A document named final can be obsolete. All of the selected quotations are still available.
+
+With `presentation: "concise"`, numbered rows follow one file heading. A missing or discontinuous row in the visible range adds a partial label. This check cannot tell whether the read covered the entire file. A small set of short, content-free assistant acknowledgements disappears from the rendering while staying in the validated state. Active user text always appears. On a tight budget the ordinary rendering takes precedence over new headings. A grouped checkpoint and an alternative presentation are mutually exclusive. The [experiment plan](../benchmarks/work/experiments.md) describes where to look for regressions.
+
 ## Diagnostics v1
 
 A successful result has `ok`, `state`, `summary` and `diagnostics`. The adapter stores the last two structured objects as `metadata.briefcase.state` and `metadata.briefcase.diagnostics`, plus up to 512 recent covered message IDs. Read the summary on the completed message itself.
