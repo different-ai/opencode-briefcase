@@ -87,7 +87,7 @@ function summarize(rows) {
 function desk(dir, model, view) {
   const group = verify(tasks, read(join(dir, model + ".jsonl")))
   assert.equal(group.full[0].calls[0].model, model + "-local")
-  assert.equal(group.full[0].version, "2.7.0")
+  assert.equal(group.full[0].version, "opencode v2.7.0")
   checkSummaries(tasks, group.briefcase)
   if (view) {
     assert.ok(views.includes(view))
