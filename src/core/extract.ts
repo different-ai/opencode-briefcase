@@ -4,7 +4,7 @@ import { itemId, type Turn, type Item, type Kind } from "./state.js"
 import { excerpts, file, readPath, type Focus, type Sampling } from "./evidence.js"
 const month = /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/i
 const wholeMonth = (text: string) => text.match(month)?.[0] === text
-const boundary =
+export const boundary =
   /^(?:>|["“]|(?:email|transcript|quote|document|tool output|source|excerpt|attachment|forwarded message)\s*:)|```|<[^>]+>/im
 const approval =
   /\b(?:approv(?:e[ds]?|al)|permission|confirm|review|wait for|hold|release|sign[ -]?off|signature|publish|send|suspend|distribution|clearance|withhold|cancel)\b/i

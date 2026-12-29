@@ -1,0 +1,50 @@
+{
+  "debt": {
+    "queries": 82,
+    "correct": 82,
+    "miss": 0,
+    "wrong": 0,
+    "absentRefused": true,
+    "indexBytes": 3694,
+    "promptBytes": 4744,
+    "maxBytes": 227,
+    "totalBytes": 18614,
+    "elapsed": 193.52325000000002
+  },
+  "fx": {
+    "queries": 195,
+    "correct": 195,
+    "miss": 0,
+    "wrong": 0,
+    "absentRefused": true,
+    "indexBytes": 10809,
+    "promptBytes": 4559,
+    "maxBytes": 318,
+    "totalBytes": 49585,
+    "elapsed": 295.42825
+  },
+  "event": {
+    "queries": 64,
+    "correct": 64,
+    "miss": 0,
+    "wrong": 0,
+    "absentRefused": true,
+    "indexBytes": 1714,
+    "promptBytes": 4363,
+    "maxBytes": 197,
+    "totalBytes": 12505,
+    "elapsed": 68.98520900000005
+  },
+  "solar": {
+    "queries": 336,
+    "correct": 336,
+    "miss": 0,
+    "wrong": 0,
+    "absentRefused": true,
+    "indexBytes": 8164,
+    "promptBytes": 4719,
+    "maxBytes": 205,
+    "totalBytes": 68482,
+    "elapsed": 551.113
+  }
+}

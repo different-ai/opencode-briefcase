@@ -1,7 +1,7 @@
 // Run the release binary against a packed, independently installed package and loopback SSE.
 import { execFileSync, spawn } from "node:child_process"
 import { createServer } from "node:http"
-import { mkdtempSync, writeFileSync, rmSync, realpathSync } from "node:fs"
+import { mkdtempSync, writeFileSync, rmSync, realpathSync, mkdirSync, copyFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { resolve, join } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
@@ -21,6 +21,8 @@ const listen = async (s) => {
 const requests = []
 let usage = 800
 let calls = 0
+let scheduled
+let serial = 0
 const mock = createServer(async (req, res) => {
   let b = ""
   for await (const c of req) b += c
@@ -38,7 +40,14 @@ const mock = createServer(async (req, res) => {
       usage: { prompt_tokens: usage, completion_tokens: 10, total_tokens: usage + 10 },
     },
   ]
-  if (calls === 0 && body.tools?.some((t) => t.function?.name === "read")) {
+  if (scheduled && body.tools?.some((t) => t.function?.name === scheduled.name)) {
+    parts[0].choices[0].delta = {
+      role: "assistant",
+      tool_calls: [{ index: 0, id: "lookup" + ++serial, type: "function", function: scheduled }],
+    }
+    parts[1].choices[0].finish_reason = "tool_calls"
+    scheduled = undefined
+  } else if (calls === 0 && body.tools?.some((t) => t.function?.name === "read")) {
     calls++
     parts[0].choices[0].delta = {
       role: "assistant",
@@ -111,7 +120,7 @@ async function stop() {
   await done
   clearTimeout(force)
 }
-async function start(targetTokens = 1500, root = home) {
+async function start(targetTokens = 1500, root = home, lookup) {
   await stop()
   const reserve = createServer()
   port = await listen(reserve)
@@ -119,12 +128,22 @@ async function start(targetTokens = 1500, root = home) {
   const config = {
     plugins: targetTokens
       ? [
+          ...(lookup ? [{ package: home + "/catalog" }] : []),
           {
             package: root + "/node_modules/opencode-briefcase",
-            options: { targetTokens, reinforce: true, debug: true },
+            options: { targetTokens, reinforce: true, debug: true, ...(lookup ? { lookup } : {}) },
           },
         ]
       : [],
+    ...(lookup
+      ? {
+          permissions: ["monthly_export", "briefcase_lookup"].map((action) => ({
+            action,
+            resource: "*",
+            effect: "allow",
+          })),
+        }
+      : {}),
     compaction: { auto: true, keep: { tokens: 200 } },
     model: "local/test",
     providers: {
@@ -189,6 +208,10 @@ try {
   check(
     "packed plugin loaded, prompt hook persisted its fingerprint",
     first.some((r) => r.type === "user" && r.metadata?.briefcasePrompt),
+  )
+  check(
+    "historical lookup is absent by default",
+    !requests.some((r) => r.tools?.some((t) => t.function?.name === "briefcase_lookup")),
   )
   check("context hook reached the provider", lastRequest().includes("Check the latest user corrections"))
   check("fixture tool returned evidence to the model", calls === 1 && lastRequest().includes("USD 800.50"))
@@ -344,6 +367,76 @@ try {
   check(
     "built-in compaction works after removal",
     checkpoint(await send("compact"))?.summary.includes("local fallback summary"),
+  )
+  // Opt-in indexing accepts a typed result from one named connector.
+  mkdirSync(home + "/catalog")
+  copyFileSync(new URL("./catalog.mjs", import.meta.url), home + "/catalog/index.js")
+  writeFileSync(
+    home + "/catalog/package.json",
+    JSON.stringify({ name: "fixture-catalog", type: "module", exports: { ".": "./index.js" } }),
+  )
+  const lookup = { tool: "monthly_export", key: "code", fields: ["batch.mass", "unit"] }
+  async function invoke(text, name, args) {
+    scheduled = { name, arguments: JSON.stringify(args) }
+    const before = requests.length
+    await prompt(text)
+    assert.ok(!scheduled && requests.length >= before + 2, "Expected a tool round trip for " + name)
+    const messages = requests.at(-1).messages
+    const response = messages.findLast((m) => m.role === "tool")
+    assert.equal(response?.tool_call_id, "lookup" + serial)
+    return JSON.stringify(response.content)
+  }
+  await start(590, home, lookup)
+  await create()
+  const firstExport = await invoke("Prepare the print inventory and keep it private.", "monthly_export", {
+    edition: "first",
+  })
+  const exportCut = checkpoint(await send("compact"))
+  const savedLookup = exportCut?.metadata.briefcase?.lookup
+  check(
+    "a real connector delivers whole records before compaction",
+    firstExport.includes("P-269") && exportCut.metadata.briefcase.diagnostics.recordCollections === 1,
+  )
+  check(
+    "the index contains just selected fields outside the summary",
+    savedLookup?.rows?.length === 112 &&
+      !JSON.stringify(savedLookup).includes("internal field") &&
+      !exportCut.summary.includes("P-269"),
+  )
+  await start(590, home, lookup)
+  const price = () => invoke("What did the export say for P-269?", "briefcase_lookup", { value: "P-269" })
+  const result = await price()
+  check(
+    "historical lookup survives restart and preserves precision",
+    result.includes("9083.0800") && result.includes("kg") && !result.includes("internal field"),
+  )
+  const denied = await invoke("What did the export say for P-271?", "briefcase_lookup", { value: "P-269" })
+  check(
+    "a lookup cannot substitute another key",
+    denied.includes("No verified historical match") && !denied.includes("9083.0800"),
+  )
+  const copyCut = checkpoint(await send("compact"))
+  check(
+    "a repeated compaction carries the permitted columns",
+    copyCut.metadata.briefcase.lookup?.rows.length === 112 && (await price()).includes("9083.0800"),
+  )
+  const originalSession = session
+  const branch = await api(session + "fork", {})
+  session = "session/" + branch.id + "/"
+  check("a fork cannot use the parent index", (await price()).includes("No verified historical match"))
+  session = originalSession
+  await invoke("Load the second edition.", "monthly_export", { edition: "second" })
+  check(
+    "later live output blocks the earlier index",
+    (await price()).includes("No verified historical match"),
+  )
+  const newest = checkpoint(await send("compact"))
+  const revisionResult = await price()
+  check(
+    "a new accepted export replaces the earlier lookup",
+    newest.metadata.briefcase.lookup?.rows?.length === 112 &&
+      revisionResult.includes("3226.0800") &&
+      !revisionResult.includes("9083.0800"),
   )
   // An optional older tarball provides a real upgrade test without requiring
   // network access or a checkout of repository history for the main suite.

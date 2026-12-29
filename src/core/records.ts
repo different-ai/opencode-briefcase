@@ -5,7 +5,7 @@ const maxRow = 2048
 
 // One level of a validated object or array. Handle literal punctuation inside
 // strings, escapes and nested structures without splitting a nested record.
-function members(text: string, limit: number) {
+export function members(text: string, limit: number) {
   const parts: string[] = []
   let start = 1,
     depth = 0,
@@ -29,8 +29,8 @@ function members(text: string, limit: number) {
   return parts
 }
 
-export function recordSpans(raw: string): string[] | undefined {
-  if (raw.length <= maxRow || raw.length > 1048576) return
+export function recordBatch(raw: string) {
+  if (raw.length > 1048576) return
   const text = raw.trim()
   if (
     (text[0] !== "[" && text[0] !== "{") ||
@@ -68,6 +68,11 @@ export function recordSpans(raw: string): string[] | undefined {
     if (!found) return
   }
   const rows = members(array, 4096)
-  if (!rows || rows.length < 2 || rows.some((r) => r[0] !== "{" || r.length > maxRow)) return
-  return before.concat(rows, after)
+  if (!rows || rows.some((r) => r[0] !== "{" || r.length > maxRow)) return
+  return { before, rows, after }
+}
+export function recordSpans(raw: string): string[] | undefined {
+  if (raw.length <= maxRow) return
+  const packet = recordBatch(raw)
+  if (packet && packet.rows.length >= 2) return packet.before.concat(packet.rows, packet.after)
 }
