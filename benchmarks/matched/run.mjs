@@ -26,6 +26,7 @@ import * as vintages from "../vintages/protocol.mjs"
 import * as articles from "../papers/protocol.mjs"
 import * as filings from "../filing/protocol.mjs"
 import { Desk, permissions } from "../filing/desk.mjs"
+import * as ruleProtocol from "../rules/protocol.mjs"
 import * as workProtocol from "../work/protocol.mjs"
 import * as workSession from "../work/session.mjs"
 import { lookup } from "../visits/assignments.mjs"
@@ -45,6 +46,7 @@ const { values } = parseArgs({
     sheets: { type: "string" },
     filing: { type: "string" },
     work: { type: "string" },
+    rules: { type: "string" },
     notice: { type: "string" },
     presentation: { type: "string" },
     vintages: { type: "string" },
@@ -85,6 +87,7 @@ const protocols = new Map([
   ["reports", reports],
   ["filing", filings],
   ["work", workProtocol],
+  ["rules", ruleProtocol],
   ["papers", articles],
   ["vintages", vintages],
 ])
@@ -94,7 +97,8 @@ const corpus = selected[0]
 const study = protocols.get(corpus) ?? originalProtocol
 const external = !!corpus
 const filing = study === filings
-const work = study === workProtocol
+const rules = study === ruleProtocol
+const work = study === workProtocol || rules
 const visits = work && values.work === "visits"
 const sheets = study === books
 const papers = study === articles
@@ -209,7 +213,12 @@ async function generate(body) {
     assert.equal(state.phase, "finish")
     assert.ok(text.includes(JSON.stringify(state.original.summary).slice(1, -1)), "Checkpoint changed")
   }
-  if (work && !summary) workSession.options(state, body, payload, home)
+  if (rules && !summary) {
+    assert.equal(phase, "choice")
+    assert.equal(body.tools, undefined)
+    payload.grammar = 'root ::= "A" | "B"'
+    payload.max_tokens = 8
+  } else if (work && !summary) workSession.options(state, body, payload, home)
   else if (!summary && filing) {
     payload.tools = body.tools.filter((t) => ["read", "write"].includes(t.function.name))
     assert.deepEqual(payload.tools.map((t) => t.function.name).sort(), ["read", "write"])
@@ -323,6 +332,8 @@ const proxy = createServer(async (req, res) => {
           delta = { role: "assistant", content: reply.text }
         } else delta = { role: "assistant", content: state.history[state.turn][1] }
       }
+    } else if (rules && state.phase === "choice") {
+      delta = await ruleProtocol.decide(state, body, generate)
     } else if (state.phase === "file" && state.desk.stopped) {
       // A single write ends the exercise. No generated claim can replace a missing file.
       delta = state.desk.admit([])
@@ -477,10 +488,15 @@ async function trial(arm, t, i) {
       { path: "register.txt", text: file },
     ],
   } = fixture(t, i)
-  const stages =
-    arm === "clean" ? workProtocol.reference(t) : multiple ? study.phases(t) : [{ files, history }]
+  const stages = rules
+    ? ruleProtocol.stages(t, arm)
+    : arm === "clean"
+      ? workProtocol.reference(t)
+      : multiple
+        ? study.phases(t)
+        : [{ files, history }]
   const inputDigest = work
-    ? workProtocol.fingerprint(t, stages)
+    ? study.fingerprint(t, stages)
     : digest(
         JSON.stringify(
           multiple
@@ -609,6 +625,7 @@ async function trial(arm, t, i) {
   return async () => {
     state = prepared
     const name = t.id + "-" + arm
+    if (rules) return ruleProtocol.finishChoice({ state, step, checkpoints, inputDigest, compactMs, version })
     if (work) {
       if (values.notice) state.probe = probe(t, checkpoints, values.notice, model.id)
       const submission = await workSession.deliver({
@@ -773,7 +790,7 @@ try {
         t.id,
         row.calls.map((c) => [c.input, c.output, c.ms]),
         row.tailSize,
-        work ? row.decision : row.score.success,
+        rules ? "recorded" : work ? row.decision : row.score.success,
       )
     }
     await stop()

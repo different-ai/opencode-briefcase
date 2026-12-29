@@ -7,10 +7,13 @@ import { pathToFileURL } from "node:url"
 import { phases, load } from "./protocol.mjs"
 
 export function history(task) {
+  return assemble(phases(task))
+}
+export function assemble(stages) {
   let sequence = 0
   let reads = 0
   const turn = (role, text) => ({ id: "message-reference-" + ++sequence, role, text })
-  return phases(task).map(({ history, files }) =>
+  return stages.map(({ history, files }) =>
     history.flatMap(([question, reply], n) => {
       const turns = [turn("user", question)]
       if (n === 2)
