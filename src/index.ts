@@ -158,6 +158,7 @@ const plugin: Plugin.Plugin = {
         const result = compact(turns, {
           previous,
           targetTokens,
+          tokenEstimate: ctx.options.tokenEstimate === "weighted" ? "weighted" : undefined,
           compareCells: compareCells === true,
           grouped: grouped === true,
           presentation: isPresentation(presentation) ? presentation : undefined,

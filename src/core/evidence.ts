@@ -8,6 +8,12 @@ const stop = new Set(
     " ",
   ),
 )
+// Preserve a complete numeric date as an additional literal. In particular
+// 03/04/2026 and 04/03/2026 must never be normalized to a guessed locale.
+const dates = (s: string) =>
+  s.match(
+    /(?<![\p{L}\d_./])(?:\d{1,2}([./])\d{1,2}\1\d{4}|\d{4}([./])\d{1,2}\2\d{1,2})(?![\p{L}\d_]|[./]\d)/gu,
+  ) ?? []
 const terms = (text: string) => text.toLowerCase().match(/[\p{L}\d_-]{3,}/gu) ?? []
 const filenames = (text: string) =>
   text
@@ -17,6 +23,7 @@ const filenames = (text: string) =>
 // Match excerpts to the user's own words. No assistant or file may add query terms.
 export class Focus {
   private keys = new Set<string>()
+  private dates = new Set<string>()
   private words?: RegExp | null
   private files = new Set<string>()
   private exclusive = false
@@ -46,6 +53,7 @@ export class Focus {
     )
       this.exclusive = true
     this.words = undefined
+    for (const date of dates(selected ?? i.text)) this.dates.add(date)
     for (const term of terms(selected ?? i.text)) if (!stop.has(term)) this.keys.add(term)
     if (i.kind !== "prohibition") for (const path of filenames(selected ?? i.text)) this.files.add(path)
   }
@@ -53,7 +61,7 @@ export class Focus {
   // A shared column or date must not drown out a rare branch name.
   scores(rows: readonly (Item | string)[]) {
     const scores = new Float64Array(rows.length)
-    if (!this.keys.size) return scores
+    if (!this.keys.size && !this.dates.size) return scores
     // Query terms are exclusively letters, digits, "_" and "-". Match them
     // directly for small queries. Larger queries keep the simple token scan.
     if (this.words === undefined) {
@@ -67,6 +75,15 @@ export class Focus {
     for (let index = 0; index < rows.length; index++) {
       const row = rows[index]!
       const text = typeof row === "string" ? row : row.text
+      // Keep dotted and slash-separated literals out of the generated
+      // word expression. Match each requested date at most once per row.
+      if (this.dates.size)
+        for (const date of dates(text)) {
+          if (!this.dates.has(date)) continue
+          const prior = matches.get(date)
+          if (!prior) matches.set(date, [index])
+          else if (prior[prior.length - 1] !== index) prior.push(index)
+        }
       let hits = 0
       const tokens = this.words ? (text.toLowerCase().match(this.words) ?? []) : terms(text)
       for (const word of tokens) {

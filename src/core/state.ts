@@ -58,6 +58,8 @@ export interface State {
 export interface Options {
   previous?: unknown
   targetTokens?: number
+  /** Optional estimate for numeric or symbol-heavy material. */
+  tokenEstimate?: "weighted"
   contextWindow?: number
   compareCells?: boolean
   /** Experimental grouping of related clauses and review of explicitly replaced files. */

@@ -422,3 +422,18 @@ test("a modified, hidden, foreign, native or unmarked transition stays with Open
     undefined,
   )
 })
+test("numeric material can request a tighter fit without changing the default", async () => {
+  const request = user("n", "Retain this invoice code. " + "01547999".repeat(27))
+  const initial = event(request),
+    weighted = event(request),
+    tooSmall = event(request)
+  await (await hooks(() => [request], { targetTokens: 128 })).compaction(initial)
+  assert.equal(initial.result.metadata.briefcase.diagnostics.tokenMethod, "utf8-bytes/4")
+  await (await hooks(() => [request], { targetTokens: 128, tokenEstimate: "weighted" })).compaction(tooSmall)
+  assert.equal(tooSmall.result, undefined)
+  await (await hooks(() => [request], { tokenEstimate: "weighted" })).compaction(weighted)
+  const stats = weighted.result.metadata.briefcase.diagnostics
+  assert.equal(stats.tokenMethod, "weighted-v1")
+  assert.ok(stats.outputTokens > 128)
+  assert.ok(weighted.result.summary.includes("01547999".repeat(27)))
+})

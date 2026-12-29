@@ -1,3 +1,4 @@
+import { units } from "./budget.js"
 import { arithmetic } from "./arithmetic.js"
 import { plan } from "./presentation.js"
 import { pairedCell } from "./columns.js"
@@ -80,41 +81,48 @@ function serialize(i: Item, source: string) {
 const title = (name: Section) => "\n### " + headings[name]
 export class Layout {
   private sections = new Set<Section>()
-  private bytes: number
+  private charged: number
   private prompts = new Set<string>()
   private grouped: boolean
-  constructor(extra = "", grouped = false) {
+  constructor(
+    extra = "",
+    grouped = false,
+    private readonly weighted = false,
+  ) {
     this.grouped = grouped
-    this.bytes = Buffer.byteLength(header) + Buffer.byteLength(extra)
+    this.charged = units(header, weighted) + units(extra, weighted)
   }
   add(i: Item, budget: number, required: Item[] = []) {
     // Charge a row, filename and any column line in one transaction.
-    let bytes = this.bytes
+    let charged = this.charged
     const added: Section[] = []
     for (const item of [i, ...required]) {
       const group = section(item)
       if (!this.sections.has(group) && !added.includes(group)) {
-        bytes += Buffer.byteLength(title(group))
+        charged += units(title(group), this.weighted)
         added.push(group)
       }
       const source = item.source.length > 12 ? "@000" : item.source
-      bytes +=
-        1 +
-        Buffer.byteLength(
+      // Each row starts with a newline or space followed by non-numeric
+      // markup. Neither boundary can join two punctuation runs.
+      charged +=
+        2 +
+        units(
           this.grouped && group === "request"
             ? fragment(item, source, this.prompts.has(item.source))
             : serialize(item, source),
+          this.weighted,
         )
-      if (bytes > budget * 4) return false
+      if (charged > budget * 8) return false
     }
     // Active user statements are always admitted individually, in input order.
     if (this.grouped && section(i) === "request") this.prompts.add(i.source)
     for (const group of added) this.sections.add(group)
-    this.bytes = bytes
+    this.charged = charged
     return true
   }
   get tokens() {
-    return Math.ceil(this.bytes / 4)
+    return Math.ceil(this.charged / 8)
   }
 }
 function fragment(i: Item, source: string, append: boolean) {

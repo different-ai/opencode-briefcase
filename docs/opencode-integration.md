@@ -19,6 +19,7 @@ Build from a checkout with Node 22.12+ or 24+ and npm. In the checkout, run `npm
 
 The `plugins` array also accepts a plain absolute directory string. Merge into the existing list and reload or restart the server. A future registry installation can use `"opencode-briefcase"` once published. Do not use that name to fetch an unverified registry package today.
 
+- Set `tokenEstimate` to `weighted` for optional extra space for digits, punctuation and non-ASCII text. It can drop more rows or trigger ordinary fallback. Omit it for the standard byte estimate. See the [measured tradeoffs](../benchmarks/tokens/README.md).
 - `targetTokens` accepts integers 128 through 12,000. The [algorithm](algorithm.md) further limits the target by model window. Very low settings can discard all optional evidence. An invalid target leaves compaction to OpenCode.
 - `compareCells` is experimental and off by default. When two reads of the same range have matching headers and one unambiguous changed cell named in the brief, it can add a literal side-by-side comparison. See [eligibility and limits](algorithm.md#comparing-a-revised-cell).
 - `reinforce` adds a constant reminder to ordinary model requests. It restates no user-specific claims. Off by default.

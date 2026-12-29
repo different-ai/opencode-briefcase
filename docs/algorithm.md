@@ -38,6 +38,10 @@ A clearly identified historical description can be retired when the user replace
 
 [Distribution rules](../src/core/distribution.ts) handle a narrow case. A request to hold a named item for personal review withdraws an earlier matching first-person release statement. In the opposite direction, changing a personal review hold requires an explicit change of the previous distribution decision and an adjacent, unconditional user statement naming the same item. An immediately linked `Do not release it` can move to history with that hold. Bare approval, a change of task, an unrelated item, conditional language and a third-party gate do not satisfy that rule. The plugin neither sends anything nor grants a capability. Verify permission at the point of action, including all later instructions.
 
+## Calendar keys and CSV headings
+
+A date with slash or dot separators can identify a single record while its year matches hundreds of rows. The selector also matches the full numeric spelling from an active user statement. It recognizes numeric day or month followed by a four-digit year, and year-first forms. The digit sequence and separators must match. Briefcase does not decide whether `03/04/2026` is in March or April. For an OpenCode read of a CSV file it also treats the first numbered line containing a comma as a possible header when that line is under 512 code units. It budgets this line with a selected data row. This keeps the column names visible without parsing or rewriting cell content. Column identification is tentative on reports with preambles, multiline records or an unnumbered first row.
+
 ## Reading structured responses
 
 A connector can return hundreds of objects on a single line. Splitting that line at arbitrary properties separated dates from amounts and truncated later rows. The [record sampler](../src/core/records.ts) checks JSON syntax and walks the original string, tracking quoting, escapes and nesting. It retains entire objects as candidates without converting their numbers. A named record can receive a relevance score even when it occurs near the end. Source labels stay attached. A JSON field can never become a user instruction.
@@ -56,11 +60,13 @@ This path handles valid single-line arrays of objects or one recognized collecti
 
 ## Budget
 
-The target is the smallest of the requested limit (default 2,400), 8% of available model input capacity and 12,000. Unknown context limits use 64,000. Lengths are estimates in UTF-8 bytes divided by four, rounded up. The error can be substantial for tables and non-Latin text. The host adds its own system prompt, tool definitions, provider framing and retained history.
+The target is the smallest of the requested limit (default 2,400), 8% of available model input capacity and 12,000. Unknown context limits use 64,000. The default uses UTF-8 bytes divided by four, rounded up. The error can be substantial for tables and non-Latin text. The host adds its own system prompt, tool definitions, provider framing and retained history.
 
 Active user spans, ambiguous external blocks and uncovered tails get first claim on space. If they exceed the budget, defer to OpenCode. That may cost a model call and lose detail. Remaining candidates compete on type, status, query relevance and recency with a sublinear length penalty. The optional core-only `relevance` function sees a frozen item and can adjust the score by at most three. It cannot write a claim or demote protected items. Implement it as a pure function since a long history can rank candidates more than once.
 
-The selector charges exact rendered bytes for each proposed group, including new section headings. It avoids reformatting the full checkpoint after every insertion. Stable IDs for optional rows can wait until selection when no callback needs them. Input is limited to 10,000 turns. At 4,096 intermediate items, retain user and protected history plus the best 768 optional candidates and any required headings before continuing. A crowded early batch can lose a dependency. The final validated state has at most 512 items and 196,608 JavaScript string units of serialized data. A short conversation can expand.
+The optional `tokenEstimate: "weighted"` charges more for numbers, punctuation, space before a number and non-ASCII text. It is useful for a numeric ledger on a tight budget. It can reserve considerably too much for prose and reduce the set of available rows. The [tokenizer study](../benchmarks/tokens/README.md) describes the formula and measures the tradeoff. Neither option can enforce an exact provider limit.
+
+The selector charges the rendered text of each proposed group, including new section headings. It avoids reformatting the full checkpoint after every insertion. Stable IDs for optional rows can wait until selection when no callback needs them. Input is limited to 10,000 turns. At 4,096 intermediate items, retain user and protected history plus the best 768 optional candidates and any required headings before continuing. A crowded early batch can lose a dependency. The final validated state has at most 512 items and 196,608 JavaScript string units of serialized data. A short conversation can expand.
 
 ## Experimental presentation
 

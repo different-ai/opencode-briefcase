@@ -1,3 +1,5 @@
+import { estimateWeighted } from "./budget.js"
+export { estimateWeighted }
 import { sampleLists } from "./lists.js"
 import { pairedCell } from "./columns.js"
 import { render, format, Layout } from "./render.js"
@@ -23,7 +25,7 @@ export type { Turn, Role, Item, Kind, State, Options, Presentation } from "./sta
 
 export interface Diagnostics {
   version: 1
-  tokenMethod: "utf8-bytes/4"
+  tokenMethod: "utf8-bytes/4" | "weighted-v1"
   inputTokens: number
   outputTokens: number
   budget: number
@@ -69,7 +71,9 @@ function rank(items: Item[], focus: Focus, options: Options) {
     } else if (
       headings.has(item.source) &&
       item.kind !== "directive" &&
-      /^\s*1:.*[|\t]/.test(item.text) &&
+      (/^\s*1:.*[|\t]/.test(item.text) ||
+        (/^\s*1:.*,/.test(item.text) &&
+          readPath(headings.get(item.source)!.text)?.toLowerCase().endsWith(".csv"))) &&
       item.text.length < 512
     ) {
       columns.set(item.source, item)
@@ -127,7 +131,7 @@ function rank(items: Item[], focus: Focus, options: Options) {
         i,
         weight,
         heading: title ? undefined : header,
-        column: !title && i !== column && /[|\t]/.test(i.text) ? column : undefined,
+        column: !title && i !== column && /[|\t,]/.test(i.text) ? column : undefined,
         named: !!header && targets.has(i.source) && (i.status === "active" || compare),
       }
     })
@@ -135,12 +139,14 @@ function rank(items: Item[], focus: Focus, options: Options) {
 }
 export function compact(turns: readonly Turn[], options: Options = {}): Result {
   const start = performance.now()
+  const weighted = options.tokenEstimate === "weighted"
+  const cost = weighted ? estimateWeighted : estimate
   const budget = Math.floor(
     Math.min(options.targetTokens ?? 2400, (options.contextWindow ?? 64000) * 0.08, 12000),
   )
   const diagnostics: Diagnostics = {
     version: 1,
-    tokenMethod: "utf8-bytes/4",
+    tokenMethod: weighted ? "weighted-v1" : "utf8-bytes/4",
     inputTokens: 0,
     outputTokens: 0,
     budget,
@@ -171,7 +177,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   const prior = options.previous
   if (prior !== undefined && !validate(prior)) return fail("invalid-state")
   let items: Item[] = prior?.items.map((i) => ({ ...i })) ?? []
-  diagnostics.inputTokens = prior ? estimate(render(prior)) : 0
+  diagnostics.inputTokens = prior ? cost(render(prior)) : 0
   let coverage = prior?.coverage ?? ""
   const sources = new Set<string>()
   const tools = new Set<string>()
@@ -190,7 +196,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     )
       return fail("invalid-input")
     sources.add(t.id)
-    if ((t.role === "user" || t.role === "tail") && estimate(t.text) > budget) return fail("overflow")
+    if ((t.role === "user" || t.role === "tail") && cost(t.text) > budget) return fail("overflow")
     if (t.role !== "user") continue
     const parts = extract(t, focus, diagnostics)
     if (plan.length + parts.length > 4096) return fail("overflow")
@@ -216,7 +222,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   const known = new Set(items.map((i) => i.id))
   const carried = new Set(items.map((i) => i.source))
   for (const t of turns) {
-    diagnostics.inputTokens += estimate(t.text)
+    diagnostics.inputTokens += cost(t.text)
     const fingerprint = hash(t.text)
     coverage = hash(JSON.stringify([coverage, t.id, t.role, fingerprint]))
     let path: string | undefined
@@ -327,7 +333,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   if (protectedItems.length > 512) return fail("overflow")
   let ranked: ReturnType<typeof rank> | undefined
   function fit(note = "") {
-    const layout = new Layout(note, grouped)
+    const layout = new Layout(note, grouped, weighted)
     if (!protectedItems.every((i) => layout.add(i, budget))) return
     ranked ??= rank(items, focus, options)
     const selected = new Set(protectedItems)
@@ -351,7 +357,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   let compareCells: true | undefined
   if (options.compareCells === true) {
     const note = pairedCell(result.items)
-    if (note && estimate(note) <= budget / 8) {
+    if (note && cost(note) <= budget / 8) {
       // Admit the comparison only when it fits with all supporting rows.
       const withNote = fit(note)
       if (withNote && pairedCell(withNote.items) === note) {
@@ -365,7 +371,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   let state = seal(coverage, result.items, 2, compareCells, grouped)
   if (!validate(state)) return fail("invalid-state")
   let summary = render(state)
-  if (estimate(summary) !== layout.tokens || layout.tokens > budget) return fail("invalid-state")
+  if (cost(summary) !== layout.tokens || layout.tokens > budget) return fail("invalid-state")
   if (options.presentation === "checked") diagnostics.calculatedRows = 0
   if (options.presentation !== undefined) {
     // A presentation may only use the selected items. If its labels exceed
@@ -377,7 +383,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
       if (!validate(variant)) diagnostics.presentationFallback = "state"
       else {
         const view = format(variant)
-        if (estimate(view.summary) > budget) diagnostics.presentationFallback = "budget"
+        if (cost(view.summary) > budget) diagnostics.presentationFallback = "budget"
         else {
           state = variant
           summary = view.summary
@@ -388,7 +394,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
       }
     }
   }
-  diagnostics.outputTokens = estimate(summary)
+  diagnostics.outputTokens = cost(summary)
   diagnostics.reduction = 1 - diagnostics.outputTokens / Math.max(1, diagnostics.inputTokens)
   diagnostics.preservedUserItems = state.items.filter(
     (i) => i.role === "user" && i.status === "active",

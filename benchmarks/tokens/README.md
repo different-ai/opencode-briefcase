@@ -19,3 +19,16 @@ The primary endpoint for the new file is the count of exact target rows **with t
 Additionally repeat the three conditions on ten evenly spaced distinct identifiers in each of the four earlier [public connector feeds](../connector/README.md) at all three budgets. This is a repeated check on known material. Require all requested fields together in the original record for each match of the requested key. Report total selected tool items to expose the cost in other evidence. A reduction in overflows can be a poor trade when needed facts go missing.
 
 These rows reuse the same small number of files. Report descriptive results only. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The [feed notes](../connector/README.md) cover other sources. Keep all raw downloads local.
+## Selected estimate
+
+Measure the rendered characters, delimiters, headings, labels and quoted values. Let B denote UTF-8 bytes, D ASCII digits, P runs of ASCII punctuation, S literal spaces immediately before a digit and U the number of non-ASCII bytes. The estimate rounds up the following weighted sum.
+
+```text
+(2B + 6D + 5P + 8S + U) / 8
+```
+
+This is a heuristic. Counting each digit at one token reflects how the two Qwen vocabularies treat many numbers. Granite often uses fewer tokens. The extra punctuation and non-ASCII charges are empirical reserves. The method never charges less than the original estimate for a given rendering. The ranker stays unchanged. Protected overflow defers to the built-in mechanism.
+
+On development CSVs the new selector with the ordinary estimate kept 225/225 rows and headers but still ran over on every Qwen request and 150 Granite requests. The first weighted version fit the requested evidence in 225/225 on each vocabulary. The largest fraction of the target used on those ledgers was 0.991 or less. This cost additional context beyond the requested facts. The number of retained tool items fell from 12,375 to 7,275. The weighted version also fit all 42 calibration examples per vocabulary, sometimes with room to spare. Keep this version for the separate check without further adjustment.
+
+Use `{ "tokenEstimate": "weighted" }` in OpenCode plugin options or the core options. The core export `estimateWeighted(text)` estimates a string and diagnostics label this calculation `weighted-v1`. The ordinary method remains `utf8-bytes/4`.
