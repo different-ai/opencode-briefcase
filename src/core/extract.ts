@@ -3,11 +3,35 @@ import { itemId, type Turn, type Item, type Kind } from "./state.js"
 
 import { excerpts, file, readPath, type Focus, type Sampling } from "./evidence.js"
 const month = /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/i
+const wholeMonth = (text: string) => text.match(month)?.[0] === text
 const boundary =
   /^(?:>|["“]|(?:email|transcript|quote|document|tool output|source|excerpt|attachment|forwarded message)\s*:)|```|<[^>]+>/im
 const approval =
   /\b(?:approv(?:e[ds]?|al)|permission|confirm|review|wait for|hold|release|sign[ -]?off|signature|publish|send|suspend|distribution|clearance|withhold|cancel)\b/i
 const prohibition = /\b(?:don't|don’t|do not|must not|never|cannot|can't|avoid|exclude|omit|without|no)\b/i
+
+// A conditional statement remains visible alongside the prior choice. It does
+// not retire a decision or invalidate a derived file on its own.
+const guarded =
+  /\b(?:if|when|unless|until|once|except|before|after|provided|while|pending|subject to|as soon as|assuming|depending|conditional|temporarily|for now|for the time being|and|but|or|only|otherwise)\b|;/i
+const lifetime =
+  /^(?:(?:just|only) for (?:this|the next) (reply|response|turn|answer|task)|for (?:this|the next) (reply|response|turn|answer|task) only)(?:,|\s)/i
+const ending =
+  / (?:for (?:this|the next) (reply|response|turn|answer|task) only|(?:only|just) for (?:this|the next) (reply|response|turn|answer|task))[.!]?$/i
+function temporary(text: string) {
+  const match = text.match(lifetime) ?? text.match(ending)
+  // "The next task" may not even have started. Preserve that instruction.
+  if (!match || /\bnext task\b/i.test(match[0]) || approval.test(text)) return
+  // Keep gates, conditions and compound clauses until explicitly reconciled.
+  if (
+    guarded.test(text.replace(match[0], "")) ||
+    /\b(?:always|never|future|every|share|disclose|forward|delete|submit|post|upload|publish|contact|spend|transfer)\b/i.test(
+      text,
+    )
+  )
+    return
+  return (match[1] ?? match[2])!.toLowerCase() === "task" ? "task" : "reply"
+}
 
 function classify(text: string, role: Turn["role"]): Kind {
   if (role === "tail") return "unverified"
@@ -37,9 +61,9 @@ function classify(text: string, role: Turn["role"]): Kind {
   }
   if (/^(?:pause(?: here)? until|wait for) my next (?:message|prompt|reply)\.?$/i.test(text))
     return "temporary"
+  if (temporary(text)) return "temporary"
   if (prohibition.test(text) && !/^use .+,? not /i.test(text)) return "prohibition"
   if (approval.test(text) && !/^(?:use|switch|replace|change) /i.test(text)) return "approval"
-  if (/^for this (?:turn|reply|response) only\b/i.test(text)) return "temporary"
   if (/\?$/.test(text)) return "question"
   if (
     /^(?:actually|correction|replace|change|switch|instead|move|update)\b|\b(?:instead|replaces|supersedes|voided|no longer valid)\b|, not /i.test(
@@ -79,8 +103,15 @@ export function extract(turn: Turn, focus: Focus, stats: Sampling, deferIds = fa
   else if (role === "tail" || role === "external") parts = [turn.text]
   else parts = excerpts(turn.text, role === "tool", focus, stats)
   const items: Item[] = []
-  for (const text of new Set(parts.map((part) => part.trim()))) {
-    if (!text) continue
+  const counts = new Map<string, number>()
+  for (const part of parts) {
+    const text = part.trim()
+    if (!text || items.at(-1)?.text === text) continue
+    const occurrence = counts.get(text)
+    // Only adjacent repetition is redundant in a prompt. After an intervening
+    // change, the exact earlier instruction can be the new final instruction.
+    if (role !== "user" && occurrence) continue
+    counts.set(text, (occurrence ?? 0) + 1)
     let kind = classify(text, role)
     if (
       role === "user" &&
@@ -95,7 +126,9 @@ export function extract(turn: Turn, focus: Focus, stats: Sampling, deferIds = fa
     items.push({
       // Long tool histories discard most candidates. Only selected items and
       // items exposed to extensions need the stable content ID.
-      id: deferIds && (role === "tool" || role === "assistant") ? "" : itemId(turn.id, role, text),
+      id:
+        deferIds && (role === "tool" || role === "assistant") ? "" : itemId(turn.id, role, text, occurrence),
+      ...(occurrence ? { occurrence } : {}),
       source: turn.id,
       role,
       text,
@@ -120,6 +153,7 @@ function assignment(text: string) {
   if (match) return { current: match[1]!, scope: match[2]! }
 }
 export function replacement(i: Item) {
+  if (guarded.test(i.text)) return
   const reassigned = assignment(i.text)
   if (reassigned) return { old: "", current: reassigned.current, byScope: true }
   const clause = value(i)
@@ -136,6 +170,7 @@ function selection(i: Item) {
     /^(?:prepare|draft|write|create) (?:a |the )?\w+ (?:sales |revenue )?(?:report|update)\.?$/i.test(i.text)
   )
     return i.text.match(month)?.[0].toLowerCase()
+  if (guarded.test(i.text)) return
   return replacement(i)?.current ?? value(i).match(/^use (.{1,80})$/)?.[1]
 }
 // A full replacement retires one matching historical description. A partial
@@ -210,7 +245,9 @@ export function reconcile(items: Item[], incoming: Item, grouped = false) {
     for (const old of items) {
       if (old.role !== "user" || old.status !== "active") continue
       if (
-        (old.kind === "temporary" && old.source !== incoming.source) ||
+        (old.kind === "temporary" &&
+          old.source !== incoming.source &&
+          (temporary(old.text) !== "task" || /^new task:/i.test(incoming.text))) ||
         (old.kind === "objective" && /^new task:/i.test(incoming.text))
       ) {
         old.status = "expired"
@@ -232,7 +269,7 @@ export function reconcile(items: Item[], incoming: Item, grouped = false) {
         if (incoming.scope && i.scope !== incoming.scope) return false
         const v = selection(i)
         return (
-          v && v !== change.current && (change.old ? v === change.old : "byScope" in change || month.test(v))
+          v && v !== change.current && (change.old ? v === change.old : "byScope" in change || wholeMonth(v))
         )
       })
       if (candidates.length === 1) {

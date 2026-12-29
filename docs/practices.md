@@ -29,6 +29,31 @@ A visible user role can include scaffolding. The [local compaction path in Codex
 
 [Concord](https://arxiv.org/abs/2610.05281) links tool observations to mutable sources and compares policies for stale evidence after edits. [Applicability boundaries](https://arxiv.org/abs/2612.38409) show why a blanket update can harm unaffected cases. For Briefcase a changed read at one path is a reason to review prior work. An explicit change to one column cannot cancel another requirement. Supersession must retain its scope and the exact supporting user turn. Keep a usable way to request the earlier version, or say when it cannot be recovered.
 
+### Test the life of an instruction
+
+[StateIF](https://arxiv.org/abs/2611.40691) treats overrides, exceptions, conditions and expiration as distinct transitions and trains models to track them. Briefcase uses small deterministic rules over original quotations. Two development failures motivated specific changes. A proposed switch conditional on approval retired the prior period. Repeating a correction within one message after reversing it could make the *middle* choice win, even for a distribution hold. The engine now preserves non-adjacent occurrences separately, limits automatic replacements and checks the boundary before expiring a one-off instruction.
+
+| [Scripted transitions](../benchmarks/lifetimes.mjs) | Before | After |
+| --- | ---: | ---: |
+| Conditional and partial revisions | 0/24 | 24/24 |
+| Reply exceptions | 3/15 | 15/15 |
+| Task exceptions | 0/6 | 6/6 |
+| Same-message changes of mind | 0/4 | 4/4 |
+| Ordinary changes, continuing restrictions and untrusted attempts | 20/20 | 20/20 |
+
+The [fixtures](https://github.com/different-ai/opencode-briefcase/blob/a138733/benchmarks/lifetimes.mjs) were committed before the fix. Each cell counts scenarios with all expected user statuses. A single pass and a checkpoint after every turn gave identical counts. The set reuses short English patterns across months, colours and file names. These are development regression checks. They say nothing about how frequently the wording occurs or how often a writer follows it. The old and new code produced byte-identical checkpoint text on the 90 original writing checkpoints and all 36 revision checkpoints. Those studies cannot show an effect of this particular fix. Reproduce from a checkout with dependencies installed.
+
+```sh
+old="$(mktemp -d "$PWD/.scope.XXXXXXXX")"
+git archive a138733 src tsconfig.json package.json | tar -x -C "$old"
+node_modules/.bin/tsc -p "$old/tsconfig.json"
+node benchmarks/lifetimes.mjs "$old/dist/core/index.js"
+npm run build
+node benchmarks/lifetimes.mjs
+```
+
+The comparison follows one idea from [ACON](https://arxiv.org/abs/2510.00615). Examine tasks that succeed with the original conversation and fail with the checkpoint. Keep successes and joint failures in the record. A changed prompt can alter a model's output even when the necessary facts survive. Use a local intervention on a development example before claiming to know the cause.
+
 ### Prune repeated observations before adding another model
 
 [The Complexity Trap](https://arxiv.org/abs/2508.21433) found that masking older tool observations could be competitive with generated summaries in software tasks. [Benchmarks Are Surprisingly Compaction-Friendly](https://arxiv.org/abs/2610.31778) tested OpenCode on long-horizon benchmarks and found no general advantage over ordinary self-summarization. Many of those agents can recover progress from disk. An interview correction can exist in just one message. We include a [real pruning control](../benchmarks/matched/controls.mjs), full history and unmodified OpenCode under the same tool limits.
@@ -38,6 +63,8 @@ A visible user role can include scaffolding. The [local compaction path in Codex
 ### Make omissions visible and recoverable
 
 [Transparent context compaction](https://arxiv.org/abs/2610.20116) combines verbatim evidence, explicit omission notices and a way to recover content. [You Don't Need Long Context, You Need the Record](https://arxiv.org/abs/2611.39334) distinguishes questions about prior work from completing a task. Access to earlier records helped on a small sample of engineering histories. This motivates explicit file references, precise ranges and clear uncertainty. Reopening a file can return a different version. A reference alone does not restore the original.
+
+[Progressive disclosure experiments](https://aclanthology.org/2026.realm-1.14/) found that a flat navigation aid helped more as a library grew, with little benefit in some capable single-document setups. More layers sometimes harmed performance. The authors used books. A deadline or spreadsheet can behave differently. In the writing study all writers see a single list of available files. Check whether they actually reopen the right one when a required value is missing from a checkpoint.
 
 [Anthropic's engineering report](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) describes a small working summary, recently accessed files and structured notes. [Deep Agents](https://github.com/langchain-ai/deepagents/blob/6a0cf233a3b00f1855fbe277c9ae8942f771a246/libs/deepagents/deepagents/middleware/summarization.py#L1547-L1628) can offload earlier history to a backend. [Programmatic context management](https://arxiv.org/abs/2608.21690) instead uses a typed workspace and event log. A local plugin that copies the transcript would take on retention, redaction, deletion, workspace and branch isolation duties. Prefer a permission-checked source read. Keep unrecoverable corrections protected during compaction.
 

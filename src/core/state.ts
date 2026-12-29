@@ -30,6 +30,8 @@ export type Kind = (typeof kinds)[Role][number]
 export interface Item {
   id: string
   source: string
+  /** Subsequent non-adjacent occurrences of the same clause in one real prompt. */
+  occurrence?: number
   role: Role
   kind: Kind
   text: string
@@ -67,8 +69,10 @@ export interface Options {
 }
 export const hash = (s: string) => createHash("sha256").update(s).digest("hex")
 export const estimate = (s: string) => Math.ceil(Buffer.byteLength(s) / 4)
-export const itemId = (source: string, role: Role, text: string) =>
-  hash(JSON.stringify([source, role, text])).slice(0, 24)
+export const itemId = (source: string, role: Role, text: string, occurrence?: number) =>
+  hash(
+    JSON.stringify(occurrence === undefined ? [source, role, text] : [source, role, text, occurrence]),
+  ).slice(0, 24)
 export function seal(
   coverage: string,
   items: Item[],
@@ -117,7 +121,13 @@ export function validate(input: unknown): input is State {
         !i.text ||
         !validSource(i.source) ||
         typeof i.scope !== "string" ||
-        i.id !== itemId(i.source, i.role, i.text) ||
+        (i.occurrence !== undefined &&
+          (s.version !== 2 ||
+            i.role !== "user" ||
+            !Number.isSafeInteger(i.occurrence) ||
+            i.occurrence < 1 ||
+            i.occurrence >= 4096)) ||
+        i.id !== itemId(i.source, i.role, i.text, i.occurrence) ||
         seen.has(i.id) ||
         !["active", "review", "superseded", "expired"].includes(i.status) ||
         (i.readDigest !== undefined &&
