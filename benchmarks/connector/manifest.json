@@ -1,0 +1,26 @@
+{
+  "debt": {
+    "hash": "8033e1fd1bc4e8c94675f03e3c6df4b0d34426a99c5dc710a9aed7f4c2ce5a92",
+    "bytes": 28300,
+    "records": 82,
+    "lookups": 82
+  },
+  "fx": {
+    "hash": "c902e917fc98a56466ed05b192c6a467497b2d4e93b22eab883be2f07753c906",
+    "bytes": 71204,
+    "records": 198,
+    "lookups": 195
+  },
+  "event": {
+    "hash": "74e4165b3fc9b80b51f9792f3da951a5dbf906b80f3b35b45d3691dad9738425",
+    "bytes": 46821,
+    "records": 64,
+    "lookups": 64
+  },
+  "solar": {
+    "hash": "d4a12dac940916bf11e4d97ff35dc6c44e4739b63658e2f6f8c517bc7c0236b6",
+    "bytes": 46861,
+    "records": 336,
+    "lookups": 336
+  }
+}
