@@ -42,6 +42,8 @@ export interface Diagnostics {
   sampledTurns: number
   recordCollections: number
   unverifiedTails: number
+  /** Only on the first cut carrying a previous ordinary OpenCode model summary. */
+  resumedFromSummary?: true
   duplicateExcerpts: number
   deferredRows: number
   calculatedRows?: number

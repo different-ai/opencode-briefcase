@@ -1,5 +1,6 @@
 import type { Plugin } from "@opencode/plugin"
 import { compact, render, validate, type State, type Turn } from "./core/index.js"
+import { priorHistory } from "./opencode/resume.js"
 import { hash, validSource, isPresentation } from "./core/state.js"
 import { coveredByCheckpoint, Projection, registerLookup, type Checkpoint } from "./opencode/lookup.js"
 
@@ -66,12 +67,21 @@ const plugin: Plugin.Plugin = {
         }
         const covered: string[] = []
         let previous: State | undefined
+        let resuming = false
+        let verifiedAfter = false
         for (const [n, message] of e.messages.entries()) {
           const id = message.id
           const original = id ? byID.get(id) : undefined
           if (id && original) covered.push(id)
           if (original?.type === "compaction" && original.status === "completed") {
             const checkpoint = message.metadata?.briefcase as Checkpoint | undefined
+            if (n === 0 && !checkpoint) {
+              const text = priorHistory(original, message)
+              if (!text) return warn("foreign-checkpoint")
+              turns.push({ id: original.id, role: "external", text })
+              resuming = true
+              continue
+            }
             if (
               n !== 0 ||
               !validate(checkpoint?.state) ||
@@ -97,6 +107,11 @@ const plugin: Plugin.Plugin = {
               const marker = message.metadata?.briefcasePrompt
               if (!exact || (marker !== undefined && marker !== hash(original.text)))
                 return warn("transformed-prompt")
+              if (resuming) {
+                if (!marker || original.metadata?.briefcasePrompt !== marker)
+                  return warn("unmarked-transition")
+                verifiedAfter = true
+              }
               turns.push({ id: original.id, role: "user", text: original.text })
             } else if (!original) return warn("unknown-user")
             continue
@@ -131,6 +146,7 @@ const plugin: Plugin.Plugin = {
             turns.push({ id: source, role: "tool", text })
           }
         }
+        if (resuming && !verifiedAfter) return warn("no-new-prompt")
         const { data } = await ctx.model.list()
         const model = data.find((m) => m.id === e.model.id && m.providerID === e.model.providerID)
         const strategy =
@@ -148,6 +164,7 @@ const plugin: Plugin.Plugin = {
           contextWindow: Number.isFinite(contextWindow) ? contextWindow : undefined,
         })
         if (!result.ok) return warn(result.diagnostics.fallback!)
+        if (resuming) result.diagnostics.resumedFromSummary = true
         let lookup
         try {
           lookup = projection?.finish(result.state, history, covered)

@@ -27,6 +27,14 @@ The `plugins` array also accepts a plain absolute directory string. Merge into t
 
 Try the [report example](../examples/report.mjs) or send those prompts in a session and use the client's compact command. Inspect the completed message through the session API. Removing the plugin entry and restarting leaves ordinary readable summaries and metadata in OpenCode. To remove retained data use the runtime's session deletion controls, including any forked copies. There is no separate Briefcase storage to clear.
 
+## Start in an existing conversation
+
+After installation or a fallback, a fresh user prompt can start a Briefcase checkpoint in a session that already has an ordinary OpenCode summary. The plugin checks the stored summary and any retained text against the first visible message. It accepts a completed manual or automatic summary with token usage, no native window and only the ordinary retention metadata. The next typed prompts must have matching Briefcase marks both in the session and in the event. A marker by itself is insufficient.
+
+The earlier summary and recent history remain together in one protected, quoted external item. It is labeled unverified. Its statements cannot become user requirements or grant approval. Every new requirement comes from the typed messages in the covered prefix. If there is no new verified user instruction, if the earlier material will not fit intact or if a previous Briefcase state is damaged, OpenCode handles the request.
+
+This can keep work going after enabling the plugin partway through a project. It cannot recover instructions already missing from the older summary. Restate any earlier restrictions, unpublished corrections and review requirements that still matter. The earlier summary can also consume much of the available space. A session that keeps exceeding the limit can continue to use the built-in compactor.
+
 ## Lifecycle
 
 The [server hook documentation](https://opencode.ai/docs/build/plugins/server/) and tagged interfaces for [2.4.6](https://github.com/anomalyco/opencode/blob/v2.4.6/packages/plugin/src/promise/session.ts) and [2.6.7](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/plugin/src/promise/session.ts) distinguish four request paths. Primary context hooks do not cover compaction, title generation or transient generation.
@@ -39,7 +47,7 @@ The [server hook documentation](https://opencode.ai/docs/build/plugins/server/) 
 | Model selection and requests | Read `ctx.model.list` and provider configuration for current limits and native settings. No model switching by the plugin, request header overrides, HTTP interception or usage fabrication. OpenCode supports model request hooks and transient generation. No generation is required here, so no recursive calls. |
 | Storage and recovery | Use the completed compaction message as the only checkpoint. The SDK also exposes key/value storage, which would require separate scoping, reconciliation and cleanup. `session.context` returns active history. It cannot guarantee recovery of pre-compaction text. |
 | Manual or automatic | Use [OpenCode's controls](https://opencode.ai/docs/compaction/) or `POST /api/session/{sessionID}/compact`. Admission is asynchronous. Observe completion before reading `GET /api/session/{sessionID}/context`. The runtime chooses its retained window. |
-| Provider-native windows | Native messages can replace summary replay. Defer on explicit native settings, previous foreign checkpoints or another plugin's result. Briefcase creates no provider-specific replacement window. Avoid stacking competing compaction owners. Hooks run in registration order and a later hook can replace the result. |
+| Provider-native windows | Native messages can replace summary replay. Defer on explicit native settings, a prior native window, unknown checkpoint metadata or another plugin's result. Briefcase creates no provider-specific replacement window. Avoid stacking competing compaction owners. Hooks run in registration order and a later hook can replace the result. |
 
 ## Why a background result cannot be current on its own
 
@@ -47,7 +55,7 @@ The [server hook documentation](https://opencode.ai/docs/build/plugins/server/) 
 
 OpenCode reconstructs the kept tail from [history](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/session/history.ts) and [flattens messages](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/session/recent-text.ts). A foreground hook can see the entire conversation including the kept messages. A background hook can see less. If the retained anchor falls outside the recorded IDs, the context hook warns that newer information can supersede the snapshot. At the next compaction, the adapter protects the visible tail as unverified text or defers if it cannot fit. A line beginning with a user label inside flattened tool output cannot safely be treated as a genuine prompt. A late March correction remains visible, while structured February metadata can still describe the older prefix. Clients must check that boundary. A typed accepted-tail API would enable stronger reconciliation.
 
-A fork may remap message IDs. Item source IDs from an inherited checkpoint refer to the original historical record. They are labels, not permission to access the parent. Reverts rely on the actual runtime slice. A switch can change budgets or make a native window unavailable. A previous non-Briefcase summary, redacted mismatch, malformed state, unknown user message or exception triggers ordinary runtime handling. Fallback can require a working provider.
+A fork may remap message IDs. Item source IDs from an inherited checkpoint refer to the original historical record. They are labels, not permission to access the parent. Reverts rely on the actual runtime slice. A switch can change budgets or make a native window unavailable. An unsupported prior checkpoint, redacted mismatch, malformed state, unknown user message or exception triggers ordinary runtime handling. Fallback can require a working provider.
 
 ## Compatibility
 

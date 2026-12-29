@@ -74,6 +74,7 @@ A successful result has `ok`, `state`, `summary` and `diagnostics`. The adapter 
 
 | Fields | Meaning |
 | --- | --- |
+| `resumedFromSummary` | Present and true on a transition from an ordinary model summary after a marked prompt. Earlier summarized content is unverified external history. It never contributes to the active user count. |
 | `tokenMethod`, `inputTokens`, `outputTokens`, `budget`, `reduction` | Estimated turn-text input plus previous rendered summary, rendered output, target and fractional change. Excludes stored JSON and external overhead. Negative reduction means expansion. |
 | `activeUserItems`, `preservedUserItems`, `superseded` | Known active spans before and after selection, and superseded items before selection. These cannot measure undiscovered instructions. |
 | `documents`, `review`, `unverifiedTails` | Retained document excerpts, review items and unverified tails. A document may occur several times. |

@@ -368,6 +368,33 @@ try {
     "built-in compaction works after removal",
     checkpoint(await send("compact"))?.summary.includes("local fallback summary"),
   )
+  await start()
+  await prompt("Use March as the new reporting month. Keep the notice private.")
+  const resumesBefore = requests.length
+  const resumed = checkpoint(await send("compact"))
+  const resumedMeta = resumed?.metadata?.briefcase
+  check(
+    "adding the package after ordinary compaction resumes on a verified prompt",
+    requests.length === resumesBefore &&
+      resumedMeta?.diagnostics.resumedFromSummary === true &&
+      validate(resumedMeta.state),
+  )
+  check(
+    "prior summaries remain data and the new correction has user provenance",
+    resumedMeta.state.items.some((i) => i.role === "external" && i.text.includes("local fallback summary")) &&
+      resumedMeta.state.items.every((i) => i.role !== "user" || !i.text.includes("Check totals")) &&
+      resumedMeta.state.items.some((i) => i.role === "user" && i.text.includes("March")),
+  )
+  await prompt("Make the table legible on narrow screens.")
+  const continued = checkpoint(await send("compact"))
+  check(
+    "the following checkpoint keeps one copy of earlier history",
+    continued?.metadata?.briefcase?.state.items.filter(
+      (i) => i.role === "external" && i.text.includes("local fallback summary"),
+    ).length === 1 &&
+      continued.summary.includes("Keep the notice private.") &&
+      continued.summary.includes("narrow screens"),
+  )
   // Opt-in indexing accepts a typed result from one named connector.
   mkdirSync(home + "/catalog")
   copyFileSync(new URL("./catalog.mjs", import.meta.url), home + "/catalog/index.js")
