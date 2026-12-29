@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs"
 import { join } from "node:path"
+import { VisitReader } from "../visits/reader.mjs"
 import { digest } from "../reports/protocol.mjs"
 import { files, request, route, ReadBudget } from "./protocol.mjs"
 
@@ -42,8 +43,9 @@ export function options(state, body, payload, home) {
     )
   payload.max_tokens = 1024
   if (state.reader.remaining) {
-    const tools = body.tools.filter((t) => t.function.name === "read")
-    assert.equal(tools.length, 1)
+    const names = state.arm === "lookup" ? ["briefcase_lookup", "read"] : ["read"]
+    const tools = body.tools.filter((t) => names.includes(t.function.name))
+    assert.deepEqual(tools.map((t) => t.function.name).sort(), names)
     const signature = digest(JSON.stringify(tools).replaceAll(home, "<home>"))
     if (state.toolSchema) assert.equal(state.toolSchema, signature)
     state.toolSchema = signature
@@ -75,7 +77,10 @@ export async function deliver({
   const t = state.task
   const sources = files(t)
   for (const f of sources) writeFileSync(join(home, f.path), f.text)
-  state.reader = new ReadBudget(sources, home)
+  state.reader =
+    t.family === "visits"
+      ? new VisitReader(t, sources, home, state.arm === "lookup")
+      : new ReadBudget(sources, home)
   state.phase = "compose"
   const started = performance.now()
   async function ask(text) {

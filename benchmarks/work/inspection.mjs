@@ -32,7 +32,7 @@ export function inspect(t, answer) {
   ]
   const known = new Set(context.flatMap(numbers))
   const unmatched = Array.from(new Set(numbers(answer).filter((n) => !known.has(n))))
-  const copied = !!body && sources.some((s) => plain(s) === body)
+  const copied = !!body && sources.some((s) => !!s && plain(s) === body)
   const meta = commentary.test(body)
   const residue =
     /<\/?(?:conversation-checkpoint|background-result|tool_call|tool_response|function|tools|system)\b|\b(?:assistant to=|tool_call_id)\b/i.test(

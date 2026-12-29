@@ -28,6 +28,7 @@ import * as filings from "../filing/protocol.mjs"
 import { Desk, permissions } from "../filing/desk.mjs"
 import * as workProtocol from "../work/protocol.mjs"
 import * as workSession from "../work/session.mjs"
+import { lookup } from "../visits/assignments.mjs"
 import { expose, probe } from "../work/notice.mjs"
 import { extra, openFiles, recheck, assignment } from "./controls.mjs"
 const { values } = parseArgs({
@@ -94,6 +95,7 @@ const study = protocols.get(corpus) ?? originalProtocol
 const external = !!corpus
 const filing = study === filings
 const work = study === workProtocol
+const visits = work && values.work === "visits"
 const sheets = study === books
 const papers = study === articles
 const multiple = work || sheets || study === vintages
@@ -120,11 +122,13 @@ function getTasks() {
 }
 const tasks = getTasks()
 const chosen = values.placement ? placement.tasks : values.pilot ? [pilot] : tasks
-const allowed = values.placement
-  ? placement.arms
-  : study === vintages && values.arm === "columns"
-    ? [...arms, "columns"]
-    : arms
+const allowed = visits
+  ? [...arms, "lookup"]
+  : values.placement
+    ? placement.arms
+    : study === vintages && values.arm === "columns"
+      ? [...arms, "columns"]
+      : arms
 const methods = values.arm ? [values.arm] : allowed
 assert.ok(methods.every((a) => allowed.includes(a)))
 if (methods.includes("rc1")) assert.ok(values.rc1, "Pass the rc.1 tarball with --rc1")
@@ -253,7 +257,9 @@ const proxy = createServer(async (req, res) => {
       usage = { prompt_tokens: 500, completion_tokens: 16, total_tokens: 516 }
     if (state.phase === "prefix" || state.phase === "review") {
       if (state.turn === 2 && state.reads < state.files.length) {
-        const tool = body.tools.find((t) => t.function.name === "read")
+        const file = state.files[state.reads]
+        const name = file.connector ?? "read"
+        const tool = body.tools.find((t) => t.function.name === name)
         assert.ok(tool)
         state.reads++
         state.totalReads++
@@ -265,8 +271,14 @@ const proxy = createServer(async (req, res) => {
               id: "copy" + state.totalReads,
               type: "function",
               function: {
-                name: "read",
-                arguments: JSON.stringify({ path: state.files[state.reads - 1].path }),
+                name,
+                arguments: JSON.stringify(
+                  file.connector
+                    ? state.arm === "clean"
+                      ? { venue: state.task.venue }
+                      : {}
+                    : { path: file.path },
+                ),
               },
             },
           ],
@@ -279,6 +291,17 @@ const proxy = createServer(async (req, res) => {
           assert.equal(results.length, state.files.length)
           for (const [index, result] of results.entries()) {
             const current = state.files[index]
+            if (current.connector) {
+              const text =
+                typeof result.content === "string"
+                  ? result.content
+                  : result.content.map((p) => p.text).join("")
+              assert.ok(
+                visits && text === current.text,
+                "Incomplete export, got " + text.length + " vs " + current.text.length,
+              )
+              continue
+            }
             assert.ok(JSON.stringify(result).includes(current.path), "File not delivered")
             if (external) {
               const evidence = JSON.stringify(result)
@@ -385,10 +408,26 @@ async function start(arm, baseURL) {
             : arm === "recheck"
               ? [directory, { package: home + "/controls", options: { method: arm } }]
               : [{ package: home + "/controls", options: { method: arm, filing, work } }]
+  if (visits) {
+    if (arm === "lookup") plugins.splice(0, plugins.length, { package: directory, options: { lookup } })
+    plugins.unshift(home + "/visits")
+  }
   const config = {
     plugins,
     ...(work
-      ? { permissions: workProtocol.permissions, ...workSession.settings(arm) }
+      ? {
+          permissions: visits
+            ? [
+                ...workProtocol.permissions,
+                ...[lookup.tool, "briefcase_lookup"].map((action) => ({
+                  action,
+                  resource: "*",
+                  effect: "allow",
+                })),
+              ]
+            : workProtocol.permissions,
+          ...workSession.settings(arm),
+        }
       : filing
         ? { permissions }
         : {}),
@@ -474,7 +513,7 @@ async function trial(arm, t, i) {
     state = { arm, task: t, history, files, phase: "prefix", turn: 0, reads: 0, totalReads, calls }
     for (const f of files) {
       assert.match(f.path, /^[a-z0-9-]+\.txt$/)
-      writeFileSync(join(home, f.path), f.text)
+      if (!f.connector) writeFileSync(join(home, f.path), f.text)
     }
     for (const [i, [text]] of history.entries()) {
       state.turn = i
@@ -509,9 +548,14 @@ async function trial(arm, t, i) {
     } else {
       assert.equal(
         !!checkpoint.metadata?.briefcase,
-        ["briefcase", "columns", "recheck", "previous", "rc1"].includes(arm),
+        ["briefcase", "columns", "recheck", "previous", "rc1", "lookup"].includes(arm),
       )
       if (arm === "rc1") assert.equal(checkpoint.metadata.briefcase.state.version, 1)
+      if (visits) {
+        const index = checkpoint.metadata?.briefcase?.lookup
+        assert.equal(!!index, arm === "lookup")
+        state.indexBytes = index ? Buffer.byteLength(JSON.stringify(index)) : 0
+      }
       if (target !== undefined)
         assert.equal(
           checkpoint.metadata.briefcase.diagnostics.budget,
@@ -581,6 +625,7 @@ async function trial(arm, t, i) {
       if (state.probe)
         return { ...submission, diagnostic: values.notice, exposedDigest: digest(state.probe.after) }
       if (values.presentation) return { ...submission, presentation: values.presentation }
+      if (visits) return { ...submission, indexBytes: state.indexBytes }
       return submission
     }
     if (filing) {
@@ -692,6 +737,15 @@ try {
     home + "/controls/package.json",
     JSON.stringify({ name: "matched-controls", type: "module", exports: { ".": "./index.js" } }),
   )
+  if (visits) {
+    mkdirSync(home + "/visits")
+    copyFileSync(new URL("../visits/export.mjs", import.meta.url), home + "/visits/index.js")
+    copyFileSync(new URL("../visits/observations.json", import.meta.url), home + "/visits/observations.json")
+    writeFileSync(
+      home + "/visits/package.json",
+      JSON.stringify({ name: "visits-export", type: "module", exports: { ".": "./index.js" } }),
+    )
+  }
   for (const arm of methods) {
     if (batch.every((t) => existsSync(join(out, t.id + "-" + arm + ".json")))) continue
     await start(arm, baseURL)

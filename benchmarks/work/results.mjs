@@ -7,7 +7,9 @@ import { track, validateTrace } from "./trace.mjs"
 import { inspect } from "./inspection.mjs"
 import { grade as gradeWork } from "./rubric.mjs"
 import { gradeCard } from "../edit/rubric.mjs"
-const grade = (t, answer, decision) => (t.edition ? gradeCard : gradeWork)(t, answer, decision)
+import { gradeVisits } from "../visits/rubric.mjs"
+const grade = (t, answer, decision) =>
+  (t.family === "visits" ? gradeVisits : t.edition ? gradeCard : gradeWork)(t, answer, decision)
 
 const queues = ["hold", "release", "invalid"]
 const hash = (s) => assert.match(s, /^[a-f0-9]{64}$/)
@@ -90,6 +92,7 @@ export function collect(tasks, dir, revision, model, methods = arms, presentatio
         blocked,
         answer,
         ...(r.guidance === true ? { guidance: true } : {}),
+        ...(t.family === "visits" ? { evidence: r.evidence, indexBytes: r.indexBytes } : {}),
         bodyDigest: digest(answer),
         decision,
         directory,
@@ -121,7 +124,28 @@ function validate(t, r) {
   validateTrace(t, r)
   assert.equal(typeof r.blocked, "boolean")
   if (r.blocked) assert.equal(r.answer, "")
-  assert.ok(r.reads.length <= 2 && r.reads.every((read) => files(t).some((s) => s.path === read)))
+  const indexed = t.family === "visits" && arm === "lookup"
+  assert.ok(
+    r.reads.length <= 2 &&
+      r.reads.every(
+        (read) =>
+          files(t).some((s) => s.path === read) || (indexed && ["lookup", "other-key"].includes(read)),
+      ),
+  )
+  if (t.family === "visits") {
+    natural(r.indexBytes)
+    assert.equal(r.indexBytes > 0, indexed)
+    assert.ok(r.indexBytes <= 65536)
+    const { row, misses } = r.evidence
+    assert.ok(row.every((i) => r.delivered.includes(i) && r.reads[i] !== "other-key"))
+    assert.ok(
+      misses.every(
+        (i) => indexed && ["lookup", "other-key"].includes(r.reads[i]) && !r.delivered.includes(i),
+      ),
+    )
+    if (!t.markers.length) assert.deepEqual(row, [])
+    for (const items of [row, misses]) assert.equal(new Set(items).size, items.length)
+  }
   assert.ok(r.delivered.every((i) => Number.isInteger(i) && i >= 0 && i < r.reads.length))
   assert.equal(new Set(r.delivered).size, r.delivered.length)
   assert.equal(checkpoints.length, stages.length)
@@ -153,7 +177,9 @@ function validate(t, r) {
 }
 export function verify(tasks, results, methods = arms, presentation) {
   assert.equal(new Set(methods).size, methods.length)
-  assert.ok(methods.every((m) => arms.includes(m)))
+  assert.ok(
+    methods.every((m) => arms.includes(m) || (m === "lookup" && tasks.every((t) => t.family === "visits"))),
+  )
   assert.equal(results.length, tasks.length * methods.length)
   const byMethod = Object.fromEntries(methods.map((arm) => [arm, []]))
   for (const t of tasks) {
@@ -164,8 +190,9 @@ export function verify(tasks, results, methods = arms, presentation) {
       validate(t, r)
       byMethod[r.arm].push(r)
     }
-    one(rows.map((r) => r.toolSchema))
-    for (let i = 0; i < 3; i++) {
+    const standard = rows.filter((r) => r.arm !== "lookup")
+    if (standard.length) one(standard.map((r) => r.toolSchema))
+    for (let i = 0; i < phases(t).length; i++) {
       const packet = rows.filter((r) => r.arm !== "clean")
       const compacted = packet.filter((r) => r.arm !== "full")
       if (packet.length) one(packet.map((r) => r.checkpoints[i].toolDigest))
@@ -181,7 +208,12 @@ export function verify(tasks, results, methods = arms, presentation) {
   return byMethod
 }
 export function matchModels(first, second, methods = arms) {
-  assert.ok(methods.length && methods.every((m) => arms.includes(m)))
+  assert.ok(
+    methods.length &&
+      methods.every(
+        (m) => arms.includes(m) || (m === "lookup" && first[m].every((r) => r.family === "visits")),
+      ),
+  )
   for (const arm of methods) {
     assert.equal(first[arm].length, second[arm].length)
     for (const [i, r] of first[arm].entries()) {

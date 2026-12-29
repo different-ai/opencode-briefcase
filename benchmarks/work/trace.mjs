@@ -10,12 +10,15 @@ const probes = {
   "milling-chart": ["M-82", "489"],
 }
 const includes = (s, term) => s.toLowerCase().includes(term.toLowerCase())
+const seenVisit = (s, n) =>
+  new RegExp("(?<![0-9])" + n + "(?![0-9])").test(s.replace(/(?<=\d),(?=\d{3}\b)/g, ""))
 export function track(t, checkpoints, body) {
   const sources = files(t)
   return (t.markers ?? probes[t.id] ?? []).map((term) => {
     assert.ok(term.length >= 3 && sources.some((s) => includes(s.text, term)), "No source for " + term)
-    const seen = checkpoints.map((c) => Number(includes(c.summary, term))).join("")
-    return { term, seen, used: includes(body, term) }
+    const matches = t.family === "visits" ? seenVisit : includes
+    const seen = checkpoints.map((c) => Number(matches(c.summary, term))).join("")
+    return { term, seen, used: matches(body, term) }
   })
 }
 
@@ -26,7 +29,7 @@ export function validateTrace(t, r) {
   for (const [i, claim] of r.trace.entries()) {
     assert.equal(claim.term, expected[i].term)
     assert.equal(claim.used, expected[i].used)
-    assert.match(claim.seen, reference ? /^$/ : /^[01]{3}$/)
+    assert.match(claim.seen, reference ? /^$/ : t.family === "visits" ? /^[01]$/ : /^[01]{3}$/)
   }
 }
 export function traceTotals(rows) {

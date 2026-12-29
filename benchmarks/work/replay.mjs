@@ -19,10 +19,12 @@ export function history(task) {
           turns.push({
             role: "tool",
             id: "copy" + ++reads,
-            text: [
-              "Read file " + file.path + ", lines 1-" + lines.length,
-              ...lines.map((s, j) => j + 1 + ": " + s),
-            ].join("\n"),
+            text: file.connector
+              ? file.text
+              : [
+                  "Read file " + file.path + ", lines 1-" + lines.length,
+                  ...lines.map((s, j) => j + 1 + ": " + s),
+                ].join("\n"),
           })
         }
       return [...turns, turn("assistant", reply)]
