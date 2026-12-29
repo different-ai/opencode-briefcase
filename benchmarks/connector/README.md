@@ -43,3 +43,23 @@ for split in dev test; do
   node benchmarks/connector/score.mjs "$split" "$d" > "$d/$split-after.json"
 done
 ```
+
+## Results for the first record sampler
+
+[Before](https://github.com/different-ai/opencode-briefcase/tree/b7ebdea) and [after](https://github.com/different-ai/opencode-briefcase/tree/b5606a7) using the [fixed scorer](https://github.com/different-ai/opencode-briefcase/blob/e85dba6/benchmarks/connector/score.mjs). The development feed went from 0/82 records together to 82/82 with a known question and 10/82 with a late one at 1,200 estimated tokens. Allowing disconnected fields, the old engine covered 13/82 in both conditions. A late question could therefore lose scattered clues even as whole-record support improved.
+
+Here is the separate 595-lookup panel. The old engine retained zero complete target records in every cell. In the new engine all same-item hits also contained the complete original object.
+
+| Target | Old, fields anywhere, known | New, together, known | Old, fields anywhere, late | New, together, late |
+| ---: | ---: | ---: | ---: | ---: |
+| 512 | 32/595 | 595/595 | 7/595 | 14/595 |
+| 1,200 | 36/595 | 595/595 | 27/595 | 41/595 |
+| 2,400 | 36/595 | 595/595 | 27/595 | 86/595 |
+
+| Feed at 1,200 | Known | Late | Median core time before → after | 95th percentile before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Earthquakes | 64/64 | 5/64 | 1.34 → 5.45 ms | 1.76 → 17.49 ms |
+| Rates | 195/195 | 10/195 | 0.97 → 3.27 ms | 1.48 → 4.11 ms |
+| Solar | 336/336 | 26/336 | 0.81 → 1.56 ms | 1.18 → 1.96 ms |
+
+For the three repeated rate labels, the early requests retained both observations in all three cases. No late request retained both. Across the 595 known requests at 1,200 estimated tokens, rendered output grew from 2,127,504 to 2,794,714 bytes. These are UTF-8 sizes, not tokenizer results. Timings are one pass on an M4 Max under concurrent local inference load. The [raw summaries](results) include zero-based failed lookup indices in first-seen order. The repeated rows share only three response packets and the wording names the exact lookup value. Broad questions, abbreviations, later changes of mind and actual use by a writer may behave very differently.

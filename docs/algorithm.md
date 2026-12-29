@@ -38,6 +38,12 @@ A clearly identified historical description can be retired when the user replace
 
 [Distribution rules](../src/core/distribution.ts) handle a narrow case. A request to hold a named item for personal review withdraws an earlier matching first-person release statement. In the opposite direction, changing a personal review hold requires an explicit change of the previous distribution decision and an adjacent, unconditional user statement naming the same item. An immediately linked `Do not release it` can move to history with that hold. Bare approval, a change of task, an unrelated item, conditional language and a third-party gate do not satisfy that rule. The plugin neither sends anything nor grants a capability. Verify permission at the point of action, including all later instructions.
 
+## Reading structured responses
+
+A connector can return hundreds of objects on a single line. Splitting that line at arbitrary properties separated dates from amounts and truncated later rows. The [record sampler](../src/core/records.ts) checks JSON syntax and walks the original string, tracking quoting, escapes and nesting. It retains entire objects as candidates without converting their numbers. A named record can receive a relevance score even when it occurs near the end. Source labels stay attached. A JSON field can never become a user instruction.
+
+This path handles valid single-line arrays of objects or one recognized collection in a shallow envelope. It operates on large lines up to 1 MiB, up to 32 envelope fields, 4,096 records and 2,048 code units per record, with a depth guard. It falls back to the ordinary excerpt path for ambiguous or unsupported forms. The diagnostic `recordCollections` counts recognized packets, without including their contents. Rows can still be omitted. In particular, a later question cannot recover a discarded object from a partial summary alone. See the [known versus late lookup experiment](../benchmarks/connector/README.md).
+
 ## Selecting evidence
 
 - **Deduplication.** For a recognized OpenCode read, attach a digest of the visible result to its heading. Collapse identical consecutive versions of the same path and line range. Looking at another page does not invalidate this range. Keep changes and a return to an earlier version. Reprocess a repeated read from a previous checkpoint so that a new question can recover a previously omitted row. Equal values from two named files keep their own attribution. Unstructured tools can lose independent corroboration when identical excerpts collapse.
