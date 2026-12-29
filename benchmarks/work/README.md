@@ -102,6 +102,10 @@ node benchmarks/work/blind.mjs packet test - all qwen.jsonl granite.jsonl > pack
 
 The review is a local model's opinion of correction effort, with a forced label and no human validation. It may reward fluent but unsupported prose. It is never a substitute for checking the numbers, accepted revisions and approval decision.
 
+## Check the rendered text
+
+Use `node benchmarks/work/replay.mjs dev` after building. The [replay](replay.mjs) uses the real source packets with deterministic message aliases. Provide one or more result directories after the split to compare with actual OpenCode Briefcase checkpoints. The [regression test](../../tests/replay.test.mjs) verifies the fingerprints of all 90 renderings from the [selected version](../../docs/selection.md). This tests the deterministic checkpoint representation only. It cannot measure how a model uses the result.
+
 ## Review an individual error
 
 Use the following commands after exporting rows. `report` accepts one complete model. `audit` accepts one or two and checks the match before aggregation. Neither changes any grade.

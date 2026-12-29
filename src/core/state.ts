@@ -54,6 +54,8 @@ export interface Options {
   targetTokens?: number
   contextWindow?: number
   compareCells?: boolean
+  /** Experimental grouping of related clauses and review of explicitly replaced files. */
+  grouped?: boolean
   /** Optional semantic ranking of existing excerpts only. Cannot add claims or demote protected items. */
   relevance?: (item: Readonly<Item>) => number
 }

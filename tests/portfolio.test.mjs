@@ -121,6 +121,7 @@ test("avoid dropping frequent matches when the user requests every occurrence", 
   }
 })
 
+const experimental = (turns, options) => compact(turns, { ...options, grouped: true })
 test("group nearby clauses by their real message and preserve validation and exact bytes", () => {
   const history = [
     user("intro", "Draft the alert. Keep the title. Do not name the client."),
@@ -130,17 +131,17 @@ test("group nearby clauses by their real message and preserve validation and exa
     user("revision", "Use the revised bulletin. Retain the signatory. Cite C-1."),
     user("decision", "Hold the alert for my review. Do not release it."),
   ]
-  const result = compact(history)
+  const result = experimental(history)
   assert.equal(result.state.grouped, true)
   assert.equal(result.summary.split("\n").filter((line) => line.includes("[intro")).length, 1)
   assert.ok(result.summary.indexOf("Keep the title.") < result.summary.indexOf("Cite C-1."))
   assert.ok(result.summary.includes("Do not release it."))
   assert.equal(estimate(result.summary), result.diagnostics.outputTokens)
   assert.ok(!validate({ ...result.state, grouped: undefined }))
-  const retry = compact([user("end", "Add a contact name.")], { previous: result.state })
+  const retry = experimental([user("end", "Add a contact name.")], { previous: result.state })
   assert.ok(retry.ok && validate(retry.state))
   for (const budget of [100, 160, 190, 230, 307, 400]) {
-    const x = compact(history, { targetTokens: budget })
+    const x = experimental(history, { targetTokens: budget })
     if (x.ok) {
       assert.ok(x.diagnostics.outputTokens <= budget)
       assert.equal(x.diagnostics.outputTokens, estimate(x.summary))
@@ -149,12 +150,12 @@ test("group nearby clauses by their real message and preserve validation and exa
   }
 })
 test("recognize affirmative file supersession, including the prior checkpoint, without dropping old details", () => {
-  const before = compact([
+  const before = experimental([
     user("from", "Prepare an update."),
     read("d", "memo.txt", ["Title to retain", "Obsolete count 129"]),
     read("e", "unrelated.txt", ["Same count 129"]),
   ])
-  const r = compact(
+  const r = experimental(
     [user("new", "signed.pdf supersedes memo.txt for counts."), read("f", "signed.pdf", ["Count 130"])],
     { previous: before.state },
   )
@@ -171,7 +172,7 @@ test("a hypothetical, negative or third-party supersession never changes file au
     ["tool", "It supersedes cost.csv."],
     ["assistant", "It supersedes cost.csv for figures."],
   ]) {
-    const r = compact([
+    const r = experimental([
       user("q", "Check the invoice."),
       read("one", "cost.csv", ["USD 1.55"]),
       { role, id: "comment", text },
@@ -180,11 +181,35 @@ test("a hypothetical, negative or third-party supersession never changes file au
   }
 })
 test("an ambiguous basename does not retire one of two different sources", () => {
-  const r = compact([
+  const r = experimental([
     user("q", "Draft a letter."),
     read("a", "north/old.txt", ["A"]),
     read("b", "south/old.txt", ["B"]),
     user("update", "It supersedes old.txt for figures."),
   ])
   assert.ok(r.state.items.every((i) => i.status === "active"))
+})
+
+test("the selected multi-file default keeps the kind of each clause on its own line", () => {
+  const history = [
+    user("start", "Prepare the bulletin. Never include trial figures."),
+    read("old", "source.txt", ["Retain the public title", "Forecast 12.5"]),
+    read("extra", "constraints.txt", ["Separate memo"]),
+    user("change", "signed.txt supersedes source.txt for figures."),
+    read("new", "signed.txt", ["Forecast 17.5"]),
+  ]
+  const result = compact(history)
+  assert.ok(result.ok)
+  assert.equal(result.state.grouped, undefined)
+  assert.equal(result.summary.split("\n").filter((line) => line.startsWith("- [start · ")).length, 2)
+  assert.match(result.summary, /start · prohibition\] "Never include trial figures\."/)
+  assert.ok(result.state.items.filter((i) => i.source === "old").every((i) => i.status === "active"))
+  assert.deepEqual(compact(history, { grouped: false }).state, result.state)
+  const preview = compact(history, { grouped: true })
+  assert.ok(preview.state.grouped)
+  assert.ok(preview.state.items.some((i) => i.source === "old" && i.status === "review"))
+  const restored = compact([user("next", "Add a line about delivery.")], { previous: preview.state })
+  assert.ok(restored.ok && validate(restored.state))
+  assert.equal(restored.state.grouped, undefined)
+  assert.match(restored.summary, /Retain the public title/)
 })

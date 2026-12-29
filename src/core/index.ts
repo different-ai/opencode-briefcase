@@ -185,7 +185,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     if (t.role !== "user") continue
     const parts = extract(t, focus, diagnostics)
     if (plan.length + parts.length > 4096) return fail("overflow")
-    for (const item of parts) if (item.role === "user") reconcile(plan, { ...item })
+    for (const item of parts) if (item.role === "user") reconcile(plan, { ...item }, options.grouped === true)
     prompts.set(t.id, parts)
   }
   for (const item of plan)
@@ -267,7 +267,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
         if (excerpts.size === 4096) excerpts.clear()
         excerpts.add(item.text)
       }
-      reconcile(items, item)
+      reconcile(items, item, options.grouped === true)
     }
     if (items.length > 4096) {
       // Keep space for late turns and keep every user item until reconciliation
@@ -306,7 +306,10 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   }
   items = sampleLists(items, diagnostics)
   const grouped =
-    new Set(items.filter((i) => i.readDigest).map((i) => readPath(i.text))).size >= 3 ? true : undefined
+    options.grouped === true &&
+    new Set(items.filter((i) => i.readDigest).map((i) => readPath(i.text))).size >= 3
+      ? true
+      : undefined
   const protectedItems = items.filter(protectedItem)
   diagnostics.activeUserItems = protectedItems.filter((i) => i.role === "user").length
   diagnostics.unverifiedTails = items.filter((i) => i.role === "tail").length

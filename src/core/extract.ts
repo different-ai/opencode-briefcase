@@ -200,7 +200,7 @@ function reviewFile(items: Item[], incoming: Item) {
   }
 }
 
-export function reconcile(items: Item[], incoming: Item) {
+export function reconcile(items: Item[], incoming: Item, grouped = false) {
   if (incoming.role === "user") {
     for (const old of items) {
       if (old.role !== "user" || old.status !== "active") continue
@@ -214,7 +214,7 @@ export function reconcile(items: Item[], incoming: Item) {
     }
     reconcileDistribution(items, incoming)
     retireDescription(items, incoming)
-    reviewFile(items, incoming)
+    if (grouped) reviewFile(items, incoming)
     const change = incoming.kind === "correction" ? replacement(incoming) : undefined
     if (change) {
       const candidates = items.filter((i) => {

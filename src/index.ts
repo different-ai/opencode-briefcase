@@ -28,7 +28,7 @@ function coveredByCheckpoint(meta: Record<string, unknown> | undefined) {
 const plugin: Plugin.Plugin = {
   id: "opencode-briefcase",
   async setup(ctx) {
-    const { targetTokens, reinforce, debug, compareCells } = ctx.options
+    const { targetTokens, reinforce, debug, compareCells, grouped } = ctx.options
     const warn = (reason: string) => {
       if (debug === true) console.warn(JSON.stringify({ briefcase: { version: 1, fallback: reason } }))
     }
@@ -39,12 +39,14 @@ const plugin: Plugin.Plugin = {
       const first = e.messages[0]
       const caution = first?.metadata?.briefcase && !coveredByCheckpoint(first.metadata)
       const report =
-        (first?.metadata?.briefcase as Checkpoint | undefined)?.state?.grouped === true && reinforce !== false
+        (first?.metadata?.briefcase as Checkpoint | undefined)?.state?.grouped === true &&
+        grouped === true &&
+        reinforce === true
       const text = caution
         ? tailWarning
         : report
           ? writingReminder
-          : reinforce === true
+          : reinforce === true && grouped !== true
             ? reminder
             : undefined
       if (text) e.system.push({ type: "text", text })
@@ -144,6 +146,7 @@ const plugin: Plugin.Plugin = {
           previous,
           targetTokens,
           compareCells: compareCells === true,
+          grouped: grouped === true,
           contextWindow: Number.isFinite(contextWindow) ? contextWindow : undefined,
         })
         if (!result.ok) return warn(result.diagnostics.fallback!)

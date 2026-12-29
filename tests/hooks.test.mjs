@@ -234,7 +234,7 @@ test("the optional cell comparison survives a restart and is removed on opt-out"
 
 test("a multi-document restart gets one stable writing reminder and supports an explicit opt-out", async () => {
   const row = user("msg", "Prepare the board report. Keep the length short.")
-  const h = await hooks(() => [row])
+  const h = await hooks(() => [row], { grouped: true, reinforce: true })
   const e = event(row)
   for (const name of ["dates", "audience", "plan"])
     e.messages.push({
@@ -257,7 +257,7 @@ test("a multi-document restart gets one stable writing reminder and supports an 
   assert.equal(delivered.system.length, 1)
   assert.match(delivered.system[0].text, /reader/i)
   assert.ok(!delivered.system[0].text.includes("board report"))
-  const disabled = await hooks(() => [row], { reinforce: false })
+  const disabled = await hooks(() => [row], { grouped: true, reinforce: false })
   const muted = { messages: delivered.messages, system: [] }
   await disabled.context(muted)
   assert.equal(muted.system.length, 0)
@@ -271,4 +271,11 @@ test("a multi-document restart gets one stable writing reminder and supports an 
   await h.context(caution)
   assert.equal(caution.system.length, 1)
   assert.ok(!caution.system[0].text.match(/reader/i))
+})
+
+test("reopening an experimental checkpoint leaves the default system prompt unchanged", async () => {
+  const h = await hooks(() => [])
+  const e = { messages: [{ metadata: { briefcase: { state: { grouped: true } } } }], system: [] }
+  await h.context(e)
+  assert.deepEqual(e.system, [])
 })
