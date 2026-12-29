@@ -1,0 +1,61 @@
+# What to keep when work changes
+
+Reviewed 29 December 2026. These are design decisions and experiments, with an emphasis on evidence that could change a user's choice of compactor. A result in another model, application or study is evidence for trying something here. It cannot establish a Briefcase benefit.
+
+## Start with the errors users would have to fix
+
+A passenger notice needs the new pier **and** the old accessible booking number. A finance chart needs a calculation on the revised workbook. An email needs a real approval decision. A single passage labeled "latest" cannot solve all three.
+
+| Failure seen in development | Plausible mechanism | Intervention worth testing | What would count against it |
+| --- | --- | --- | --- |
+| A new phone number appeared after the real one disappeared. | Two long, repetitive registers displaced a short proof. | Sample categorical lists, retain exceptional rows and keep small documents in the budget. | Lost lookup rows, wrong contact or excess omissions on a complete-list request. |
+| The correct pier was visible, yet the writer chose the old one. | Current and obsolete statements compete during generation. | Isolate superseded material, leaving unchanged clauses and any requested history accessible. | Less accurate original wording, comparisons or archive requests. |
+| A table reported gross quantities as net. | The writer copied a salient column and skipped a required operation. | Bind the operator to exact column names and source rows. Check operands and results separately. | An inferred operation the user never requested, ambiguous headers, stale operands or worse finished tables. |
+| A proposed appointment became a booking. | A model made an unsupported state transition. | Preserve proposed, verified, awaiting approval and superseded states. Retain the original instruction even if classification is uncertain. | Premature releases or loss of an independent review condition. |
+| The writer emitted tool markup along with the copy. | A checkpoint can become a model of the output to imitate. | Test a smaller direct brief and separate context markers from the requested document. | Lower accuracy on multi-source claims or unclear attribution. |
+| The model held every draft, including approved work. | General caution can hide missed changes to routing. | Evaluate holds **and** releases in equal numbers, with one recorded decision for each submission. | An increase in premature releases, even when the aggregate improves. |
+
+## Practices with evidence behind them
+
+### Preserve small user requirements independently
+
+[Lost in Context Compaction](https://arxiv.org/abs/2608.11242) tested side constraints across conversation, tools and research. In the reported controlled inbox experiment, 30 of 100 continuations deleted mail without the required approval. The authors report substantially higher summary retention from independent extraction. A correct summary still leaves the next action up to the model. This is why we track three different things in [the finished-work test](../benchmarks/work/design.md) — literal source survival, adherence in the saved artifact and the chosen queue.
+
+A visible user role can include scaffolding. The [local compaction path in Codex](https://github.com/openai/codex/blob/cfbdbdcc4a6308425c91e70d30fca332f1bdd530/codex-rs/core/src/compact.rs#L651-L825) distinguishes user submissions, injected messages and summaries, and budgets retained messages. OpenCode supplies different primitives. Briefcase checks the original session type, ID and visible text before accepting user provenance. It never treats a document's distribution instructions as an independent authorization.
+
+### Separate the old answer from the current answer
+
+[When Retrieval Is Not Enough](https://arxiv.org/abs/2610.36308) describes a controlled comparison in which adding an obsolete competing statement at equal evidence size reduced accuracy even though the newest fact remained present. [Deterministic memory conflict resolution](https://arxiv.org/abs/2606.01435) separates semantic candidate selection from executing an explicit freshness rule. Its benchmark supplies serial numbers with a defined order. Most office work has weaker evidence of which fact controls. A newer file can be an unapproved draft. A current report can ask for two historical vintages.
+
+[Concord](https://arxiv.org/abs/2610.05281) links tool observations to mutable sources and compares policies for stale evidence after edits. [Applicability boundaries](https://arxiv.org/abs/2612.38409) show why a blanket update can harm unaffected cases. For Briefcase a changed read at one path is a reason to review prior work. An explicit change to one column cannot cancel another requirement. Supersession must retain its scope and the exact supporting user turn. Keep a usable way to request the earlier version, or say when it cannot be recovered.
+
+### Prune repeated observations before adding another model
+
+[The Complexity Trap](https://arxiv.org/abs/2508.21433) found that masking older tool observations could be competitive with generated summaries in software tasks. [Benchmarks Are Surprisingly Compaction-Friendly](https://arxiv.org/abs/2610.31778) tested OpenCode on long-horizon benchmarks and found no general advantage over ordinary self-summarization. Many of those agents can recover progress from disk. An interview correction can exist in just one message. We include a [real pruning control](../benchmarks/matched/controls.mjs), full history and unmodified OpenCode under the same tool limits.
+
+[Lost in the Middle](https://arxiv.org/abs/2307.03172) reports sensitivity to evidence position. [Multi-turn unreliability](https://arxiv.org/abs/2505.06120) also implicates early assumptions. Grouping the user text into paragraphs might help readability yet remove helpful labels. [AdaCoM](https://arxiv.org/abs/2605.30785) found different fidelity preferences for different agents. Keep per-model outcomes and the simpler alternatives. A longer reminder is a treatment requiring evidence, even if it reads well to a human.
+
+### Make omissions visible and recoverable
+
+[Transparent context compaction](https://arxiv.org/abs/2610.20116) combines verbatim evidence, explicit omission notices and a way to recover content. [You Don't Need Long Context, You Need the Record](https://arxiv.org/abs/2611.39334) distinguishes questions about prior work from completing a task. Access to earlier records helped on a small sample of engineering histories. This motivates explicit file references, precise ranges and clear uncertainty. Reopening a file can return a different version. A reference alone does not restore the original.
+
+[Anthropic's engineering report](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) describes a small working summary, recently accessed files and structured notes. [Deep Agents](https://github.com/langchain-ai/deepagents/blob/6a0cf233a3b00f1855fbe277c9ae8942f771a246/libs/deepagents/deepagents/middleware/summarization.py#L1547-L1628) can offload earlier history to a backend. [Programmatic context management](https://arxiv.org/abs/2608.21690) instead uses a typed workspace and event log. A local plugin that copies the transcript would take on retention, redaction, deletion, workspace and branch isolation duties. Prefer a permission-checked source read. Keep unrecoverable corrections protected during compaction.
+
+### Verify the deliverable and its dependencies
+
+[Program of Thoughts](https://arxiv.org/abs/2211.12588) motivates separating arithmetic from free-text reasoning. An explicit, validated calculation over two documented columns is a narrower intervention than running generated code. An arithmetic check does not determine which period or worksheet is authoritative. [FinWorkBench](https://arxiv.org/abs/2512.13168) and [OfficeQA Pro](https://arxiv.org/abs/2603.08655) illustrate the distinct demands of workbook manipulation and grounding across large document collections. [DELEGATE-52](https://arxiv.org/abs/2604.15597) examines unintended changes during delegated editing. Judge both requested changes and content that should have stayed intact.
+
+[Workbook Time Machine](https://github.com/microsoft/WTM-Bench/tree/83d45ae601f3241ac7246613c67b765e48f93c06) reconstructs human-created workbook artifacts. [WordEval](https://microsoft.github.io/WordEval/) checks saved document properties. Our [chart verifier](../benchmarks/work/workbook.py) independently reopens the generated workbook and checks stored labels, series references and cached points. The model supplied the numbers and caption. A fixed writer provided the chart structure. These are our own exercises and do not represent a score on either external benchmark.
+
+### Protect the cache and the live conversation
+
+[OpenAI's cache guidance](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged) describes the importance of an unchanged prefix. [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing) exposes provider-specific retention controls. [Cache engineering](https://arxiv.org/abs/2610.28577) explores cache state below the layer an OpenCode server plugin can control. Avoid rewriting the entire prompt every turn. Measure input at the first draft, across all tool requests and summaries, and after subtracting observed cached tokens. A local cache hit is not a hosted cost estimate.
+
+[Parallel compaction](https://arxiv.org/abs/2605.23296) addresses the blocking cost of writing a summary. OpenCode already owns [background preparation and replacement](https://opencode.ai/docs/compaction/). [Version 2.7.0](https://github.com/anomalyco/opencode/releases/tag/v2.7.0) also records running jobs and cancels in-flight background summaries on interruption. Keep the plugin a pure function of its input prefix. Never treat calling the hook as evidence that the runtime installed the result.
+
+## How to challenge an apparent improvement
+
+- Match tasks, execution state, model, action allowance and stopping point. [Compact-Bench](https://arxiv.org/abs/2610.31710) and [CompAct-Bench](https://arxiv.org/abs/2611.25673) show why resuming from the same boundary is valuable. Report cases lost despite both successful references. Keep tasks where neither reference worked.
+- Test the explanation. [What Eviction Destroys](https://arxiv.org/abs/2609.08279) restores missing evidence to isolate recoverable errors. Try restoring a source excerpt without an answer, or removing a competing old observation while holding the newest evidence fixed. Such a diagnostic intervention may use knowledge of the task and belongs outside the main comparison.
+- Check repeated instructions across every consecutive compaction. Report actual readers and writers separately from tests of string retention. A correction counter is a proxy for reviewer effort. It does not measure time saved.
+- Lock data and grading criteria before inference. Include negative results and read the actual files. [Prior art](prior-art.md) lists inspected implementations. The [original research notes](research.md) cover additional findings and limitations.

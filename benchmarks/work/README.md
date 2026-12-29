@@ -1,6 +1,6 @@
 # Finished work after three handoffs
 
-The practical question is whether someone using OpenCode gets a better first draft with Briefcase. This study puts the saved document first. It separates missing work, delivery decisions and model limitations from the content of the document. Every organization, stakeholder message and permission is simulated. The two local models never see a scoring rubric.
+The practical question is whether someone using OpenCode gets a better first draft with Briefcase. This study puts the saved document first. It separates missing work, delivery decisions and model limitations from the content of the document. All stakeholder messages and permissions are simulated. Half of the test assignments use facts from public records. No local model sees a scoring rubric.
 
 ## Development protocol
 
@@ -15,6 +15,36 @@ The same local model writes the deliverable and any generated summaries in each 
 Each [rubric](rubric.mjs) has eight substantive checks plus two for presentation, including explicit indicators of audience or tone. The primary score counts the eight substantive checks. A clean handoff requires all ten checks and the correct queue. We also report misses as a count of requirements a reviewer would need to address. These are proxies. They do not estimate minutes, certify factual completeness or replace an editor.
 
 All cases stay in the sample. Instruction and delivery failures count even when the document otherwise reads well. A broken trial setup is repaired separately. Never reroll a disappointing answer. Check source, task, tool and preserved-tail identity before reporting paired results. Use the development cases to select one candidate and freeze the test cases, grading rules and candidate before measuring them.
+
+## Reproduce the matched test
+
+Use the [decision rule](design.md), [assignment sources](sources.md), [frozen panel](https://github.com/different-ai/opencode-briefcase/tree/a49516d/benchmarks/work) and [one solution per assignment](solutions.json) to audit what was scored. The solutions exist for offline tests only. They are absent from the model's working directory. The [development comparison](development.mjs) reads the eight development result files and enforces the published selection order.
+
+Run Node 24 with a clean checkout. The driver packs the built package and installs it into an isolated temporary directory. All six arms run in OpenCode, served by the same loopback adapter. The server needs no account. It must not be exposed on the network. Use a different output directory for each set of weights and build. The generated files include model responses. Do not commit a directory of provider or runtime logs.
+
+1. Install the [OpenCode 2.6.7 executable](https://github.com/anomalyco/opencode/releases/tag/v2.6.7) and [llama.cpp b13667](https://github.com/ggml-org/llama.cpp/releases/tag/b13667). Check the SHA-256 pins for [Qwen3 4B Instruct 2507](../matched/README.md#reproduce-locally) and [Granite 4.0 Micro](../independent.md#reproduction). Use the Q4_K_M versions. This study uses a 40,960 token window.
+2. Build once with `npm ci --ignore-scripts && npm run build`. Set `BINARY` to the absolute path of the OpenCode executable. Set `ALIAS` to `qwen-local` and `WEIGHTS` to the matching GGUF file. In a separate terminal start the following command.
+
+```sh
+llama-server -m "$WEIGHTS" -a "$ALIAS" --host 127.0.0.1 --port 48651 \
+  -np 1 -c 40960 --cache-ram 0 --temp 0 --seed 17 --jinja --no-webui -ngl 99
+```
+
+3. Run the following block from the repository root in Bash. Start with a new directory. Use `--work pilot` with an isolated output folder for a one-case development check. Keep the test run separate. Within each pair the model receives both histories for one condition before drafting either document. One server slot stays warm across successive pairs.
+
+```sh
+set -eu
+OUT="$(mktemp -d)"
+for ((start=0;start<24;start+=2)); do
+  node benchmarks/matched/run.mjs --work test --binary "$BINARY" \
+    --model "$ALIAS" --out "$OUT" --batch "$start:$((start+2))"
+done
+node benchmarks/work/score.mjs collect test "$OUT" "$(git rev-parse HEAD)" "$ALIAS" > "$ALIAS.jsonl"
+```
+
+4. Stop that local server and repeat with `ALIAS=granite-local` and the corresponding model file. Keep all other settings fixed. Compare the results with `node benchmarks/work/score.mjs compare test qwen-local.jsonl granite-local.jsonl`. Use the separate server below for the 9B replication with `ALIAS=nine-local`. Its results do not enter the primary two-model comparison.
+
+The driver allows one explicit condition such as `--arm opencode`. Pass the method as the last argument to `collect` for a single-condition run. A rerun skips complete rows. Never mix revisions in one folder. Preserve prior results and disclose any interrupted requests before resuming. Byte-identical completions are not guaranteed across devices, even with fixed decoding. Prefix caching, generated system strings and local contention affect latency and can affect completions. Read all observed time and cache results as descriptive.
 
 ## Auditing the saved work
 
@@ -71,3 +101,16 @@ node benchmarks/work/blind.mjs packet test - all qwen.jsonl granite.jsonl > pack
 ```
 
 The review is a local model's opinion of correction effort, with a forced label and no human validation. It may reward fluent but unsupported prose. It is never a substitute for checking the numbers, accepted revisions and approval decision.
+
+## Review an individual error
+
+Use the following commands after exporting rows. `report` accepts one complete model. `audit` accepts one or two and checks the match before aggregation. Neither changes any grade.
+
+```sh
+node benchmarks/work/score.mjs report test nine-local.jsonl
+node benchmarks/work/score.mjs audit test qwen-local.jsonl granite-local.jsonl
+```
+
+The audit names assignments for each method where the full history or clean reference succeeded and the compressed continuation failed. It also lists pairs by the difference in reviewer corrections. A win on that measure means fewer missed checks or a better routing decision with Briefcase. Look up the row's model alias, assignment identifier and method in the JSONL to read the saved draft. For a finer breakdown, `bothReferences` counts checks that passed in both references and `lostFromBoth` counts how often these checks failed with that method. `allMiss` counts checks missed by the method and both references. Pairing identifies suspicious losses. It does not establish a cause on its own.
+
+Some writers return valid numbers in the wrong format. The audit looks separately for each workbook row label and its two numeric values in order on a single line, including tab-separated, comma-separated and space-aligned rows. A conflicting duplicate, missing row and incorrect value are distinct. The original requirement for a chartable Markdown table remains part of the primary score.

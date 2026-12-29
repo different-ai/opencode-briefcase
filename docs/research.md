@@ -1,5 +1,7 @@
 # Research notes
 
+For the latest review, see [what to keep when work changes](practices.md). It connects specific draft failures to recent papers, current implementations and counterexamples.
+
 ## Which information makes a difference?
 
 Consider an agent that knows every cell of a workbook but forgets that a draft needs approval. Reconstructing the cells may be easy. Reconstructing that agreement from the workbook may be impossible. The unit of evaluation should include the next decision.
