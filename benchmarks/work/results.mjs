@@ -25,6 +25,7 @@ export function collect(tasks, dir, revision, model, methods = arms) {
       const base = t.id + "-" + arm
       const r = JSON.parse(readFileSync(join(dir, base + ".json"), "utf8"))
       assert.equal(r.id, t.id)
+      assert.equal(r.diagnostic, undefined, "A diagnostic run cannot enter ordinary scores")
       assert.equal(r.arm, arm)
       assert.deepEqual(
         queues.filter((d) => existsSync(join(dir, d, base + ".md"))),

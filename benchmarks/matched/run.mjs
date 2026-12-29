@@ -28,6 +28,7 @@ import * as filings from "../filing/protocol.mjs"
 import { Desk, permissions } from "../filing/desk.mjs"
 import * as workProtocol from "../work/protocol.mjs"
 import * as workSession from "../work/session.mjs"
+import { expose, probe } from "../work/notice.mjs"
 import { extra, openFiles, recheck, assignment } from "./controls.mjs"
 const { values } = parseArgs({
   options: {
@@ -43,6 +44,7 @@ const { values } = parseArgs({
     sheets: { type: "string" },
     filing: { type: "string" },
     work: { type: "string" },
+    notice: { type: "string" },
     vintages: { type: "string" },
     previous: { type: "string" },
     papers: { type: "string" },
@@ -136,6 +138,13 @@ assert.ok(
     stopAt <= chosen.length,
 )
 const batch = chosen.slice(startAt, stopAt)
+if (values.notice !== undefined) {
+  assert.ok(values.notice && work && values.work === "dev" && values.arm === "briefcase")
+  assert.deepEqual(
+    batch.map((t) => t.id),
+    ["harbor-notice"],
+  )
+}
 const listen = async (s) => {
   s.listen(0, "127.0.0.1")
   await once(s, "listening")
@@ -197,6 +206,7 @@ async function generate(body) {
     // Constrain only the outer JSON syntax. No schema, required keys, action or answers supplied.
     payload.response_format = { type: "json_object" }
   }
+  if (state.probe) payload.messages = expose(payload.messages, state.probe.before, state.probe.after)
   if (summary && work) payload.max_tokens = workSession.limits.output
   if (summary && body.tools?.length) payload.tools = body.tools
   const response = await fetch(endpoint, {
@@ -534,8 +544,9 @@ async function trial(arm, t, i) {
   return async () => {
     state = prepared
     const name = t.id + "-" + arm
-    if (work)
-      return workSession.deliver({
+    if (work) {
+      if (values.notice) state.probe = probe(t, checkpoints, values.notice, model.id)
+      const submission = await workSession.deliver({
         step,
         home,
         state,
@@ -546,6 +557,10 @@ async function trial(arm, t, i) {
         inputDigest,
         compactMs,
       })
+      if (state.probe)
+        return { ...submission, diagnostic: values.notice, exposedDigest: digest(state.probe.after) }
+      return submission
+    }
     if (filing) {
       state.phase = "file"
       state.desk = new Desk(home, files)

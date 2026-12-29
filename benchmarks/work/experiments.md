@@ -32,3 +32,32 @@ Compare actual saved work across the same paired development assignments against
 [Mr Dre](https://arxiv.org/abs/2601.13217) evaluates responses to feedback alongside unrelated content that should survive. [Microsoft's follow-up](https://www.microsoft.com/en-us/research/blog/further-notes-on-our-recent-research-on-ai-delegation-and-long-horizon-reliability/) discusses limits of chained transformations. A model that does nothing could preserve everything and still fail the user's request. Count exact corrections and collateral changes separately. Check real revised source data where possible. Score only the finished document and the separate local routing choice.
 
 [GDPval](https://openai.com/index/gdpval/) uses professional assessment of deliverables. Our controlled tasks have neither its expert authors nor its human judges. [AA-PaperPusher](https://huggingface.co/datasets/ArtificialAnalysis/AA-PaperPusher) separates requested Office edits from unintended changes. Its native interface and file constraints test additional capabilities we do not measure here. No benchmark tasks, rubrics or results from either are included in this comparison.
+
+### Reproduce the notice probes
+
+Follow the [local test instructions](README.md#reproduce-the-matched-test) for OpenCode 2.6.7, the loopback server and the two small models. Run the following in Bash once per server, setting `ALIAS` to its registered model and keeping the same empty-to-start `OUT` root for both. The installed plugin performs each compaction. The [local provider adapter](notice.mjs) then substitutes the controlled text in exactly one copy of the accepted checkpoint on each request. The runtime's stored result stays unchanged. Restoring the draft grows the prompt beyond the ordinary checkpoint budget. This is a diagnostic, with no equal-budget claim.
+
+```sh
+set -eu
+npm ci --ignore-scripts
+root="$PWD"
+for tag in w0 w1; do
+  if [ "$tag" = w0 ]; then
+    sha=bb5826d4cd1a2db52073ddd800d0f0466be8dc62
+    conditions="initial restore number"
+  else
+    sha=7d4ec641cae46b4b352a6910ecc389aeed5cac38
+    conditions="selected mask place"
+  fi
+  work="$(mktemp -d "$root/.study.XXXXXXXX")"
+  git archive "$sha" src package.json tsconfig.json README.md CHANGELOG.md LICENSE | tar -xf - -C "$work"
+  git archive HEAD benchmarks | tar -xf - -C "$work"
+  node_modules/.bin/tsc -p "$work/tsconfig.json"
+  for condition in $conditions; do
+    (cd "$work" && node benchmarks/matched/run.mjs --binary "$BINARY" --model "$ALIAS" \
+      --work dev --batch 1:2 --arm briefcase --notice "$condition" --out "$OUT/$ALIAS/$condition")
+  done
+done
+```
+
+Run `node benchmarks/work/notice.mjs "$OUT"` from the main checkout after both models finish. The collector compares original files, tool schemas, tail and checkpoint digests with the [development receipts](results/dev). It checks the staged and routed files. The regular study collector refuses diagnostic submissions.
