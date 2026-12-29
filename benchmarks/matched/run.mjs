@@ -147,7 +147,7 @@ if (values.notice !== undefined) {
   )
 }
 if (values.presentation !== undefined) {
-  assert.ok(work && !values.notice && values.work === "dev" && values.arm === "briefcase")
+  assert.ok(work && !values.notice && ["dev", "edits"].includes(values.work) && values.arm === "briefcase")
   assert.ok(["separate", "concise", "checked"].includes(values.presentation))
 }
 const listen = async (s) => {

@@ -5,7 +5,9 @@ import { digest } from "../reports/protocol.mjs"
 import { arms, fingerprint, phases, reference, files } from "./protocol.mjs"
 import { track, validateTrace } from "./trace.mjs"
 import { inspect } from "./inspection.mjs"
-import { grade } from "./rubric.mjs"
+import { grade as gradeWork } from "./rubric.mjs"
+import { gradeCard } from "../edit/rubric.mjs"
+const grade = (t, answer, decision) => (t.edition ? gradeCard : gradeWork)(t, answer, decision)
 
 const queues = ["hold", "release", "invalid"]
 const hash = (s) => assert.match(s, /^[a-f0-9]{64}$/)
