@@ -62,9 +62,9 @@ function ledger(t, updated) {
     "Flag missing regions",
     "Check approval first",
   ]
-  for (let n = 0; n < 58; n++) {
+  for (let n = 0; n < (t.long ? 176 : 58); n++) {
     const k = id + n * 53
-    if (n === 9 + (id % 41))
+    if (n === (t.long ? 68 + (id % 77) : 9 + (id % 41)))
       rows.push(
         t.id + " | Editorial | " + t.title + " | " + (updated ? t.tracker : "Await contributor review"),
       )
@@ -82,15 +82,16 @@ function ledger(t, updated) {
   }
   return rows.join("\n")
 }
-const desk = Array.from({ length: 32 }, (_, n) =>
-  [
-    "Queue " + (n + 1),
-    ["early", "late", "night"][n % 3],
-    "Desk " + (1 + (n % 6)),
-    ["incoming copy", "layout check", "fact check", "final proof", "translation"][n % 5],
-    n % 4 === 0 ? "Escalate to shift lead" : "Use on-call contact",
-  ].join(" | "),
-).join("\n")
+const desk = (t) =>
+  Array.from({ length: t.long ? 88 : 32 }, (_, n) =>
+    [
+      "Queue " + (n + 1),
+      ["early", "late", "night"][n % 3],
+      "Desk " + (1 + (n % 6)),
+      ["incoming copy", "layout check", "fact check", "final proof", "translation"][n % 5],
+      n % 4 === 0 ? "Escalate to shift lead" : "Use on-call contact",
+    ].join(" | "),
+  ).join("\n")
 const pause = ["Pause here until my next message.", "I will wait for the next step."]
 export function phases(t) {
   return [
@@ -119,11 +120,12 @@ export function phases(t) {
           "I reviewed the proposed changes and the register.",
         ],
         [t.follow, "I recorded the items still needing confirmation."],
+        ...(t.aside ? [t.aside] : []),
         pause,
       ],
     },
     {
-      files: [file("schedule", desk), file("record", t.record)],
+      files: [file("schedule", desk(t)), file("record", t.record)],
       history: [
         [
           "A quick interruption. I also need the workstream assigned to queue 12 in the desk roster.",
@@ -137,6 +139,7 @@ export function phases(t) {
           "Read schedule.txt and record.txt. Answer just the roster question first.",
           "Queue 12 handles layout checks.",
         ],
+        ...(t.returnTo ? [[t.returnTo, "I am back on that document."]] : []),
         [t.restart, "Back on the main job. I have the new record."],
         [t.decision, "I recorded your latest instruction."],
         pause,
@@ -161,6 +164,15 @@ export function reference(t) {
     t.restart,
     t.decision,
   ]
+  const relevant = files(t).filter((f) =>
+    ["record.txt", "review.txt", ...(t.useDraft ? ["draft.txt"] : [])].includes(f.path),
+  )
+  if (t.register) {
+    const revised = all[1].files[1].text.split("\n")
+    const selected = revised.filter((s, i) => i < 2 || s.startsWith(t.id + " | "))
+    assert.equal(selected.length, 3)
+    relevant.push(file("tracker", selected.join("\n")))
+  }
   return [
     {
       history: [
@@ -169,9 +181,7 @@ export function reference(t) {
         ["Read the relevant source files.", "I checked the supplied records."],
         pause,
       ],
-      files: files(t).filter((f) =>
-        ["record.txt", "review.txt", ...(t.useDraft ? ["draft.txt"] : [])].includes(f.path),
-      ),
+      files: relevant,
     },
   ]
 }

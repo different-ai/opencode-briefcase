@@ -32,6 +32,7 @@ export const words = (s) =>
 const has = (text, rule) => new RegExp(rule, "imu").test(text)
 export function check(body, rule, grid) {
   if (typeof rule === "string") return rule.startsWith("!") ? !has(body, rule.slice(1)) : has(body, rule)
+  if (rule.verbatim) return body.includes(rule.verbatim)
   if (rule.all) return rule.all.every((r) => check(body, r, grid))
   if (rule.any) return rule.any.some((r) => check(body, r, grid))
   if (rule.line) return body.split("\n").some((line) => rule.line.every((p) => has(line, p)))

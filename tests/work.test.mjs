@@ -70,3 +70,34 @@ test("missing work never earns exclusion points and routing stays separate", () 
   assert.equal(empty.handoff, true)
   assert.equal(empty.repairs, 10)
 })
+
+test("extended histories retain an identifiable job, real source revision and an extra interruption", () => {
+  const t = {
+    ...load("dev")[1],
+    long: true,
+    register: true,
+    aside: ["Confirm whether the pass stays valid.", "The public file is due later."],
+    returnTo: "Back to the original assignment.",
+  }
+  const full = phases(t)
+  assert.equal(full[0].files[2].text.split("\n").length, 178)
+  assert.equal(full[1].files[1].text.split("\n").length, 178)
+  assert.equal(full[2].files[0].text.split("\n").length, 88)
+  const revised = full[1].files[1].text.split("\n")
+  assert.ok(revised.findIndex((line) => line.includes(t.id)) > 60)
+  assert.ok(revised.findIndex((line) => line.includes(t.id)) < 160)
+  assert.ok(full[1].history.some(([s]) => s === t.aside[0]))
+  assert.ok(full[2].history.some(([s]) => s === t.returnTo))
+  const cleaned = reference(t)[0]
+  const subset = cleaned.files.find((f) => f.path === "tracker.txt")
+  assert.ok(subset.text.split("\n").every((line) => revised.includes(line)))
+  assert.ok(subset.text.includes(t.tracker) && subset.text.split("\n").length === 3)
+  assert.ok(!cleaned.history[0][0].includes(t.aside[0]))
+  assert.ok(files(t).every((f) => f.text.length < 21000))
+})
+test("a protected quotation keeps letter case, spelling and terminal punctuation", () => {
+  const t = { ...load("dev")[0], checks: [["approved sentence", { verbatim: "Keep it here." }]] }
+  assert.ok(grade(t, "In this short note we say Keep it here.", "hold").passed[0])
+  assert.equal(grade(t, "In this short note we say keep it here.", "hold").passed[0], false)
+  assert.equal(grade(t, "In this short note we say Keep it here!", "hold").passed[0], false)
+})
