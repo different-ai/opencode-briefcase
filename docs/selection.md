@@ -73,3 +73,24 @@ cd "$study"
 ```
 
 Use `7d4ec641cae46b4b352a6910ecc389aeed5cac38` as the source revision in collection commands. The separate evaluation directory has no Git metadata of its own.
+
+## Does a writer recover missing evidence?
+
+The [recovery audit](../benchmarks/work/recovery.mjs) uses the pre-existing literal probes. Count a marker when it appears in just one accessible file path and nowhere in the dialogue or final request. Both models see the same list of available paths and may make two reads each. A delivered read requires the matching tool call and filename in a subsequent model request. An unrelated read does not count.
+
+| Development condition | Literal present in final checkpoint | Present but unused | Missing | Matching file delivered after omission | Literal used following that read |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stock OpenCode | 3/16 | 0/3 | 13 | 3/13 | 2/3 |
+| Improved prompt | 3/16 | 0/3 | 13 | 5/13 | 4/5 |
+| Selective pruning | 16/16 | 5/16 | 0 | — | — |
+| Initial Briefcase | 12/16 | 3/12 | 4 | 0/4 | — |
+| Selected Briefcase | 16/16 | 6/16 | 0 | — | — |
+
+No omitted marker appeared in the finished text without a matching read in these runs. One read can cover multiple markers. The receipts identify the file, without the requested line range. A literal can be paraphrased, intentionally excluded, or used in a false statement. This post hoc diagnostic is **not a second score for task success**. The selected layout kept every tracked detail and writers still used one fewer than with pruning.
+
+Run in Bash from the checkout after installing dependencies and building.
+
+```sh
+node benchmarks/work/recovery.mjs dev benchmarks/work/results/dev/w0-{qwen,granite}.jsonl
+node benchmarks/work/recovery.mjs dev --selected benchmarks/work/results/dev/w1-{qwen,granite}.jsonl
+```

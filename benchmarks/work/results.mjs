@@ -180,8 +180,9 @@ export function verify(tasks, results, methods = arms, presentation) {
   one(calls.map((c) => c.build))
   return byMethod
 }
-export function matchModels(first, second) {
-  for (const arm of arms) {
+export function matchModels(first, second, methods = arms) {
+  assert.ok(methods.length && methods.every((m) => arms.includes(m)))
+  for (const arm of methods) {
     assert.equal(first[arm].length, second[arm].length)
     for (const [i, r] of first[arm].entries()) {
       const other = second[arm][i]
