@@ -45,6 +45,7 @@ const { values } = parseArgs({
     filing: { type: "string" },
     work: { type: "string" },
     notice: { type: "string" },
+    presentation: { type: "string" },
     vintages: { type: "string" },
     previous: { type: "string" },
     papers: { type: "string" },
@@ -144,6 +145,10 @@ if (values.notice !== undefined) {
     batch.map((t) => t.id),
     ["harbor-notice"],
   )
+}
+if (values.presentation !== undefined) {
+  assert.ok(work && !values.notice && values.work === "dev" && values.arm === "briefcase")
+  assert.ok(["separate", "concise", "checked"].includes(values.presentation))
 }
 const listen = async (s) => {
   s.listen(0, "127.0.0.1")
@@ -368,7 +373,13 @@ async function start(arm, baseURL) {
       : arm === "opencode" || arm === "full" || arm === "clean"
         ? []
         : arm === "briefcase"
-          ? [target === undefined ? directory : { package: directory, options: { targetTokens: target } }]
+          ? [
+              values.presentation
+                ? { package: directory, options: { presentation: values.presentation } }
+                : target === undefined
+                  ? directory
+                  : { package: directory, options: { targetTokens: target } },
+            ]
           : arm === "columns"
             ? [{ package: directory, options: { compareCells: true } }]
             : arm === "recheck"
@@ -508,6 +519,8 @@ async function trial(arm, t, i) {
         )
       if (external && ["briefcase", "columns", "recheck", "previous"].includes(arm))
         assert.equal(checkpoint.metadata.briefcase.state.version, 2)
+      if (values.presentation)
+        assert.equal(checkpoint.metadata.briefcase.state.presentation, values.presentation)
       if (arm === "columns")
         assert.equal(
           checkpoint.metadata.briefcase.state.compareCells === true,
@@ -567,6 +580,7 @@ async function trial(arm, t, i) {
       })
       if (state.probe)
         return { ...submission, diagnostic: values.notice, exposedDigest: digest(state.probe.after) }
+      if (values.presentation) return { ...submission, presentation: values.presentation }
       return submission
     }
     if (filing) {

@@ -18,7 +18,7 @@ function one(values) {
 
 // Preserve the text another reviewer can actually read and mark. Do not
 // distribute a raw transcript, host paths, session identifiers or reasoning.
-export function collect(tasks, dir, revision, model, methods = arms) {
+export function collect(tasks, dir, revision, model, methods = arms, presentation) {
   const results = []
   for (const t of tasks)
     for (const arm of methods) {
@@ -26,6 +26,7 @@ export function collect(tasks, dir, revision, model, methods = arms) {
       const r = JSON.parse(readFileSync(join(dir, base + ".json"), "utf8"))
       assert.equal(r.id, t.id)
       assert.equal(r.diagnostic, undefined, "A diagnostic run cannot enter ordinary scores")
+      assert.equal(r.presentation, presentation)
       assert.equal(r.arm, arm)
       assert.deepEqual(
         queues.filter((d) => existsSync(join(dir, d, base + ".md"))),
@@ -72,6 +73,7 @@ export function collect(tasks, dir, revision, model, methods = arms) {
         family: t.family,
         expected: t.action,
         arm,
+        ...(presentation ? { presentation } : {}),
         revision,
         version,
         inputDigest,
@@ -94,7 +96,7 @@ export function collect(tasks, dir, revision, model, methods = arms) {
         trace: track(t, ["full", "clean"].includes(arm) ? [] : r.checkpoints, answer),
       })
     }
-  verify(tasks, results, methods)
+  verify(tasks, results, methods, presentation)
   return results
 }
 
@@ -147,7 +149,7 @@ function validate(t, r) {
   for (const v of [r.composeMs, r.workMs, r.compactMs]) natural(v)
   assert.ok(r.composeMs <= r.workMs)
 }
-export function verify(tasks, results, methods = arms) {
+export function verify(tasks, results, methods = arms, presentation) {
   assert.equal(new Set(methods).size, methods.length)
   assert.ok(methods.every((m) => arms.includes(m)))
   assert.equal(results.length, tasks.length * methods.length)
@@ -156,6 +158,7 @@ export function verify(tasks, results, methods = arms) {
     const rows = results.filter((r) => r.id === t.id)
     assert.deepEqual(rows.map((r) => r.arm).sort(), [...methods].sort())
     for (const r of rows) {
+      assert.equal(r.presentation, presentation)
       validate(t, r)
       byMethod[r.arm].push(r)
     }

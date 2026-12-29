@@ -61,3 +61,21 @@ done
 ```
 
 Run `node benchmarks/work/notice.mjs "$OUT"` from the main checkout after both models finish. The collector compares original files, tool schemas, tail and checkpoint digests with the [development receipts](results/dev). It checks the staged and routed files. The regular study collector refuses diagnostic submissions.
+
+### Test each view
+
+The packages for the [three options](../../docs/algorithm.md#experimental-presentation) expose the same core and install as normal OpenCode server plugins. Every option is off by default. Here is the development run with a live local server. Build and start the same model as in the [matched study](README.md#reproduce-the-matched-test). Set `OUT` to a fresh directory and `MODEL` to `qwen` or `granite`. Repeat per model.
+
+```sh
+set -eu
+for layout in separate concise checked; do
+  dest="$OUT/$MODEL-$layout"
+  for start in 0 2 4; do
+    node benchmarks/matched/run.mjs --work dev --arm briefcase --presentation "$layout" \
+      --binary "$BINARY" --model "$MODEL-local" --out "$dest" --batch "$start:$((start+2))"
+  done
+  node benchmarks/work/views.mjs collect "$dest" "$(git rev-parse HEAD)" "$MODEL-local" "$layout" > "$dest.jsonl"
+done
+```
+
+Run `node benchmarks/work/views.mjs report "$OUT"` after both models finish. The [comparison](views.mjs) verifies each live checkpoint against a replay of the same packet, matches the earlier inputs, reads, tools and retained history, then applies the rule above. An option with no supported arithmetic still runs separately and uses the concise rendering. Comparing two identical renderings is useful for seeing run-to-run variation.
