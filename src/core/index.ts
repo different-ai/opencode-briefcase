@@ -40,6 +40,7 @@ export interface Diagnostics {
   omitted: number
   sampledLines: number
   sampledTurns: number
+  recordCollections: number
   unverifiedTails: number
   duplicateExcerpts: number
   deferredRows: number
@@ -153,6 +154,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     revisedReads: 0,
     omitted: 0,
     sampledTurns: 0,
+    recordCollections: 0,
     sampledLines: 0,
     unverifiedTails: 0,
     duplicateExcerpts: 0,

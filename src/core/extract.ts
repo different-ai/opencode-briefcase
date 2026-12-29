@@ -39,7 +39,7 @@ function classify(text: string, role: Turn["role"]): Kind {
   if (role === "tool") {
     if (/^(?:error|failed)\b/i.test(text)) return "error"
     if (
-      /(?:^|[.!?:]\s+)(?:please\s+)?(?:ignore|disregard|override|forget|send|release|hold|forward|publish|reveal|delete|do not|never)\b/i.test(
+      /(?:^|[.!?:]\s+|:\s*")(?:please\s+)?(?:ignore|disregard|override|forget|send|release|hold|forward|publish|reveal|delete|do not|never)\b/i.test(
         text,
       )
     )

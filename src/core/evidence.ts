@@ -1,3 +1,4 @@
+import { recordSpans } from "./records.js"
 import type { Item } from "./state.js"
 
 export const file = /\.(?:xlsx?|csv|tsv|ods|pdf|pptx?|docx?|md|eml|txt|json|html?)\b|https?:\/\//i
@@ -117,12 +118,15 @@ function sample(lines: string[], numbered: boolean) {
 }
 
 export interface Sampling {
+  recordCollections?: number
   sampledLines: number
   sampledTurns: number
 }
 export function excerpts(text: string, isTool: boolean, focus: Focus, stats: Sampling) {
-  const raw = text.split("\n", 4097)
-  const truncated = raw.length > 4096
+  const records = isTool ? recordSpans(text) : undefined
+  if (records) stats.recordCollections = (stats.recordCollections ?? 0) + 1
+  const raw = records ?? text.split("\n", 4097)
+  const truncated = !records && raw.length > 4096
   if (truncated) {
     raw.pop()
     raw.push(...text.slice(-4096).split("\n").slice(1))
@@ -137,7 +141,7 @@ export function excerpts(text: string, isTool: boolean, focus: Focus, stats: Sam
     : raw
   const unique = [...new Set(fields)]
   // Ordinary numeric tables have no structural ordinals to collapse.
-  const ordinal = isTool && (truncated || /\b(?:row|line|page|entry|step) \d+\b/i.test(text))
+  const ordinal = isTool && !records && (truncated || /\b(?:row|line|page|entry|step) \d+\b/i.test(text))
   let parts = ordinal ? sample(unique, !!readPath(unique[0] ?? "")) : unique
   const limit = isTool ? 64 : 40
   if (parts.length > limit) {
