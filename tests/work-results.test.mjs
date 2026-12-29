@@ -22,7 +22,7 @@ function trial(ctx) {
     const call = (phase) => ({
       phase,
       input: 123,
-      output: 12,
+      output: phase === "route" ? 3 : 12,
       cached: 0,
       ms: 20,
       stop: "stop",
@@ -71,6 +71,8 @@ test("a changed receipt, job, packet, tool, model or native window invalidates t
     (r) => r.score.points++,
     (r) => (r.calls[0].model = "other"),
     (r) => (r.calls[0].cached = 500),
+    (r) => (r.calls.at(-1).output = 9),
+    (r) => r.calls.push({ ...r.calls.at(-1) }),
     (r) => (r.checkpoints[1].tailDigest = digest("longer")),
     (r) => (r.toolSchema = digest("other")),
     (r) => (r.checkpoints[1].toolDigest = digest("replaced")),
