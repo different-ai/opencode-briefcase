@@ -1,3 +1,4 @@
+import { arithmetic } from "./arithmetic.js"
 import { plan } from "./presentation.js"
 import { pairedCell } from "./columns.js"
 import { validate, type State, type Item } from "./state.js"
@@ -122,7 +123,12 @@ function fragment(i: Item, source: string, append: boolean) {
 export function render(state: State) {
   return format(state).summary
 }
-export function format(state: State) {
+export function format(state: State): {
+  summary: string
+  calculatedRows?: number
+  partialFiles?: number
+  omittedAcknowledgements?: number
+} {
   if (!validate(state)) throw new Error("Unsupported or damaged Briefcase checkpoint")
   if (state.version === 1) return { summary: legacy(state.items) }
   const display = state.presentation ? plan(state) : undefined
@@ -148,14 +154,18 @@ export function format(state: State) {
     else lines.push(serialize(i, source) + (display?.partial.has(i) ? " (partial)" : ""))
     groups.set(key, lines)
   }
+  const note =
+    display && state.presentation === "checked" ? arithmetic(state.items, display.earlier) : undefined
   let text = header
   for (const key of Object.keys(headings) as Section[]) {
+    if (key === "request" && note) text += note.text
     if (key === "request" && state.compareCells) text += pairedCell(state.items) ?? ""
     const rows = groups.get(key)
     if (rows) text += title(key) + "\n" + rows.join("\n")
   }
   return {
     summary: text,
+    calculatedRows: note?.count ?? 0,
     ...(display ? { omittedAcknowledgements: display.omit.size, partialFiles: display.partial.size } : {}),
   }
 }

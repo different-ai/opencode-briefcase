@@ -43,6 +43,7 @@ export interface Diagnostics {
   unverifiedTails: number
   duplicateExcerpts: number
   deferredRows: number
+  calculatedRows?: number
   partialFiles?: number
   omittedAcknowledgements?: number
   presentationFallback?: "budget" | "state" | "configuration"
@@ -361,6 +362,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   if (!validate(state)) return fail("invalid-state")
   let summary = render(state)
   if (estimate(summary) !== layout.tokens || layout.tokens > budget) return fail("invalid-state")
+  if (options.presentation === "checked") diagnostics.calculatedRows = 0
   if (options.presentation !== undefined) {
     // A presentation may only use the selected items. If its labels exceed
     // the available space, use the ordinary rendering without pruning more.
@@ -375,6 +377,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
         else {
           state = variant
           summary = view.summary
+          if (options.presentation === "checked") diagnostics.calculatedRows = view.calculatedRows
           diagnostics.partialFiles = view.partialFiles
           diagnostics.omittedAcknowledgements = view.omittedAcknowledgements
         }

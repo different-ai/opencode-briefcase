@@ -39,8 +39,9 @@ export interface Item {
   readDigest?: string
   changedBy?: string
 }
-export type Presentation = "separate" | "concise"
-export const isPresentation = (s: unknown): s is Presentation => s === "separate" || s === "concise"
+export type Presentation = "separate" | "concise" | "checked"
+export const isPresentation = (s: unknown): s is Presentation =>
+  s === "separate" || s === "concise" || s === "checked"
 export interface State {
   version: 1 | 2
   coverage: string
