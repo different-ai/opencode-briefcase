@@ -1,0 +1,28 @@
+# Sources and construction of the test panel
+
+The [24 assignments](test.json) are original reconstructions of work someone could do with OpenCode. Twelve use facts transcribed from public records. The rest use fictional sources. In every case the client, permissions, obsolete material, editorial changes, staff, reference codes and interruptions are simulated. Some earlier drafts contain deliberate mistakes. No organization participated in a test or approved a model's work.
+
+| Task | Source for current facts | What changes in the exercise |
+| --- | --- | --- |
+| `archive-finder` | [National Archives, 1950 Census](https://www.archives.gov/research/census/1950) | A preview becomes retrospective library copy on the date of free online release. |
+| `shelf-shifts` | [Library of Congress, 2024 National Book Festival](https://www.loc.gov/events/2024-national-book-festival/) | The volunteer schedule distinguishes the doors from the start of programming. |
+| `cascade-grid` | [Census Bureau state population estimates](https://www.census.gov/data/datasets/time-series/demo/popest/2020s-state-total.html) | Three states' July 1 estimates for 2023 and 2024 change with the vintage. The [retrieval procedure](../vintages/README.md#run-locally) identifies both files. Select POPESTIMATE columns using NAME. |
+| `globe-methods` | [NASA](https://science.nasa.gov/earth/earth-observatory/2024-was-the-warmest-year-on-record-153806/) and [NOAA](https://noaa.gov/news/2024-was-worlds-warmest-year-on-record) | Match each 2024 temperature departure to its own reference period. |
+| `annual-lens` | [Apple's 2024 annual filing, Item 7](https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm) and [quarterly announcement](https://www.apple.com/newsroom/2024/10/apple-reports-fourth-quarter-results/) | Replace quarterly results with an annual comparison using the reported percentage and original units. |
+| `farm-scale` | [USDA, 2022 Census of Agriculture](https://www.nass.usda.gov/Newsroom/2024/02-13-2024.php) | National averages and totals move in different directions. The extract lacks county data. |
+| `parcel-reply` | [USPS, December 2024 recommendations](https://about.usps.com/newsroom/national-releases/2024/1008-usps-announces-recommended-mailing-and-shipping-dates-for-2024-holiday-season.htm) | Select two services for a changed destination. Avoid promising delivery. |
+| `summer-series` | [National Park Service, Yellowstone monthly recreation visits](https://parkplanning.nps.gov/showFile.cfm?projectID=115825&sfid=825842#page=144) and [June 2023 release](https://www.nps.gov/yell/learn/news/23024.htm) | Transpose the two years and restrict a spring and summer series to summer. |
+| `rail-letter` | [Amtrak FY2024 results](https://media.amtrak.com/2024/12/amtrak-sets-all-time-ridership-record-in-fiscal-year-2024/) | Separate trip growth, operating revenue and investment in a brief board update. |
+| `grid-mix` | [EIA, generation by energy source](https://www.eia.gov/tools/faqs/faq.php?id=427&r278=&t=3) | Use the historical February 2024 preliminary table, in billion kWh. Distinguish utility-scale generation from separately estimated small-scale solar. |
+| `visitor-tabs` | [Smithsonian, calendar-year visitor statistics](https://www.si.edu/newsdesk/about/stats) | Use three museum entries for 2023 and 2024, retaining the source precision. The separate airport site is out of scope. |
+| `eclipse-desk` | [NASA, 2024 eclipse city timings](https://science.nasa.gov/eclipses/future-eclipses/eclipse-2024/where-when/) | The producer changes city and local time zone. Crew assignments and the fallback recording are fictional. |
+
+These packets record only the selected facts in our own wording. Do not assume these historical releases still describe current conditions. Public records are included to test source selection and interpretation. They do not make the simulated conversations independent observations of people at work.
+
+## Integrity checks before generation
+
+Each of six families has a short hold, a long hold, a short release and a long release. Six long and six short assignments use public records. The length change is mainly in the register and roster. The relevant register row is embedded among unrelated jobs. Every final request arrives after the third possible checkpoint. Descriptions of decisions and supporting material vary across assignments.
+
+We wrote [one possible finished artifact per task](solutions.json) separately to check that all 240 requirements are attainable. Neither those artifacts nor any rubric enters a model request. We introduced one wrong value, attribution, edit or formatting error per artifact. Fourteen of these errors initially slipped through, mainly because digits matched inside longer numbers or because a line was mistaken for the start of a document. The [counterexamples](../../tests/work-holdout.test.mjs) are regression tests. We also checked the source tables before running the test and corrected a transposition in June 2023 Yellowstone visits. All refinements preceded the first run on this panel.
+
+The checks still have blind spots. A line with both names or both values can match despite a reversed attribution. Paraphrases can fail. An exclusion can pass in an incomplete answer. A warning or unresolved item can occur in a misleading sentence. The evaluated words are the full job output, including any unrequested commentary. Queue choice is assessed separately. Read the submissions as well as the totals. Use the [blinded review protocol](README.md#editorial-checks) for additional context.
