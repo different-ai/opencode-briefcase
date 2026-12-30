@@ -8,17 +8,16 @@ import { inspect } from "./inspection.mjs"
 import { grade as gradeWork } from "./rubric.mjs"
 import { verifyPressure } from "../pressure/session.mjs"
 import { gradeCard } from "../edit/rubric.mjs"
+import { gradeSpot } from "../prices/rubric.mjs"
 import { gradeShift } from "../lines/rubric.mjs"
 import { entry } from "../lines/assignments.mjs"
 import { gradeVisits } from "../visits/rubric.mjs"
-export const grade = (t, answer, decision) =>
-  (t.family === "shifts"
-    ? gradeShift
-    : t.family === "visits"
-      ? gradeVisits
-      : t.edition
-        ? gradeCard
-        : gradeWork)(t, answer, decision)
+export function grade(t, answer, decision) {
+  if (t.family === "spot") return gradeSpot(t, answer, decision)
+  if (t.family === "shifts") return gradeShift(t, answer, decision)
+  if (t.family === "visits") return gradeVisits(t, answer, decision)
+  return (t.edition ? gradeCard : gradeWork)(t, answer, decision)
+}
 
 const queues = ["hold", "release", "invalid"]
 const hash = (s) => assert.match(s, /^[a-f0-9]{64}$/)

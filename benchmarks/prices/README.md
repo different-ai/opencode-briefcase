@@ -45,3 +45,17 @@ node "$scorer" date benchmarks/prices/weeks.tsv "$old"
 ```
 
 The scorer compares both versions on the exact table. The JSON includes input digests, missing query indices in file order, row counts, fallbacks, losses and gains. Keep the original input unchanged, including trailing zeroes.
+
+## Narrower test on two-place spot prices
+
+[New prediction and decision rule](spot-design.md) · [WTI results](results/spot-prices.json) · [Date control](results/spot-date.json) · [208 weekly records](spot.tsv)
+
+Both prices are in U.S. dollars per barrel. The [U.S. Energy Information Administration](https://www.eia.gov/petroleum/prices/) provides historical [Cushing WTI](https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=W&n=PET&s=RWTC) and [Europe Brent](https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=W&n=PET&s=RBRTE) observations. We joined the series by Friday date, shortened the headings and selected 2022–25. There were no missing weeks. To check the [WTI workbook](https://www.eia.gov/dnav/pet/hist_xls/RWTCw.xls) and [Brent workbook](https://www.eia.gov/dnav/pet/hist_xls/RBRTEw.xls) use `python3 benchmarks/prices/spot.py RWTCw.xls RBRTEw.xls` with xlrd 2.0.2. The original file digests were `b2a0e9085a7facf4c0b586c3f0b560d91678f549f9f464e497a0ebf47688d30d` and `9d971123026f87b150ab56f06f15362ce4adae0874f08fa6421cbbde966db444`. Repeat the last two commands above with `spot.tsv` instead of `weeks.tsv`.
+
+| 204 distinct WTI prices | Known at read | Asked later | Later with reread | Other rows kept on early queries |
+| --- | ---: | ---: | ---: | ---: |
+| 640 | 53 → 204 | 50 → 50 | 52 → 204 | 146 fewer |
+| 1,200 | 61 → 204 | 61 → 61 | 61 → 204 | 146 fewer |
+| 2,400 | 61 → 204 | 61 → 61 | 61 → 204 | 146 fewer |
+
+The earlier build already retrieved all 19 quotes of at least 100. At 640, among the 185 below 100 with two printed decimal places, it retrieved just 34. The new build kept all 185, including repeated quotes, with a cost in space for other rows. Both versions got all 208 date controls with an incidental decimal in the request at all budgets when asked before the read or on rereading. The afterthought without rereading still gave 51/208 at 640 or 62/208 at either larger budget. This measures the availability of a specific record, not the care with which a writer uses it.

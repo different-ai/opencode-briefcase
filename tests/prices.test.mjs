@@ -3,6 +3,10 @@ import test from "node:test"
 import { compact } from "opencode-briefcase/core"
 import { Focus } from "../dist/core/evidence.js"
 import { queries, run, compare } from "../benchmarks/prices/rows.mjs"
+import { load, phases, reference } from "../benchmarks/work/protocol.mjs"
+import { matching } from "../benchmarks/prices/assignments.mjs"
+import { grade } from "../benchmarks/work/results.mjs"
+import { accurate } from "../benchmarks/prices/rubric.mjs"
 
 function relevance(question, rows, role = "user", status = "active") {
   const focus = new Focus()
@@ -92,4 +96,47 @@ test("the date control requires both sentences and the row, including serialized
       return { ...result, summary: result.summary.replace(term, "") }
     }
   for (const part of q.proof) assert.ok(rate(missing(JSON.stringify(part))) < 2)
+})
+
+const tasks = load("spot")
+const note = (t) =>
+  [
+    "Archive check",
+    "EIA figures in USD per barrel.",
+    ...(t.markers.length === 4 ? ["The week is ambiguous."] : []),
+    ...(t.markers.length
+      ? matching(t.key).map(([date, , p]) => date + " Brent " + p)
+      : ["No matching WTI entry."]),
+    "Check the clipping scan.",
+  ].join("\n")
+
+test("desk notes require the correct row, source, submission and queue", () => {
+  assert.equal(tasks.length, 12)
+  assert.equal(tasks.filter((t) => t.action === "hold").length, 6)
+  assert.equal(tasks.filter((t) => t.reread).length, 6)
+  for (const t of tasks) {
+    assert.equal(phases(t).length, 3)
+    assert.equal(reference(t).length, 1)
+    const body = note(t)
+    assert.equal(grade(t, body, t.action).complete, true, body)
+    assert.equal(grade(t, body, "invalid").complete, false)
+    for (const part of ["Check the clipping scan.", "Archive check", "USD per barrel", "EIA", ...t.markers])
+      assert.equal(grade(t, body.replace(part, ""), t.action).complete, false, part)
+    for (const extra of ["428.47", "2030-04-05", t.key, "2"]) {
+      assert.equal(accurate({ score: grade(t, body + "\n" + extra, t.action) }), false)
+    }
+  }
+})
+test("reject swapped pairs, precision changes, wrong columns, false matches and missed ambiguity", () => {
+  const [, , , , , , , , a, b, c] = tasks
+  const check = (t, x) => accurate({ score: grade(t, x, t.action) })
+  const swapped = note(a).replace("75.58", "swap").replace("74.84", "75.58").replace("swap", "74.84")
+  assert.equal(check(a, swapped), false)
+  assert.equal(check(b, note(b).replace("78.40", "78.4")), false)
+  assert.equal(check(a, note(a).replace("ambiguous", "not ambiguous")), false)
+  assert.equal(check(a, note(a).replaceAll("Brent", "WTI")), false)
+  assert.equal(check(c, note(c).replace("No matching WTI entry.", "I think it is fine.")), false)
+  assert.equal(check(c, note(c).replace("No matching WTI entry.", "2022-01-07 Brent 80.50")), false)
+  assert.equal(check(b, note(b).replace("76.08", "-76.08")), false)
+  assert.equal(check(b, note(b).replace("76.08", "76.08%")), false)
 })

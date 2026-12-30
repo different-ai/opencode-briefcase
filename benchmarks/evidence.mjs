@@ -17,6 +17,7 @@ const studies = {
   lines: ["lines/results", "shifts", "-plain", 10, "116c8f0920ec1343990f5febf60c13ed53debdad"],
   pressure: ["pressure/results", "pressure", "", 8, "1b069774ad1ffc02ccb605478ccba0ae763ee116"],
   letters: ["letters/results", "letters", "", 12, "fd9a39bab83d96db2e534b5982e29ae8e1160641"],
+  spot: ["prices/results", "spot", "-current", 12, "166076554eda47d434717563001aae83e75c74f8"],
   gallery: ["gallery/results", "gallery", "-current", 8, "b96a6053ee04b7b1911d6c5c0662fb1ed6db7996"],
   patch: ["patch/results", "patch", "-current", 8, "35c71a4ca4ce300ebcbfdb66e514eb7b186ebcff"],
 }
