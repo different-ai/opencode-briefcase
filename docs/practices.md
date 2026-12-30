@@ -150,3 +150,11 @@ In the [development cases](../benchmarks/wording.mjs) the user requests literal 
 ### Look at the first action after compression
 
 [TRACE](https://arxiv.org/html/2608.06503v1) compares actions before and after individual checkpoints in AppWorld, tracking blocked and repeated requests. Our [rejected-read study](../benchmarks/work/after-block.md) has a stricter boundary than a normal OpenCode session. It stops after a request outside a small file and call allowance. A blocked first request can leave the user with no draft. Report the empty submission, the known reason if recorded and the outcome of a separate recovery attempt. The first receipts do not tell us why a request failed. A later success cannot erase that failure.
+
+### Check what a refusal cancels
+
+A user can suggest a change and then decline to adopt it. A useful checkpoint keeps the confirmed instruction and makes the proposed replacement visibly inactive. [Intent-Eval](https://arxiv.org/abs/2610.06496) supplied independent dialogues for our [test of tentative suggestions](declined-changes.md). We also test the converse. A rule that retires every suggestion would score well on refusals while losing accepted changes. In the [museum study](../benchmarks/gallery/design.md), the same conversation and source records lead to different final labels depending on a single reply. The paired test requires a writer to get both branches right.
+
+### Read the whole draft before counting facts
+
+A correct figure in a transcript of a tool call may be worthless to someone who needs to send a note. Our [strict analysis](../benchmarks/work/sampling.md) sets aside drafts with tool markup, process commentary, copied work or no usable body. This is a sensitivity analysis. Some readers can cheaply repair the draft. The [display test](../benchmarks/plain/design.md) changes presentation in the actual plugin, checks which records survived and compares the request seen by the writer. The goal is to change use of the evidence without changing its selection.

@@ -43,3 +43,9 @@ test("a native edit compares the saved file even when the requested tool was rej
   desk.prune[0].id = "not-paired"
   assert.throws(() => panel(desk), assert.AssertionError)
 })
+
+test("a park comparison rejects an incomplete handoff before summarizing any costs", async () => {
+  const { letterDesk } = await import("../benchmarks/evidence.mjs")
+  assert.equal(typeof letterDesk, "function")
+  assert.throws(() => letterDesk([], "qwen"))
+})

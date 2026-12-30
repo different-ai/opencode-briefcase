@@ -17,13 +17,15 @@ The [scorer](evidence.mjs) reads each submission, recomputes its rubric from the
 
 | Study | Assignments per writer | Main test | OpenCode | Frozen code | Status |
 | --- | ---: | --- | --- | --- | --- |
-| [work](work/design.md) | 24 | Investor updates, editing, research, workbooks, email, plans | 2.6.7 | 7d4ec64 | Two writers available |
+| [work](work/design.md) | 24 | Investor updates, editing, research, workbooks, email, plans | 2.6.7 | 7d4ec64 | Two writers and a separate 9B run |
 | [edit](edit/design.md) | 12 | Revise specific lines, preserve approved copy | 2.7.0 | 5c136c8 | Planned |
 | [patch](patch/design.md) | 8 | Make two exact edits to an existing file using real tools | 2.7.0 | 35c71a4 | Planned |
 | [inbox](inbox/design.md) | 8 | Separate sender requests from user instructions | 2.7.0 | 65374ed | Planned |
 | [visits](visits/design.md) | 18 | Find and interpret a museum attendance record | 2.7.0 | 096b5f2 | Planned |
 | [lines](lines/design.md) | 10 | Reopen a live table after the question changes | 2.7.0 | 116c8f0 | Planned |
 | [pressure](pressure/design.md) | 8 | Correct public notes after the built-in automatic trigger | 2.7.0 | 1b06977 | Planned |
+
+Additional planned comparisons include [two revisions of the writer's own work](letters/design.md) and [accepting or rejecting one edit](gallery/design.md). The [directory sampling follow-up](work/sampling.md) shows why a partial-credit lead can disappear when whole drafts with process commentary are set aside. Run `node benchmarks/work/usability.mjs` to reproduce that sensitivity analysis.
 
 Only completed panels with matched data are included by default. The optional `--large` switch selects a separate 9B writer where available. Results from one frozen build are evidence about that build. No score pools different studies or counts additional options, retries, development runs or editorial ratings as independent replications.
 

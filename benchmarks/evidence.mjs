@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url"
 import { verify, matchModels } from "./work/results.mjs"
 import { load, arms } from "./work/protocol.mjs"
 import { verify as verifyFiles } from "./patch/score.mjs"
+import { verify as verifyLetters } from "./letters/score.mjs"
 import { checkRun } from "./pressure/score.mjs"
 
 const studies = {
@@ -15,6 +16,8 @@ const studies = {
   visits: ["visits/results", "visits", "", 18, "096b5f21da628ba7e88069169e2eb0d5b8598f19"],
   lines: ["lines/results", "shifts", "-plain", 10, "116c8f0920ec1343990f5febf60c13ed53debdad"],
   pressure: ["pressure/results", "pressure", "", 8, "1b069774ad1ffc02ccb605478ccba0ae763ee116"],
+  letters: ["letters/results", "letters", "", 12, "fd9a39bab83d96db2e534b5982e29ae8e1160641"],
+  gallery: ["gallery/results", "gallery", "-current", 8, "b96a6053ee04b7b1911d6c5c0662fb1ed6db7996"],
   patch: ["patch/results", "patch", "-current", 8, "35c71a4ca4ce300ebcbfdb66e514eb7b186ebcff"],
 }
 const byArm = (fn) => Object.fromEntries(arms.map((k) => [k, fn(k)]))
@@ -100,14 +103,34 @@ export function panel(desk) {
     }
   })
 }
+// The park assignment starts from a draft generated once per writer. That
+// shared opening is the same within a pair, and different between writers.
+export function letterDesk(records, w) {
+  const tasks = load("letters")
+  const entries = verifyLetters(records)
+  assert.equal(entries.length, tasks.length)
+  assert.equal(entries[0].model, w + "-local")
+  return byArm((k) =>
+    entries.map((r, j) => {
+      assert.equal(r.selected, studies.letters[4])
+      return { ...r.outcomes[k], id: r.id, expected: tasks[j].action }
+    }),
+  )
+}
 export function audit(key, writers = ["qwen", "granite"]) {
   assert.ok(Object.hasOwn(studies, key), "Unknown experiment " + key)
   const [path, split, suffix, n, revision] = studies[key]
   assert.ok(writers.length === new Set(writers).size && writers.length > 0)
+  const openings = []
   const runs = writers.map((w) => {
     assert.ok(["qwen", "granite", "nine"].includes(w))
     const file = new URL("./" + path + "/" + w + suffix + ".jsonl", import.meta.url)
     const records = readFileSync(file, "utf8").trimEnd().split("\n").map(JSON.parse)
+    if (key === "letters") {
+      const desk = letterDesk(records, w)
+      openings.push(...records.map((r) => r.first.call))
+      return desk
+    }
     for (const r of records) {
       assert.equal(r.revision, revision)
       assert.equal(r.calls[0].model, w + "-local")
@@ -120,7 +143,15 @@ export function audit(key, writers = ["qwen", "granite"]) {
   })
   for (const r of runs) assert.equal(r.briefcase.length, n)
   for (const r of runs.slice(1)) {
-    if (key !== "patch") matchModels(runs[0], r, key === "visits" ? [...arms, "lookup"] : arms)
+    if (key === "letters") {
+      for (const [i, trial] of r.full.entries()) {
+        const earlier = runs[0].full[i]
+        for (const f of ["id", "toolSchema", "version", "expected"]) assert.equal(trial[f], earlier[f])
+        assert.equal(trial.calls[0].build, earlier.calls[0].build)
+        for (const [j, c] of trial.checkpoints.entries())
+          assert.equal(c.toolDigest, earlier.checkpoints[j].toolDigest)
+      }
+    } else if (key !== "patch") matchModels(runs[0], r, key === "visits" ? [...arms, "lookup"] : arms)
     else
       for (const arm of arms)
         for (const [i, c] of r[arm].entries()) {
@@ -138,6 +169,17 @@ export function audit(key, writers = ["qwen", "granite"]) {
     version: runs[0].full[0].version,
     n,
     writers,
+    ...(openings.length
+      ? {
+          sharedOpenings: {
+            n: openings.length,
+            input: tally(openings, "input"),
+            cached: tally(openings, "cached"),
+            output: tally(openings, "output"),
+            ms: tally(openings, "ms"),
+          },
+        }
+      : {}),
     byWriter: Object.fromEntries(writers.map((w, i) => [w, panel(runs[i])])),
     measured: panel(byArm((k) => runs.flatMap((x) => x[k]))),
   }

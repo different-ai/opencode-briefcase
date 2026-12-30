@@ -18,9 +18,11 @@ Suppose you ask for a February investor update, exclude VAT and require review b
 
 ## When to use it
 
-Try Briefcase for **reviewed drafts** that depend on specific sources across several revisions. On [24 held-out assignments with two local models](docs/field-evaluation.md), Briefcase met 177/384 content checks, stock OpenCode 111 and a simple pruning control 211. Briefcase used 69.7% fewer cumulative input tokens than stock across three forced compactions. Its first writing prompt was larger.
+Consider Briefcase if you spend time recovering exact sources or reviewing what changed after a long session. It produces a local, inspectable checkpoint without calling a second model. **Keep a human review step.** For finished copy, the results so far do not support a general switch from stock OpenCode.
 
-Only two of 48 Briefcase handoffs met every check. Two drafts went to a simulated release queue too early. Use real approval controls for sending or publishing. [Compare the saved work](benchmarks/work/review.md), [reproduce the results offline](benchmarks/README.md) or [inspect the research](docs/practices.md).
+In [24 held-out assignments with two local writers](docs/field-evaluation.md), the selected build met 177/384 content checks, stock OpenCode 111 and a simple pruning control 211. Briefcase used 69.7% fewer cumulative input tokens than stock across three forced compactions. Its first writing prompt was larger. With a [strict screen for copied work, tool markup and commentary](benchmarks/work/sampling.md#what-if-the-reader-discards-drafts-that-look-like-chat-transcripts), Briefcase and stock tied at 91 and pruning scored 204. A [larger writer](docs/larger-writer.md) scored lower with Briefcase than with stock.
+
+Only two of 48 Briefcase handoffs met every check with the smaller writers. Two drafts went to a simulated release queue too early. Use real approval controls for sending or publishing. [Compare the saved work](benchmarks/work/review.md), [reproduce the results offline](benchmarks/README.md) or [inspect the research](docs/practices.md).
 
 ## Install the release candidate
 
