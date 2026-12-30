@@ -22,14 +22,14 @@ function one(values) {
 
 // Preserve the text another reviewer can actually read and mark. Do not
 // distribute a raw transcript, host paths, session identifiers or reasoning.
-export function collect(tasks, dir, revision, model, methods = arms, presentation) {
+export function collect(tasks, dir, revision, model, methods = arms, presentation, diagnostic) {
   const results = []
   for (const t of tasks)
     for (const arm of methods) {
       const base = t.id + "-" + arm
       const r = JSON.parse(readFileSync(join(dir, base + ".json"), "utf8"))
       assert.equal(r.id, t.id)
-      assert.equal(r.diagnostic, undefined, "A diagnostic run cannot enter ordinary scores")
+      assert.equal(r.diagnostic, diagnostic, "A diagnostic run cannot enter ordinary scores")
       assert.equal(r.presentation, presentation)
       assert.equal(r.arm, arm)
       assert.deepEqual(
@@ -78,6 +78,7 @@ export function collect(tasks, dir, revision, model, methods = arms, presentatio
         expected: t.action,
         arm,
         ...(presentation ? { presentation } : {}),
+        ...(diagnostic ? { diagnostic, exposedDigest: r.exposedDigest } : {}),
         revision,
         version,
         inputDigest,
@@ -101,7 +102,7 @@ export function collect(tasks, dir, revision, model, methods = arms, presentatio
         trace: track(t, ["full", "clean"].includes(arm) ? [] : r.checkpoints, answer),
       })
     }
-  verify(tasks, results, methods, presentation)
+  verify(tasks, results, methods, presentation, diagnostic)
   return results
 }
 
@@ -175,7 +176,7 @@ function validate(t, r) {
   for (const v of [r.composeMs, r.workMs, r.compactMs]) natural(v)
   assert.ok(r.composeMs <= r.workMs)
 }
-export function verify(tasks, results, methods = arms, presentation) {
+export function verify(tasks, results, methods = arms, presentation, diagnostic) {
   assert.equal(new Set(methods).size, methods.length)
   assert.ok(
     methods.every((m) => arms.includes(m) || (m === "lookup" && tasks.every((t) => t.family === "visits"))),
@@ -187,6 +188,7 @@ export function verify(tasks, results, methods = arms, presentation) {
     assert.deepEqual(rows.map((r) => r.arm).sort(), [...methods].sort())
     for (const r of rows) {
       assert.equal(r.presentation, presentation)
+      assert.equal(r.diagnostic, diagnostic, "A diagnostic run cannot enter ordinary scores")
       validate(t, r)
       byMethod[r.arm].push(r)
     }

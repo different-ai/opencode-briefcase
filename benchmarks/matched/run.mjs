@@ -30,6 +30,7 @@ import * as ruleProtocol from "../rules/protocol.mjs"
 import * as workProtocol from "../work/protocol.mjs"
 import * as workSession from "../work/session.mjs"
 import { lookup } from "../visits/assignments.mjs"
+import { exposure, orders } from "../order/format.mjs"
 import { expose, probe } from "../work/notice.mjs"
 import { extra, openFiles, recheck, assignment } from "./controls.mjs"
 const { values } = parseArgs({
@@ -48,6 +49,7 @@ const { values } = parseArgs({
     work: { type: "string" },
     rules: { type: "string" },
     notice: { type: "string" },
+    order: { type: "string" },
     presentation: { type: "string" },
     vintages: { type: "string" },
     previous: { type: "string" },
@@ -147,6 +149,10 @@ assert.ok(
     stopAt <= chosen.length,
 )
 const batch = chosen.slice(startAt, stopAt)
+if (values.order !== undefined) {
+  assert.ok(orders.includes(values.order) && work && values.work === "dev" && values.arm === "briefcase")
+  assert.ok(!values.notice && !values.presentation)
+}
 if (values.notice !== undefined) {
   assert.ok(values.notice && work && values.work === "dev" && values.arm === "briefcase")
   assert.deepEqual(
@@ -627,6 +633,7 @@ async function trial(arm, t, i) {
     const name = t.id + "-" + arm
     if (rules) return ruleProtocol.finishChoice({ state, step, checkpoints, inputDigest, compactMs, version })
     if (work) {
+      if (values.order) state.probe = exposure(t, checkpoints, values.order)
       if (values.notice) state.probe = probe(t, checkpoints, values.notice, model.id)
       const submission = await workSession.deliver({
         step,
@@ -640,7 +647,11 @@ async function trial(arm, t, i) {
         compactMs,
       })
       if (state.probe)
-        return { ...submission, diagnostic: values.notice, exposedDigest: digest(state.probe.after) }
+        return {
+          ...submission,
+          diagnostic: values.order ?? values.notice,
+          exposedDigest: digest(state.probe.after),
+        }
       if (values.presentation) return { ...submission, presentation: values.presentation }
       if (visits) return { ...submission, indexBytes: state.indexBytes }
       return submission
