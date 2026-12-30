@@ -51,6 +51,7 @@ const { values } = parseArgs({
     notice: { type: "string" },
     order: { type: "string" },
     presentation: { type: "string" },
+    "line-hints": { type: "boolean" },
     vintages: { type: "string" },
     previous: { type: "string" },
     papers: { type: "string" },
@@ -102,6 +103,9 @@ const filing = study === filings
 const rules = study === ruleProtocol
 const work = study === workProtocol || rules
 const visits = work && values.work === "visits"
+const shifts = work && values.work === "shifts"
+const hint = values["line-hints"]
+if (hint) assert.ok(shifts && values.arm === "briefcase" && !values.presentation)
 const sheets = study === books
 const papers = study === articles
 const multiple = work || sheets || study === vintages
@@ -302,7 +306,7 @@ const proxy = createServer(async (req, res) => {
         if (state.turn === 2) {
           const seen = body.messages.filter((m) => m.role === "tool")
           assert.equal(seen.length, state.arm === "full" ? state.totalReads : state.files.length)
-          const results = seen.slice(-state.files.length)
+          const results = seen.slice(seen.length - state.files.length)
           assert.equal(results.length, state.files.length)
           for (const [index, result] of results.entries()) {
             const current = state.files[index]
@@ -425,6 +429,7 @@ async function start(arm, baseURL) {
             : arm === "recheck"
               ? [directory, { package: home + "/controls", options: { method: arm } }]
               : [{ package: home + "/controls", options: { method: arm, filing, work } }]
+  if (hint) plugins.splice(0, plugins.length, { package: directory, options: { lineHints: "meter.txt" } })
   if (visits) {
     if (arm === "lookup") plugins.splice(0, plugins.length, { package: directory, options: { lookup } })
     plugins.unshift(home + "/visits")
@@ -573,6 +578,11 @@ async function trial(arm, t, i) {
         ["briefcase", "columns", "recheck", "previous", "rc1", "lookup"].includes(arm),
       )
       if (arm === "rc1") assert.equal(checkpoint.metadata.briefcase.state.version, 1)
+      if (shifts) {
+        const index = checkpoint.metadata?.briefcase?.lines
+        if (!hint) assert.ok(!index)
+        state.indexBytes = index ? Buffer.byteLength(JSON.stringify(index)) : 0
+      }
       if (visits) {
         const index = checkpoint.metadata?.briefcase?.lookup
         assert.equal(!!index, arm === "lookup")
@@ -654,6 +664,7 @@ async function trial(arm, t, i) {
         }
       if (values.presentation) return { ...submission, presentation: values.presentation }
       if (visits) return { ...submission, indexBytes: state.indexBytes }
+      if (shifts) return { ...submission, lineHints: !!hint, indexBytes: state.indexBytes ?? 0 }
       return submission
     }
     if (filing) {

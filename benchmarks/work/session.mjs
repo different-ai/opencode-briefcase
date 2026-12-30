@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs"
 import { join } from "node:path"
+import { ShiftReader } from "../lines/reader.mjs"
 import { VisitReader } from "../visits/reader.mjs"
 import { digest } from "../reports/protocol.mjs"
 import { files, request, route, ReadBudget } from "./protocol.mjs"
@@ -78,9 +79,11 @@ export async function deliver({
   const sources = files(t)
   for (const f of sources) writeFileSync(join(home, f.path), f.text)
   state.reader =
-    t.family === "visits"
-      ? new VisitReader(t, sources, home, state.arm === "lookup")
-      : new ReadBudget(sources, home)
+    t.family === "shifts"
+      ? new ShiftReader(t, sources, home)
+      : t.family === "visits"
+        ? new VisitReader(t, sources, home, state.arm === "lookup")
+        : new ReadBudget(sources, home)
   state.phase = "compose"
   const started = performance.now()
   async function ask(text) {

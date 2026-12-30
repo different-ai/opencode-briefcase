@@ -7,9 +7,17 @@ import { track, validateTrace } from "./trace.mjs"
 import { inspect } from "./inspection.mjs"
 import { grade as gradeWork } from "./rubric.mjs"
 import { gradeCard } from "../edit/rubric.mjs"
+import { gradeShift } from "../lines/rubric.mjs"
+import { entry } from "../lines/assignments.mjs"
 import { gradeVisits } from "../visits/rubric.mjs"
 const grade = (t, answer, decision) =>
-  (t.family === "visits" ? gradeVisits : t.edition ? gradeCard : gradeWork)(t, answer, decision)
+  (t.family === "shifts"
+    ? gradeShift
+    : t.family === "visits"
+      ? gradeVisits
+      : t.edition
+        ? gradeCard
+        : gradeWork)(t, answer, decision)
 
 const queues = ["hold", "release", "invalid"]
 const hash = (s) => assert.match(s, /^[a-f0-9]{64}$/)
@@ -93,6 +101,9 @@ export function collect(tasks, dir, revision, model, methods = arms, presentatio
         blocked,
         answer,
         ...(r.guidance === true ? { guidance: true } : {}),
+        ...(t.family === "shifts"
+          ? { evidence: r.evidence, indexBytes: r.indexBytes, lineHints: r.lineHints }
+          : {}),
         ...(t.family === "visits" ? { evidence: r.evidence, indexBytes: r.indexBytes } : {}),
         bodyDigest: digest(answer),
         decision,
@@ -133,6 +144,28 @@ function validate(t, r) {
           files(t).some((s) => s.path === read) || (indexed && ["lookup", "other-key"].includes(read)),
       ),
   )
+  if (t.family === "shifts") {
+    natural(r.indexBytes)
+    assert.equal(typeof r.lineHints, "boolean")
+    if (!r.lineHints) assert.equal(r.indexBytes, 0)
+    else assert.equal(arm, "briefcase")
+    assert.ok(r.indexBytes <= 65536)
+    const { row, ranges, hint } = r.evidence
+    assert.equal(ranges.length, r.reads.length)
+    for (const range of ranges)
+      for (const n of [range.limit, range.offset])
+        if (n !== null) {
+          natural(n)
+          assert.ok(n <= 10000)
+        }
+    if (hint !== null) {
+      assert.ok(r.lineHints && r.indexBytes)
+      assert.equal(hint, entry(t)?.line)
+    }
+    assert.equal(new Set(row).size, row.length)
+    assert.ok(row.every((n) => r.delivered.includes(n)))
+    if (!entry(t)) assert.deepEqual(row, [])
+  }
   if (t.family === "visits") {
     natural(r.indexBytes)
     assert.equal(r.indexBytes > 0, indexed)
