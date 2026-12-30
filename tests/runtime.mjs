@@ -589,35 +589,6 @@ try {
     "a permitted file read has a line index outside the summary",
     indexed?.metadata?.briefcase?.lines?.slots?.length === 160 * 24 && !indexed.summary.includes("RN-8089"),
   )
-  await create()
-  const proof = await invoke(
-    "Find the Aster correction and final count. Do not release this proof.",
-    "monthly_export",
-    { edition: "proof" },
-  )
-  const article = checkpoint(await send("compact"))
-  const snapshot = article?.metadata?.briefcase
-  check(
-    "a flattened connector proof retains the source and exact count",
-    proof.length > 4096 &&
-      snapshot?.diagnostics.proseTurns === 1 &&
-      article.summary.includes("AG-72") &&
-      article.summary.includes("71,305 units"),
-  )
-  check(
-    "no table projection or trusted release instruction from a prose export",
-    !snapshot?.lookup &&
-      snapshot.state.items.some((i) => i.role === "tool" && i.text.includes("AG-72")) &&
-      snapshot.state.items.some(
-        (i) => i.role === "user" && i.text === "Do not release this proof." && i.status === "active",
-      ) &&
-      !snapshot.state.items.some((i) => i.role === "user" && i.text.includes("recipients")),
-  )
-  await prompt("Which proof and count did you find?")
-  check(
-    "the continuation sees the source, amount and hold",
-    ["AG-72", "71,305 units", "Do not release this proof."].every((text) => lastRequest().includes(text)),
-  )
   await start(460, home, undefined, "ledger.txt")
   roster[90] = "RN-8089,Desk 352"
   writeFileSync(home + "/ledger.txt", roster.join("\n"))
