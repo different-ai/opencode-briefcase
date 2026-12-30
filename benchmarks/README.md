@@ -22,7 +22,7 @@ The [scorer](evidence.mjs) reads each submission, recomputes its rubric from the
 | [work](work/design.md) | 24 | Investor updates, editing, research, workbooks, email, plans | 2.6.7 | 7d4ec64 | Two writers and a separate 9B run |
 | [edit](edit/design.md) | 12 | Revise specific lines, preserve approved copy | 2.7.0 | 5c136c8 | [24 pairs, seven conditions](edit/results.md) |
 | [spot](prices/spot-design.md) | 12 | Recover a reporting week from a clipped historical price | 2.7.0 | 1660765 | [Source evidence](prices/README.md) |
-| [patch](patch/design.md) | 8 | Make two exact edits to an existing file using real tools | 2.7.0 | 35c71a4 | [First writer](patch/qwen.md) |
+| [patch](patch/design.md) | 8 | Make two exact edits to an existing file using real tools | 2.7.0 | 35c71a4 | [16 pairs, seven conditions](patch/results.md) |
 | [inbox](inbox/design.md) | 8 | Separate sender requests from user instructions | 2.7.0 | 65374ed | Planned |
 | [visits](visits/design.md) | 18 | Find and interpret a museum attendance record | 2.7.0 | 096b5f2 | Planned |
 | [lines](lines/design.md) | 10 | Reopen a live table after the question changes | 2.7.0 | 116c8f0 | Planned |
@@ -39,6 +39,18 @@ Only completed panels with matched data are included by default. The optional `-
 - **Wins and losses** count handoffs that only Briefcase or only its comparator completed. **Both** and **neither** retain the joint successes and failures. Read `measured.opencode.pairs` for the default comparison. `measured.briefcase.lost` counts failures on cases the clean brief, full history or both completed. The third set overlaps the first two. These are matched differences, not proof of a specific mechanism.
 - Inspect `routing` for premature releases, unnecessary holds, invalid submissions and approved releases with content or presentation misses. A writer that never releases anything fails the second test. Blocked requests stay in the denominator.
 - `input` and `output` cover summary calls and work through the final decision. `firstPrompt` sums the first writing inputs, which may grow even if cumulative usage falls. `cached` is part of input. The pressure study lists the measured intake separately in `intake`. Add it to compare the whole measured session. Latencies are observed nearest-rank percentiles in milliseconds on a shared machine. Local inference has no provider bill. Hardware and energy costs are unmeasured.
+
+## Inspect the corrections
+
+Open both the native proofs and seven-line cards side by side. Generate an offline review from the checked-in receipts. The [exporter](desk/build.mjs) checks every grade and shows the submitted text next to the corrections. See the original proof, the relevant source rows, the local queue or native tool history, and the reply in chat. There is no model or network dependency.
+
+```sh
+out="$(mktemp -d)"
+node benchmarks/desk/build.mjs "$out/review.html"
+echo "$out/review.html"
+```
+
+Use the [blind packet](work/review.md) instead for independent preferences on the long-form drafts. The editing desk intentionally exposes the reference and method labels.
 
 ## Diagnose a failure
 
