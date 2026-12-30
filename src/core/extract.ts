@@ -5,6 +5,9 @@ import { itemId, type Turn, type Item, type Kind } from "./state.js"
 
 import { excerpts, file, readPath, type Focus, type Sampling } from "./evidence.js"
 const month = /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/i
+// Parse the operative words, but keep the original text, source and ID intact.
+const preface = /^(?:(?:actually|on second thought|correction)[,:]? )?(?:please )?/i
+const operative = (text: string) => text.replace(preface, "")
 const wholeMonth = (text: string) => text.match(month)?.[0] === text
 const approval =
   /\b(?:approv(?:e[ds]?|al)|permission|confirm|review|wait for|hold|release|sign[ -]?off|signature|publish|send|suspend|distribution|clearance|withhold|cancel)\b/i
@@ -62,13 +65,15 @@ function classify(text: string, role: Turn["role"]): Kind {
   if (/^(?:pause(?: here)? until|wait for) my next (?:message|prompt|reply)\.?$/i.test(text))
     return "temporary"
   if (temporary(text)) return "temporary"
-  if (prohibition.test(text) && !/^use .+,? not /i.test(text)) return "prohibition"
+  if (prohibition.test(text)) return "prohibition"
   if (approval.test(text) && !/^(?:use|switch|replace|change) /i.test(text)) return "approval"
   if (/\?$/.test(text)) return "question"
   if (
-    /^(?:actually|correction|replace|change|switch|instead|move|update)\b|\b(?:instead|replaces|supersedes|voided|no longer valid)\b|, not /i.test(
+    /^(?:please )?(?:replace|change|switch|move|update)\b/i.test(text) ||
+    /^(?:actually|on second thought|i(?:['’]d| would)? actually|i (?:meant|changed my mind|want to change|need to change)|make that)\b/i.test(
       text,
-    )
+    ) ||
+    /^correction\b|\b(?:instead|replaces|supersedes|voided|no longer valid)\b|^use .+?,? not /i.test(text)
   )
     return "correction"
   if (/^(?:read|open|check|inspect)\s/i.test(text) && file.test(text) && !prohibition.test(text))
@@ -88,7 +93,7 @@ function classify(text: string, role: Turn["role"]): Kind {
   if (/^(?:new task|prepare|draft|plan|create|summarize|write|edit|reconcile|analyse|analyze)\b/i.test(text))
     return "objective"
   if (/^(?:i prefer|prefer|always|please prefer)\b/i.test(text)) return "preference"
-  if (/^(?:use|approved wording|decision|choose|set)\b/i.test(text)) return "decision"
+  if (/^(?:use|approved wording|decision|choose|set)\b/i.test(operative(text))) return "decision"
   if (/^(?:only|include|must|keep|maintain|please|cite|ensure|limit|make|require)\b/i.test(text))
     return "requirement"
   return "prompt"
@@ -139,7 +144,7 @@ export function extract(turn: Turn, focus: Focus, stats: Sampling, deferIds = fa
       role,
       text,
       kind,
-      scope: reassign?.scope ?? scope,
+      scope: reassign?.scope ?? (kind === "objective" ? datedObjective(text)?.scope : undefined) ?? scope,
       status: "active",
     })
   }
@@ -151,18 +156,32 @@ const norm = (s: string) =>
     .trim()
     .replace(/[.!?]$/, "")
     .toLowerCase()
-const value = (i: Item) => norm(i.text).replace(/ for (?:the )?[\w-]+(?: [\w-]+){0,3}$/, "")
+const value = (i: Item) => operative(norm(i.text)).replace(/ for (?:the )?[\w-]+(?: [\w-]+){0,3}$/, "")
 function assignment(text: string) {
   const match = norm(text).match(
     /^(?:actually,? |correction:? )?make ([\w-]+(?: [\w-]+){0,3}) the ([\w-]+(?: [\w-]+){0,3})$/,
   )
-  if (match) return { current: match[1]!, scope: match[2]! }
+  if (match && !/^(?:it|this|that|these|those|them)$/.test(match[1]!))
+    return { current: match[1]!, scope: match[2]! }
 }
 export function replacement(i: Item) {
   if (guarded.test(i.text)) return
   const reassigned = assignment(i.text)
   if (reassigned) return { old: "", current: reassigned.current, byScope: true }
   const clause = value(i)
+  // Do not treat a trailing qualification as part of the new value.
+  const plain = clause.replace(/(\d),(?=\d{3}\b)/g, "$1").replace(/^(use [^,]+), not /, "$1 not ")
+  if (
+    /[!?,]|\b(?:keeping|keep|retaining|retain|including|excluding|rather than|assuming|except|not yet)\b/.test(
+      plain,
+    )
+  )
+    return
+  const period = clause.match(
+    /^(?:change|switch) (?:(?:the )?reporting (?:month|period) )?from (\w+) to (\w+)$/,
+  )
+  if (period && wholeMonth(period[1]!) && wholeMonth(period[2]!))
+    return { old: period[1]!, current: period[2]! }
   const change = clause.match(/^(?:replace|switch|change) (.{1,80}?) (?:with|to) (.{1,80})$/)
   if (change) return { old: change[1]!, current: change[2]! }
   const use = clause.match(/^use (.{1,80}?)(?: instead of |,? not )(.{1,80})$/)
@@ -170,18 +189,20 @@ export function replacement(i: Item) {
   const next = clause.match(/^use (\w+) instead$/)
   if (next && month.test(next[1]!)) return { old: "", current: next[1]! }
 }
-function selection(i: Item) {
-  if (
-    i.kind === "objective" &&
-    /^(?:prepare|draft|write|create) (?:a |the )?\w+ (?:sales |revenue )?(?:report|update)\.?$/i.test(i.text)
+function datedObjective(text: string) {
+  const m = norm(text).match(
+    /^(?:prepare|draft|write|create) (?:a |an |the )?(\w+) ((?:sales |revenue )?(?:report|update))$/,
   )
-    return i.text.match(month)?.[0].toLowerCase()
+  if (m && wholeMonth(m[1]!)) return { month: m[1]!, scope: m[2]! }
+}
+function selection(i: Item) {
+  if (i.kind === "objective") return datedObjective(i.text)?.month
   if (guarded.test(i.text)) return
   return replacement(i)?.current ?? value(i).match(/^use (.{1,80})$/)?.[1]
 }
 // A full replacement retires one matching historical description. A partial
 // revision, a negated instruction or two plausible subjects leave it intact.
-function retireDescription(items: Item[], incoming: Item) {
+function retireDescription(items: readonly Item[], incoming: Item) {
   if (incoming.kind !== "correction") return
   const clause = norm(incoming.text)
   if (/\b(?:if|unless|might|may|not|only|except|keep|retain|but|would|could|should)\b/.test(clause)) return
@@ -225,7 +246,7 @@ export function earlierReads(items: readonly Item[], incoming: Item) {
   if (!m || !file.test(m[2]!) || m[1] === m[2]) return
   const paths = new Set<string>()
   const sources = new Set<string>()
-  for (const i of items) {
+  for (const i of currentTask(items)) {
     if (i.role !== "tool" || i.status !== "active" || !i.readDigest) continue
     const path = readPath(i.text)
     if (path && path.split(/[\\/]/).at(-1)?.toLowerCase() === m[2]) {
@@ -235,7 +256,7 @@ export function earlierReads(items: readonly Item[], incoming: Item) {
   }
   return paths.size === 1 ? sources : undefined
 }
-function reviewFile(items: Item[], incoming: Item) {
+function reviewFile(items: readonly Item[], incoming: Item) {
   const sources = earlierReads(items, incoming)
   if (!sources) return
   for (const i of items) {
@@ -246,10 +267,74 @@ function reviewFile(items: Item[], incoming: Item) {
   }
 }
 
+// A match inside "v10" is not evidence for a link to "v1". Literal
+// punctuation in spreadsheet references and filenames is significant.
+function references(text: string, term: string) {
+  const line = text.toLowerCase()
+  const part = /[\p{L}\p{N}_]/u
+  for (let start = line.indexOf(term); start >= 0; start = line.indexOf(term, start + 1)) {
+    const end = start + term.length
+    if (part.test(line[start - 1] ?? "") || part.test(line[end] ?? "")) continue
+    if (/^\d/.test(term) && /\d[.,]$/.test(line.slice(Math.max(0, start - 2), start))) continue
+    if (/\d$/.test(term) && /^[.,]\d/.test(line.slice(end, end + 2))) continue
+    return true
+  }
+  return false
+}
+
+function currentTask(items: readonly Item[]) {
+  const boundary = items.findLastIndex((i) => i.role === "user" && /^new task:/i.test(i.text))
+  return boundary < 0 ? items : items.slice(boundary)
+}
+// Recover an implicit scope from checkpoints created before we stored the
+// deliverable name on monthly objectives.
+function scopeOf(i: Item) {
+  return i.scope || (i.kind === "objective" ? datedObjective(i.text)?.scope : "") || ""
+}
+function revise(current: readonly Item[], incoming: Item, grouped: boolean) {
+  retireDescription(current, incoming)
+  if (grouped) reviewFile(current, incoming)
+  const change = replacement(incoming)
+  if (!change) return
+
+  let previous: Item | undefined
+  let term = ""
+  for (const item of current) {
+    if (
+      item.role !== "user" ||
+      item.status !== "active" ||
+      !["decision", "correction", "objective"].includes(item.kind)
+    )
+      continue
+    if (incoming.scope && scopeOf(item) !== incoming.scope) continue
+    const value = selection(item)
+    if (!value) continue
+    if (change.old ? value !== change.old : !("byScope" in change || wholeMonth(value))) continue
+    if (previous) return // Ambiguous, including a second choice that already matches.
+    previous = item
+    term = value
+  }
+  if (!previous || term === change.current) return
+  previous.status = "superseded"
+  previous.changedBy = incoming.id
+  incoming.scope ||= scopeOf(previous)
+
+  const previousFiles = new Set<string>()
+  for (const item of current) {
+    if (item.status !== "active" || item.role === "user" || item.role === "tail") continue
+    if (incoming.scope && item.scope && incoming.scope !== item.scope) continue
+    if (!previousFiles.has(item.source) && !references(item.text, term)) continue
+    if (item.role === "tool" && readPath(item.text)) previousFiles.add(item.source)
+    item.status = "review"
+    item.changedBy = incoming.id
+  }
+}
+
 export function reconcile(items: Item[], incoming: Item, grouped = false) {
   if (incoming.role === "user") {
     for (const old of items) {
-      if (old.role !== "user" || old.status !== "active") continue
+      if (old.role !== "user") continue
+      if (old.status !== "active" && !(old.kind === "objective" && old.status === "superseded")) continue
       if (
         (old.kind === "temporary" &&
           old.source !== incoming.source &&
@@ -261,43 +346,9 @@ export function reconcile(items: Item[], incoming: Item, grouped = false) {
       }
     }
     reconcileDistribution(items, incoming)
-    retireDescription(items, incoming)
-    if (grouped) reviewFile(items, incoming)
-    const change = incoming.kind === "correction" ? replacement(incoming) : undefined
-    if (change) {
-      const candidates = items.filter((i) => {
-        if (
-          i.role !== "user" ||
-          i.status !== "active" ||
-          !["decision", "correction", "objective"].includes(i.kind)
-        )
-          return false
-        if (incoming.scope && i.scope !== incoming.scope) return false
-        const v = selection(i)
-        return (
-          v && v !== change.current && (change.old ? v === change.old : "byScope" in change || wholeMonth(v))
-        )
-      })
-      if (candidates.length === 1) {
-        const previous = candidates[0]!
-        previous.status = "superseded"
-        previous.changedBy = incoming.id
-        if (!incoming.scope) incoming.scope = previous.scope
-        const term = selection(previous)!
-        const previousFiles = new Set<string>()
-        for (const item of items) {
-          if (item.status !== "active" || item.role === "user" || item.role === "tail") continue
-          if (
-            (previousFiles.has(item.source) || norm(item.text).includes(term)) &&
-            (!incoming.scope || !item.scope || incoming.scope === item.scope)
-          ) {
-            if (item.role === "tool" && readPath(item.text)) previousFiles.add(item.source)
-            item.status = "review"
-            item.changedBy = incoming.id
-          }
-        }
-      }
-    }
+    // "Use March instead" can only refer to choices in this task.
+    // Older user instructions remain visible.
+    if (incoming.kind === "correction") revise(currentTask(items), incoming, grouped)
   }
   items.push(incoming)
 }

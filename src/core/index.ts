@@ -373,7 +373,9 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   if (wording.linked) diagnostics.linkedLines = wording.linked
   if (wording.unresolved) diagnostics.unresolvedLines = wording.unresolved
   const protectedItems = items.filter(protectedItem)
-  diagnostics.activeUserItems = protectedItems.filter((i) => i.role === "user").length
+  diagnostics.activeUserItems = protectedItems.filter(
+    (i) => i.role === "user" && i.status === "active",
+  ).length
   diagnostics.unverifiedTails = items.filter((i) => i.role === "tail").length
   diagnostics.superseded = items.filter((i) => i.status === "superseded").length
   if (!diagnostics.activeUserItems) return fail("no-intent")

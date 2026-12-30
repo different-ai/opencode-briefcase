@@ -163,4 +163,6 @@ export const protectedItem = (i: Item) =>
   i.role === "tail" ||
   i.role === "external" ||
   i.requestedBy !== undefined ||
-  (i.role === "user" && i.status === "active")
+  // A period can change while the objective remains the sole record of
+  // which deliverable the user wanted. Keep it until the next task.
+  (i.role === "user" && (i.status === "active" || (i.status === "superseded" && i.kind === "objective")))
