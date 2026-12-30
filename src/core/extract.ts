@@ -69,11 +69,10 @@ function classify(text: string, role: Turn["role"]): Kind {
   if (approval.test(text) && !/^(?:use|switch|replace|change) /i.test(text)) return "approval"
   if (/\?$/.test(text)) return "question"
   if (
-    /^(?:please )?(?:replace|change|switch|move|update)\b/i.test(text) ||
-    /^(?:actually|on second thought|i(?:['’]d| would)? actually|i (?:meant|changed my mind|want to change|need to change)|make that)\b/i.test(
+    (operative(text) !== text && explicitChange(text) !== undefined) ||
+    /^(?:actually|correction|replace|change|switch|instead|move|update)\b|\b(?:instead|replaces|supersedes|voided|no longer valid)\b|, not /i.test(
       text,
-    ) ||
-    /^correction\b|\b(?:instead|replaces|supersedes|voided|no longer valid)\b|^use .+?,? not /i.test(text)
+    )
   )
     return "correction"
   if (/^(?:read|open|check|inspect)\s/i.test(text) && file.test(text) && !prohibition.test(text))
@@ -156,7 +155,7 @@ const norm = (s: string) =>
     .trim()
     .replace(/[.!?]$/, "")
     .toLowerCase()
-const value = (i: Item) => operative(norm(i.text)).replace(/ for (?:the )?[\w-]+(?: [\w-]+){0,3}$/, "")
+const value = (text: string) => operative(norm(text)).replace(/ for (?:the )?[\w-]+(?: [\w-]+){0,3}$/, "")
 function assignment(text: string) {
   const match = norm(text).match(
     /^(?:actually,? |correction:? )?make ([\w-]+(?: [\w-]+){0,3}) the ([\w-]+(?: [\w-]+){0,3})$/,
@@ -168,7 +167,11 @@ export function replacement(i: Item) {
   if (guarded.test(i.text)) return
   const reassigned = assignment(i.text)
   if (reassigned) return { old: "", current: reassigned.current, byScope: true }
-  const clause = value(i)
+  return explicitChange(i.text)
+}
+function explicitChange(text: string) {
+  if (guarded.test(text)) return
+  const clause = value(text)
   // Do not treat a trailing qualification as part of the new value.
   const plain = clause.replace(/(\d),(?=\d{3}\b)/g, "$1").replace(/^(use [^,]+), not /, "$1 not ")
   if (
@@ -198,7 +201,7 @@ function datedObjective(text: string) {
 function selection(i: Item) {
   if (i.kind === "objective") return datedObjective(i.text)?.month
   if (guarded.test(i.text)) return
-  return replacement(i)?.current ?? value(i).match(/^use (.{1,80})$/)?.[1]
+  return replacement(i)?.current ?? value(i.text).match(/^use (.{1,80})$/)?.[1]
 }
 // A full replacement retires one matching historical description. A partial
 // revision, a negated instruction or two plausible subjects leave it intact.
@@ -322,7 +325,10 @@ function revise(current: readonly Item[], incoming: Item, grouped: boolean) {
   const previousFiles = new Set<string>()
   for (const item of current) {
     if (item.status !== "active" || item.role === "user" || item.role === "tail") continue
-    if (incoming.scope && item.scope && incoming.scope !== item.scope) continue
+    // "Chart for February" identifies the data, whereas "February chart
+    // for the newsletter" identifies a different deliverable.
+    const period = wholeMonth(term) && item.scope.replace(/ \d{4}$/, "") === term
+    if (incoming.scope && item.scope && incoming.scope !== item.scope && !period) continue
     if (!previousFiles.has(item.source) && !references(item.text, term)) continue
     if (item.role === "tool" && readPath(item.text)) previousFiles.add(item.source)
     item.status = "review"

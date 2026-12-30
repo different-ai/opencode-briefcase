@@ -43,6 +43,13 @@ test("the marker diagnostic distinguishes an update in a different clause from l
     fallback: 0,
   })
 })
+test("a casual first-person phrase does not establish a change of decision", () => {
+  for (const text of ["I need to change trains.", "Make it a table.", "I actually like the title."]) {
+    const r = compact([old, u("reply", text)])
+    assert.equal(get(r, "old").status, "active")
+    assert.notEqual(get(r, "reply").kind, "correction")
+  }
+})
 test("preserve verbatim corrections while matching polite instructions and a scope", () => {
   for (const original of [old, u("old", "Please use February for the report.")])
     for (const text of [
@@ -65,6 +72,13 @@ test("preserve verbatim corrections while matching polite instructions and a sco
         assert.equal(get(r, "g").status, "active")
       }
     }
+})
+test("a period after 'for' can name data used by a chart", () => {
+  for (const r of schedules([old, note("plot", "Chart for February."), draft, rev])) {
+    assert.equal(get(r, "plot").status, "review")
+    assert.equal(get(r, "plot").changedBy, get(r, "new").id)
+    assert.equal(get(r, "brief").status, "active")
+  }
 })
 test("an implied reporting period keeps the deliverable and scope through another correction", () => {
   const start = u("a", "Prepare a February sales report.")

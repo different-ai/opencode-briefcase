@@ -37,3 +37,36 @@ done
 node --test tests/revisions.test.mjs
 npm run evidence -- --compare-build --json
 ```
+
+## Results
+
+| Gold split and system | Detected / positive | False positives / negative | Precision | Recall | Correct clause |
+|---|---:|---:|---:|---:|---:|
+| Train, previous | 52 / 192 | 5 / 665 | 91.2% | 27.1% | 52 |
+| Train, broad cues | 74 / 192 | 3 / 665 | 96.1% | 38.5% | 74 |
+| Test, previous | 9 / 27 | 5 / 336 | 64.3% | 33.3% | 9 |
+| Test, broad cues | 15 / 27 | 6 / 336 | 71.4% | 55.6% | 15 |
+| Test, narrow fix, post hoc | 11 / 27 | 5 / 336 | 68.8% | 40.7% | 11 |
+
+All versions kept every target utterance and hold. None superseded a previous user statement on this corpus. No fallback occurred. The 27 positives are a small sample. A higher recall on this test could reflect different domains or annotation patterns.
+
+**The [broader classifier](https://github.com/different-ai/opencode-briefcase/tree/b182b8c) failed the 85% precision condition.** Reproduce the second and fourth rows by building that revision with the same archive command. Even in training, treating every request that began with “Make it” as a revision gave 32 false positives, so that phrase was removed before testing. A first-person request for a change can describe the requested work itself. The broad cue expansion was removed. The final row uses the same data after inspecting the results and is descriptive only.
+
+The narrow fix requires a recognized instruction to match one earlier decision in the same task. It can strip a polite preface for matching without changing the wording. The rule restricts matches to a named scope when provided, keeps the task description if the month changes and refuses to infer a change through a condition or a competing choice. Review markers check whole labels. `May` inside `Maybe` and `v1` inside `v10` were two constructed false alarms. `Chart for February` exposed a different error. The word after `for` can be the month itself. It need not be another deliverable.
+
+### What the writer sees
+
+With the two turns above, an assistant note “Chart for February.”, an exclusion and a private review gate, the previous version grouped both months with active user instructions and left the chart unflagged. The following lines are from the new checkpoint.
+
+```text
+### History only · superseded or expired
+- [a · decision · superseded] "Use February for the report."
+### Earlier work · check before reuse
+- [chart · artifact · review] "Chart for February."
+### User brief and restrictions · later revisions take precedence
+- [a · prohibition] "Exclude VAT."
+- [a · prohibition] "Do not send until I review it."
+- [b · correction] "Actually, use March instead of February for the report."
+```
+
+The earlier month remains visible as history. No new numbers are calculated, the chart is not regenerated and review still applies. The fixed build reproduced 144/144 summaries for [finished documents](field-evaluation.md), 72/72 for [revision cards](../benchmarks/edit/results.md) and 48/48 for [proof edits](../benchmarks/patch/results.md) across the two small writers. Those assignments did not exercise this fix. The comparison concerns the input to a writer. It gives no new estimate of completed assignments.
