@@ -43,6 +43,8 @@ export interface Diagnostics {
   omitted: number
   sampledLines: number
   sampledTurns: number
+  /** Flattened, unstructured tool responses split into literal passages. */
+  proseTurns: number
   recordCollections: number
   unverifiedTails: number
   /** Only on the first cut carrying a previous ordinary OpenCode model summary. */
@@ -163,6 +165,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     revisedReads: 0,
     omitted: 0,
     sampledTurns: 0,
+    proseTurns: 0,
     recordCollections: 0,
     sampledLines: 0,
     unverifiedTails: 0,

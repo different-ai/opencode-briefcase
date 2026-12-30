@@ -1,3 +1,4 @@
+import { proseSpans } from "./prose.js"
 import { recordSpans } from "./records.js"
 import type { Item } from "./state.js"
 
@@ -141,6 +142,7 @@ function sample(lines: string[], numbered: boolean) {
 }
 
 export interface Sampling {
+  proseTurns?: number
   recordCollections?: number
   sampledLines: number
   sampledTurns: number
@@ -148,7 +150,9 @@ export interface Sampling {
 export function excerpts(text: string, isTool: boolean, focus: Focus, stats: Sampling) {
   const records = isTool ? recordSpans(text) : undefined
   if (records) stats.recordCollections = (stats.recordCollections ?? 0) + 1
-  const raw = records ?? text.split("\n", 4097)
+  const passages = isTool && !records ? proseSpans(text) : undefined
+  if (passages) stats.proseTurns = (stats.proseTurns ?? 0) + 1
+  const raw = records ?? passages ?? text.split("\n", 4097)
   const truncated = !records && raw.length > 4096
   if (truncated) {
     raw.pop()
@@ -192,6 +196,6 @@ export function excerpts(text: string, isTool: boolean, focus: Focus, stats: Sam
       .map((x) => x.line)
   }
   stats.sampledLines += unique.length - parts.length
-  if (truncated || unique.length > parts.length || long) stats.sampledTurns++
+  if (truncated || unique.length > parts.length || long || passages) stats.sampledTurns++
   return parts
 }

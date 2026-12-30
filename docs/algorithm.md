@@ -50,6 +50,12 @@ A connector can return hundreds of objects on a single line. Splitting that line
 
 This path handles valid single-line arrays of objects or one recognized collection in a shallow envelope. It operates on large lines up to 1 MiB, up to 32 envelope fields, 4,096 records and 2,048 code units per record, with a depth guard. It falls back to the ordinary excerpt path for ambiguous or unsupported forms. The diagnostic `recordCollections` counts recognized packets, without including their contents. Rows can still be omitted. In particular, a later question cannot recover a discarded object from a partial summary alone. See the [known versus late lookup experiment](../benchmarks/connector/README.md).
 
+## Reading flattened text
+
+A source returned as one long line of prose can have useful evidence anywhere in it. When a tool returns 2,049 to 262,144 UTF-16 code units on one line with a recognizable sentence break, [split the original string](../src/core/prose.ts) into disjoint excerpts up to 960 units each. Prefer the last sentence break before the limit, otherwise a space. Then use ordinary matching, ranking and budgeting. No embedding, generated text or added citations. A quote points to the tool response it came from. A claim split between excerpts can lose one half.
+
+This is a narrow fix for plain text from connectors. Structured arrays, payloads beginning with JSON-like delimiters or markup, tab-separated data, multi-line reads and long unbroken strings skip this step. The recognizer requires a space after punctuation. It does not parse a PDF or recover a part of the text never supplied by the tool. See [how passage coverage is measured](../benchmarks/prose/design.md).
+
 ## Selecting evidence
 
 - **Deduplication.** For a recognized OpenCode read, attach a digest of the visible result to its heading. Collapse identical consecutive versions of the same path and line range. Looking at another page does not invalidate this range. Keep changes and a return to an earlier version. Reprocess a repeated read from a previous checkpoint so that a new question can recover a previously omitted row. Equal values from two named files keep their own attribution. Unstructured tools can lose independent corroboration when identical excerpts collapse.
@@ -86,6 +92,7 @@ A successful result has `ok`, `state`, `summary` and `diagnostics`. The adapter 
 | `tokenMethod`, `inputTokens`, `outputTokens`, `budget`, `reduction` | Estimated turn-text input plus previous rendered summary, rendered output, target and fractional change. Excludes stored JSON and external overhead. Negative reduction means expansion. |
 | `activeUserItems`, `preservedUserItems`, `superseded` | Known active spans before and after selection, and superseded items before selection. These cannot measure undiscovered instructions. |
 | `documents`, `review`, `unverifiedTails` | Retained document excerpts, review items and unverified tails. A document may occur several times. |
+| `proseTurns` | Tool responses split at literal prose boundaries. Also count toward `sampledTurns`. |
 | `duplicateTools`, `revisedReads`, `duplicateExcerpts`, `sampledTurns`, `omitted` | Repeated read bodies, changed readings of the same file range, identical unstructured excerpts, turns subject to sampling and candidates discarded during selection. A repeated read may refresh an earlier selection. |
 | `sampledLines`, `deferredRows` | Unique fields omitted during row sampling and file rows left out after an explicit source selection. These counts exclude unread middle regions and do not reconstruct the omitted text. |
 | `durationMs`, `inferenceCalls`, `valid`, `fallback` | Local core time, extra calls by the algorithm, validation outcome and optional reason. On failure only the core returns the diagnostic object. Debug mode logs a reason code and the runtime owns fallback. |
