@@ -121,3 +121,40 @@ test("a cancellation link cannot point to a tool or an unrelated turn", () => {
   const pending = items.map((i) => (i === idea ? { ...i, awaitingDecision: true } : i))
   assert.equal(validate(seal(r.state.coverage, pending)), false)
 })
+
+test("a complete refusal can use first-person or indirect wording", () => {
+  for (const wording of [
+    "I take that suggestion back.",
+    "Please cancel that edit.",
+    "I’m against this change.",
+    "That proposed change won't work for me.",
+    "That proposed change does not work for me.",
+    "I'll pass on this revision.",
+    "Never mind that last suggestion.",
+    "No, I withdraw that update.",
+    "I changed my mind about the proposal. Drop this edit.",
+  ]) {
+    const bare = !wording.includes("mind about")
+    const r = checkpoint([initial, option, u("response", wording)])
+    assert.equal(from(r, "idea")[0].status, bare ? "superseded" : "active", wording)
+    assert.ok(r.summary.includes(wording) || !bare)
+    assert.equal(from(r, "original")[0].status, "active")
+  }
+})
+test("conditional and reported refusals have no effect", () => {
+  for (const wording of [
+    "That change would not work for me if it rained.",
+    "I might take that change back.",
+    "I take that change back for the appendix only.",
+    "They are against that revision.",
+    "The editor wrote: Never mind that change.",
+    "I will pass on that revision to Pat.",
+    "Never mind that last hold.",
+    "I am against cancelling this change.",
+    "We can cancel the meeting.",
+    "Did I say to ignore that edit?",
+  ]) {
+    const r = checkpoint([initial, option, u("response", wording)])
+    assert.equal(from(r, "idea")[0].status, "active", wording)
+  }
+})

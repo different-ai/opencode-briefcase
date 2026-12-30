@@ -24,10 +24,27 @@ export function proposed(text: string) {
   )
 }
 
-const refused = (s: string) =>
-  /^(?:no,? )?(?:please )?(?:reject|veto|decline|discard|ignore|scrap|drop|withdraw|skip|(?:do not|don['’]t) (?:apply|make|use)) (?:that|this|the proposed) (?:change|revision|proposal|adjustment|edit|update|suggestion)[.!]?$/i.test(
-    s,
+// Match the whole reply and require a named change. A vague "no", a quote,
+// or a refusal limited to one part of the work cannot settle the question.
+function refused(text: string) {
+  if (text.length > 100) return false
+  const reply = text
+    .toLowerCase()
+    .replaceAll("’", "'")
+    .replace(/[.!]$/, "")
+    .replace(/^no,? /, "")
+  const noun =
+    /\b(?:(?:that|this)(?: last| proposed)?|the (?:last|proposed)) (?:change|revision|proposal|adjustment|edit|update|suggestion)\b/
+  if (!noun.test(reply)) return false
+  const form = reply.replace(noun, "#")
+  return (
+    /^(?:please )?(?:reject|veto|decline|discard|ignore|scrap|drop|withdraw|skip|cancel|never mind|(?:do not|don't) (?:apply|make|use)) #$/.test(
+      form,
+    ) ||
+    /^i(?: take # back| withdraw #|(?:'m| am) against #|(?:'ll| will) pass on #)$/.test(form) ||
+    /^# (?:doesn't|does not|won't|will not) work for me$/.test(form)
   )
+}
 const receipt = (s: string) =>
   /^(?:received|noted|understood|ok(?:ay)?|i will wait for your decision)\.?$/i.test(s.trim())
 
