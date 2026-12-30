@@ -20,7 +20,7 @@ Suppose you ask for a February investor update, exclude VAT and require review b
 
 Try Briefcase for **reviewed drafts** that depend on specific sources across several revisions. On [24 held-out assignments with two local models](docs/field-evaluation.md), Briefcase met 177/384 content checks, stock OpenCode 111 and a simple pruning control 211. Briefcase used 69.7% fewer cumulative input tokens than stock across three forced compactions. Its first writing prompt was larger.
 
-Only two of 48 Briefcase handoffs met every check. Two drafts went to a simulated release queue too early. Use real approval controls for sending or publishing. [Compare the saved work](benchmarks/work/review.md) or [inspect the research](docs/practices.md).
+Only two of 48 Briefcase handoffs met every check. Two drafts went to a simulated release queue too early. Use real approval controls for sending or publishing. [Compare the saved work](benchmarks/work/review.md), [reproduce the results offline](benchmarks/README.md) or [inspect the research](docs/practices.md).
 
 ## Install the release candidate
 

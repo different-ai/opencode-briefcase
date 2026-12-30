@@ -36,6 +36,7 @@
     "prepack": "npm run build",
     "test": "npm run build && node --test tests/*.test.mjs",
     "benchmark": "node benchmarks/run.mjs",
+    "evidence": "node benchmarks/evidence.mjs",
     "test:runtime": "node tests/runtime.mjs",
     "benchmark:model": "node benchmarks/model.mjs",
     "benchmark:matched": "node benchmarks/matched/run.mjs",
