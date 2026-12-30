@@ -74,6 +74,8 @@ cd "$study"
 
 Use `7d4ec641cae46b4b352a6910ecc389aeed5cac38` as the source revision in collection commands. The separate evaluation directory has no Git metadata of its own.
 
+The [follow-up](../benchmarks/work/sampling.md) also tests the earlier version on those 24 assignments, outside the original selection.
+
 ## Does a writer recover missing evidence?
 
 The [recovery audit](../benchmarks/work/recovery.mjs) uses the pre-existing literal probes. Count a marker when it appears in just one accessible file path and nowhere in the dialogue or final request. Both models see the same list of available paths and may make two reads each. A delivered read requires the matching tool call and filename in a subsequent model request. An unrelated read does not count.
