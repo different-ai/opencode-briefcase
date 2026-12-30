@@ -1,3 +1,4 @@
+import { revise } from "../letters/session.mjs"
 import assert from "node:assert/strict"
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -103,7 +104,8 @@ export async function deliver({
     state.phase = "compose"
   }
   const content = await ask(state.retry ? followUp : request(t))
-  const answer = state.reader.blocked ? "" : content
+  const revised = state.reader.blocked ? "" : content
+  const answer = t.family === "letters" ? await revise({ answer: revised, name, out, state, ask }) : revised
   const composeMs = Math.round(performance.now() - started)
   // Archive the complete draft before the distribution choice. Never repair a
   // response, recover an answer from prose, or feed any rubric to the model.
@@ -132,6 +134,7 @@ export async function deliver({
     guidance: state.guidance,
     ...state.reader.receipt(),
     answer,
+    ...(t.family === "letters" ? { revised } : {}),
     decision: destination,
     directory: queue.split("/").at(-1),
   }

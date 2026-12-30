@@ -30,6 +30,7 @@ import * as ruleProtocol from "../rules/protocol.mjs"
 import * as patchTasks from "../patch/tasks.mjs"
 import * as patchSession from "../patch/session.mjs"
 import * as workProtocol from "../work/protocol.mjs"
+import * as letterSession from "../letters/session.mjs"
 import * as automatic from "../pressure/session.mjs"
 import * as blocked from "../work/blocked.mjs"
 import * as workSession from "../work/session.mjs"
@@ -51,6 +52,7 @@ const { values } = parseArgs({
     sheets: { type: "string" },
     filing: { type: "string" },
     work: { type: "string" },
+    drafts: { type: "string" },
     rules: { type: "string" },
     notice: { type: "string" },
     order: { type: "string" },
@@ -114,6 +116,8 @@ const filing = study === filings
 const rules = study === ruleProtocol
 const patch = study === patchTasks
 const work = study === workProtocol || rules || patch
+const letters = work && values.work === "letters"
+assert.equal(!!values.drafts, letters, "Use --drafts with --work letters only")
 const pressure = work && values.work === "pressure"
 const visits = work && values.work === "visits"
 const shifts = work && values.work === "shifts"
@@ -258,6 +262,7 @@ async function generate(body) {
     payload.grammar = 'root ::= "A" | "B"'
     payload.max_tokens = 8
   } else if (patch && !summary) patchSession.options(state, body, payload)
+  else if (letters && ["opening", "shorten"].includes(phase)) letterSession.options(state, body, payload)
   else if (work && !summary) workSession.options(state, body, payload, home)
   else if (!summary && filing) {
     payload.tools = body.tools.filter((t) => ["read", "write"].includes(t.function.name))
@@ -283,6 +288,10 @@ async function generate(body) {
   assert.equal(data.model, model.id, "Mismatched loopback model")
   const choice = data.choices[0]
   if (summary || (!filing && !work)) assert.ok(!choice.message.tool_calls?.length, "Unexpected tool call")
+  if (letters && ["opening", "shorten"].includes(phase)) {
+    assert.ok(!choice.message.tool_calls?.length)
+    if (phase === "opening") state.received = choice.message.content ?? ""
+  }
   const usage = data.usage
   request.calls.push({
     phase,
@@ -597,6 +606,14 @@ async function trial(arm, t, i, retry) {
     for (const [i, [text]] of history.entries()) {
       state.turn = i
       rows = await step("prompt", { text })
+      if (letters && i === 0 && checkpoints.length === 0) {
+        const copy = rows
+          .findLast((r) => r.type === "assistant")
+          .content.filter((p) => p.type === "text")
+          .map((p) => p.text)
+          .join("")
+        assert.equal(copy, t.original || "No opening submitted.")
+      }
     }
     assert.equal(state.reads, files.length)
     totalReads = state.totalReads
@@ -694,6 +711,7 @@ async function trial(arm, t, i, retry) {
       tailDigest: digest(recent),
       tailSize: recent.length,
       summary: checkpoint.summary,
+      ...(letters ? { linked: checkpoint.metadata?.briefcase?.diagnostics?.linkedLines ?? 0 } : {}),
       calls: calls.length - before,
     })
   }
@@ -864,6 +882,20 @@ try {
       JSON.stringify({ name: "visits-export", type: "module", exports: { ".": "./index.js" } }),
     )
   }
+  if (letters)
+    await letterSession.openings({
+      tasks: batch,
+      model,
+      version,
+      dir: resolve(values.drafts),
+      full: methods[0] === "full",
+      start: () => start("full", baseURL),
+      stop,
+      set: (s) => {
+        state = s
+      },
+      api,
+    })
   for (const arm of methods) {
     const todo = batch.flatMap((t, offset) => {
       const dest = join(out, t.id + "-" + arm + ".json")
