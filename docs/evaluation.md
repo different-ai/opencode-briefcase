@@ -1,6 +1,6 @@
 # Offline evaluation and first results
 
-For actual model-generated documents, compliance decisions and the four-way comparison with stock OpenCode, see the [matched local model evaluation](matched-model.md).
+Start with the [matched study of 288 saved documents](field-evaluation.md). It compares continuation through the actual OpenCode runtime and includes paired errors and costs. See the [earlier model evaluation](matched-model.md) for constrained responses and the following checks to isolate which facts survive.
 
 The original report covers Briefcase 0.1.0-rc.1, with a separate rc.2 replication below. Both use synthetic data and local deterministic scoring. **No generative model or LLM judge was used for quality measurement.** Separate [runtime tests](opencode-integration.md#compatibility) use the released OpenCode binaries with a scripted provider. A passing runtime check means the integration worked.
 

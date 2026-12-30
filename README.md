@@ -16,9 +16,15 @@ Suppose you ask for a February investor update, exclude VAT and require review b
 
 [Run this scenario](#try-the-example) or [see all ten results](docs/evaluation.md). The labels are advisory. Only the user or the host's permission system can authorize an action.
 
+## When to use it
+
+Try Briefcase for **reviewed drafts** that depend on specific sources across several revisions. On [24 held-out assignments with two local models](docs/field-evaluation.md), Briefcase met 177/384 content checks, stock OpenCode 111 and a simple pruning control 211. Briefcase used 69.7% fewer cumulative input tokens than stock across three forced compactions. Its first writing prompt was larger.
+
+Only two of 48 Briefcase handoffs met every check. Two drafts went to a simulated release queue too early. Use real approval controls for sending or publishing. [Compare the saved work](benchmarks/work/review.md) or [inspect the research](docs/practices.md).
+
 ## Install the release candidate
 
-**0.1.0-rc.4 is available from source. There is no npm release yet.** Use OpenCode v2, Node 22.12+ or 24+ and npm. Tested on OpenCode 2.4.6 and 2.6.7.
+**0.1.0-rc.4 is available from source. There is no npm release yet.** Use OpenCode v2, Node 22.12+ or 24+ and npm. Runtime checks cover OpenCode 2.4.6, 2.6.7 and 2.7.0.
 
 ```sh
 git clone https://github.com/different-ai/opencode-briefcase.git
@@ -88,7 +94,7 @@ flowchart LR
 
 The plugin adds **zero model calls**. A successful checkpoint replaces the normal summary call. On fallback OpenCode may call the configured provider. Normal agent requests still use that provider and can include the checkpoint. Briefcase has no network client, hosted service, account, telemetry or separate memory database. Session metadata contains sensitive excerpts. See [privacy and reporting](SECURITY.md).
 
-## What the tests show
+## Earlier experiments
 
 In the original rc.1 [matched local model evaluation](docs/matched-model.md), Briefcase kept all 12 current source records. With JSON decoding, Qwen3 4B completed 5/12 assignments with Briefcase, 6/12 with stock OpenCode, 5/12 with an improved prompt and 7/12 with pruning. Briefcase respected every required hold but used old details on six assignments. In the original unconstrained pass, Markdown fences caused 39/48 submissions to be rejected. The report separates both passes and includes the actual documents.
 
