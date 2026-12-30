@@ -22,7 +22,7 @@ The [scorer](evidence.mjs) reads each submission, recomputes its rubric from the
 | [work](work/design.md) | 24 | Investor updates, editing, research, workbooks, email, plans | 2.6.7 | 7d4ec64 | Two writers and a separate 9B run |
 | [edit](edit/design.md) | 12 | Revise specific lines, preserve approved copy | 2.7.0 | 5c136c8 | [24 pairs, seven conditions](edit/results.md) |
 | [spot](prices/spot-design.md) | 12 | Recover a reporting week from a clipped historical price | 2.7.0 | 1660765 | [Source evidence](prices/README.md) |
-| [patch](patch/design.md) | 8 | Make two exact edits to an existing file using real tools | 2.7.0 | 35c71a4 | Planned |
+| [patch](patch/design.md) | 8 | Make two exact edits to an existing file using real tools | 2.7.0 | 35c71a4 | [First writer](patch/qwen.md) |
 | [inbox](inbox/design.md) | 8 | Separate sender requests from user instructions | 2.7.0 | 65374ed | Planned |
 | [visits](visits/design.md) | 18 | Find and interpret a museum attendance record | 2.7.0 | 096b5f2 | Planned |
 | [lines](lines/design.md) | 10 | Reopen a live table after the question changes | 2.7.0 | 116c8f0 | Planned |

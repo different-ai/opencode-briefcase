@@ -13,6 +13,8 @@ The primary score requires a byte match including the final newline. The seconda
 
 The [driver](session.mjs) forwards only read and edit definitions. It admits up to three of each. Reads may target the two tables or the proof. Only the proof can be edited. The writer may name the local file directly, prefix it with `./` or use its exact absolute project path. Each attempt has a fresh session. A malformed or out-of-bounds request stops the attempt. Prior edits still count. An edit response from OpenCode can indicate a mismatch. The writer gets that response and may try again within the same budget. There is no file repair or choice among candidate answers.
 
+The first [saved proofs](qwen.md) show how a writer can report both correct numbers while leaving the file untouched.
+
 ## Reproduce
 
 Use the [matched local setup](../work/README.md#reproduce-the-matched-test) with OpenCode 2.7.0 and Node 24. Set `MODEL` to `qwen` or `granite`, the llama.cpp model alias to `$MODEL-local` and `BINARY` to the absolute OpenCode path. Use the same fresh, absolute `OUT` directory for the two runs. The driver measures one assignment per process to preserve the same file and last-read state from the first read through the final edits.
