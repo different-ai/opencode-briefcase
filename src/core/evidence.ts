@@ -1,3 +1,4 @@
+import { formulaCells, scoreCells } from "./precedents.js"
 import { proseSpans } from "./prose.js"
 import { recordSpans } from "./records.js"
 import type { Item } from "./state.js"
@@ -43,6 +44,7 @@ export class Focus {
   private clocks = new Set<string>()
   private words?: RegExp | null
   private files = new Set<string>()
+  private cells = new Set<number>()
   private exclusive = false
   private comparison = false
   private historical = false
@@ -69,6 +71,7 @@ export class Focus {
         ))
     )
       this.exclusive = true
+    if (i.kind !== "prohibition") formulaCells(selected ?? i.text, this.cells)
     this.words = undefined
     for (const date of dates(selected ?? i.text)) this.dates.add(date)
     for (const literal of decimals(selected ?? i.text)) this.decimals.add(literal)
@@ -78,9 +81,11 @@ export class Focus {
   }
   // Inverse excerpt frequency. One vote per distinct query token and row.
   // A shared column or date must not drown out a rare branch name.
-  scores(rows: readonly (Item | string)[]) {
+  scores(rows: readonly (Item | string)[], rawTool = false) {
     const scores = new Float64Array(rows.length)
     if (!this.keys.size && !this.dates.size && !this.clocks.size && !this.decimals.size) return scores
+    if (this.cells.size === 1 && this.files.size === 1 && (rawTool || typeof rows[0] !== "string"))
+      scoreCells(rows, scores, this.cells.values().next().value!, (header) => this.named(header))
     // Query terms are exclusively letters, digits, "_" and "-". Match them
     // directly for small queries. Larger queries keep the simple token scan.
     if (this.words === undefined) {
@@ -196,7 +201,7 @@ export function excerpts(text: string, isTool: boolean, focus: Focus, stats: Sam
   if (parts.length > limit) {
     const pinned = isTool && readPath(parts[0] ?? "") ? 2 : 0
     const footer = pinned && nextOffset(parts[0]!.trim(), parts.at(-1)!.trim()) ? parts.length - 1 : -1
-    const relevance = focus.scores(parts)
+    const relevance = focus.scores(parts, isTool)
     const scores = parts.map((line, n) => {
       return (
         (n < 3 ? 14 : 0) +
