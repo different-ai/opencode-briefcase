@@ -22,6 +22,13 @@ const clocks = (s: string) =>
   s.match(
     /(?:(?<![\p{L}\d_:+.-])|(?<=\dT))(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)?(?![\p{L}\d_:+-]|\.\d)/gu,
   ) ?? []
+// A complete decimal can identify a row even when neither side of the
+// point is searchable as a word. Keep printed signs, symbols and precision.
+// Avoid interpreting a three-digit suffix of a grouped amount as a price.
+const decimals = (s: string) =>
+  s.match(
+    /(?<![\p{L}\p{N}_./:+%−\p{Sc}-])(?!(?<=\d,)\d{3}\.)(?:[+\u2212-]?\p{Sc}?|\p{Sc}[+\u2212-])\d{1,24}\.\d{1,18}%?(?![\p{L}\p{N}_/%+−\p{Sc}-]|\.\d)/gu,
+  ) ?? []
 const terms = (text: string) => text.toLowerCase().match(/[\p{L}\d_-]{3,}/gu) ?? []
 const filenames = (text: string) =>
   text
@@ -32,6 +39,7 @@ const filenames = (text: string) =>
 export class Focus {
   private keys = new Set<string>()
   private dates = new Set<string>()
+  private decimals = new Set<string>()
   private clocks = new Set<string>()
   private words?: RegExp | null
   private files = new Set<string>()
@@ -63,6 +71,7 @@ export class Focus {
       this.exclusive = true
     this.words = undefined
     for (const date of dates(selected ?? i.text)) this.dates.add(date)
+    for (const literal of decimals(selected ?? i.text)) this.decimals.add(literal)
     for (const time of clocks(selected ?? i.text)) this.clocks.add(time)
     for (const term of terms(selected ?? i.text)) if (!stop.has(term)) this.keys.add(term)
     if (i.kind !== "prohibition") for (const path of filenames(selected ?? i.text)) this.files.add(path)
@@ -71,7 +80,7 @@ export class Focus {
   // A shared column or date must not drown out a rare branch name.
   scores(rows: readonly (Item | string)[]) {
     const scores = new Float64Array(rows.length)
-    if (!this.keys.size && !this.dates.size && !this.clocks.size) return scores
+    if (!this.keys.size && !this.dates.size && !this.clocks.size && !this.decimals.size) return scores
     // Query terms are exclusively letters, digits, "_" and "-". Match them
     // directly for small queries. Larger queries keep the simple token scan.
     if (this.words === undefined) {
@@ -94,6 +103,8 @@ export class Focus {
       const text = typeof row === "string" ? row : row.text
       // Keep punctuated literals out of the generated word expression.
       if (this.dates.size) for (const date of dates(text)) if (this.dates.has(date)) record(date, index)
+      if (this.decimals.size)
+        for (const literal of decimals(text)) if (this.decimals.has(literal)) record(literal, index)
       if (this.clocks.size) for (const time of clocks(text)) if (this.clocks.has(time)) record(time, index)
       let hits = 0
       const tokens = this.words ? (text.toLowerCase().match(this.words) ?? []) : terms(text)
