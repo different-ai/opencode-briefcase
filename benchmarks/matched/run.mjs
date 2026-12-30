@@ -27,6 +27,7 @@ import * as articles from "../papers/protocol.mjs"
 import * as filings from "../filing/protocol.mjs"
 import { Desk, permissions } from "../filing/desk.mjs"
 import * as ruleProtocol from "../rules/protocol.mjs"
+import { observe as patchObservation } from "../progress/observe.mjs"
 import * as patchTasks from "../patch/tasks.mjs"
 import * as patchSession from "../patch/session.mjs"
 import * as workProtocol from "../work/protocol.mjs"
@@ -62,6 +63,7 @@ const { values } = parseArgs({
     "plain-pair": { type: "boolean" },
     "block-pair": { type: "boolean" },
     "cite-pair": { type: "boolean" },
+    "edit-pair": { type: "boolean" },
     presentation: { type: "string" },
     "line-hints": { type: "boolean" },
     vintages: { type: "string" },
@@ -175,12 +177,24 @@ assert.ok(
     stopAt <= chosen.length,
 )
 const batch = chosen.slice(startAt, stopAt)
+const pairedEdits = values["edit-pair"]
+let editMode
 const copy = values["copy-only"]
 let plan = values["file-plan"]
 const pairedPlans = plan === "paired"
 const pairedViews = values["plain-pair"] || values["block-pair"] || values["cite-pair"]
 const comparisonView = values["cite-pair"] ? "cited" : values["block-pair"] ? "blocks" : "transcript"
 assert.ok([values["plain-pair"], values["block-pair"], values["cite-pair"]].filter(Boolean).length <= 1)
+if (pairedEdits)
+  assert.ok(
+    patch &&
+      values.arm === "briefcase" &&
+      !plan &&
+      !copy &&
+      !pairedViews &&
+      target === undefined &&
+      !values.presentation,
+  )
 if (pairedViews) {
   const splits = values["cite-pair"]
     ? ["edits"]
@@ -313,6 +327,7 @@ async function generate(body) {
   if (state.probe) payload.messages = expose(payload.messages, state.probe.before, state.probe.after)
   if (summary && work) payload.max_tokens = workSession.limits.output
   if (summary && body.tools?.length) payload.tools = body.tools
+  if (pairedEdits && phase === "patch") (state.progress ??= []).push(patchObservation(payload, editMode))
   if (pairedViews && phase === "compose" && !state.firstRequest)
     state.firstRequest = firstDigest(payload, state.accepted)
   if (plan && phase === "compose" && !state.firstRequest) {
@@ -533,6 +548,8 @@ async function start(arm, baseURL) {
               : arm === "recheck"
                 ? [directory, { package: home + "/controls", options: { method: arm } }]
                 : [{ package: home + "/controls", options: { method: arm, filing, work } }]
+  if (editMode === "progress")
+    plugins.splice(0, plugins.length, { package: directory, options: { editProgress: true } })
   if (plan === "guide") plugins.push({ package: home + "/controls", options: { method: "read-plan" } })
   if (copy) plugins.push({ package: home + "/controls", options: { method: "copy-only" } })
   if (hint) plugins.splice(0, plugins.length, { package: directory, options: { lineHints: "meter.txt" } })
@@ -969,20 +986,25 @@ try {
       },
       api,
     })
-  const conditions = pairedViews
-    ? startAt % 4 === 0
-      ? ["ordinary", comparisonView]
-      : [comparisonView, "ordinary"]
-    : pairedPlans
+  const conditions = pairedEdits
+    ? startAt % 2 === 0
+      ? ["repeat", "progress"]
+      : ["progress", "repeat"]
+    : pairedViews
       ? startAt % 4 === 0
-        ? ["observe", "guide"]
-        : ["guide", "observe"]
-      : [plan]
+        ? ["ordinary", comparisonView]
+        : [comparisonView, "ordinary"]
+      : pairedPlans
+        ? startAt % 4 === 0
+          ? ["observe", "guide"]
+          : ["guide", "observe"]
+        : [plan]
   for (const { arm, mode } of methods.flatMap((arm) => conditions.map((mode) => ({ arm, mode })))) {
-    if (pairedViews) values.presentation = mode === "ordinary" ? undefined : mode
+    if (pairedEdits) editMode = mode
+    else if (pairedViews) values.presentation = mode === "ordinary" ? undefined : mode
     else plan = mode
-    const folder = pairedPlans || pairedViews ? join(out, mode) : out
-    if (pairedPlans || pairedViews) mkdirSync(folder, { recursive: true, mode: 0o700 })
+    const folder = pairedPlans || pairedViews || pairedEdits ? join(out, mode) : out
+    if (pairedPlans || pairedViews || pairedEdits) mkdirSync(folder, { recursive: true, mode: 0o700 })
     const todo = batch.flatMap((t, offset) => {
       const dest = join(folder, t.id + "-" + arm + ".json")
       if (existsSync(dest)) return []
@@ -1005,6 +1027,12 @@ try {
     }
     for (const { resume, dest, t } of pending) {
       const row = await resume()
+      if (pairedEdits) {
+        assert.equal(state.progress.length, row.calls.length)
+        assert.equal(state.progress[0].seen, false)
+        row.progress = state.progress
+        row.editMode = editMode
+      }
       writeFileSync(dest, JSON.stringify(row, null, 2), { flag: "wx" })
       console.log(
         new Date().toISOString(),
