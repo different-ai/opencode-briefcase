@@ -21,3 +21,29 @@ node benchmarks/tokens/field.mjs measure "$TOKENIZE" "$QWEN" "$GRANITE" "$NINE" 
 node benchmarks/tokens/field.mjs report /tmp/briefcase-counts.jsonl
 node benchmarks/tokens/field.mjs report /tmp/briefcase-counts.jsonl visits
 ```
+
+## Observed
+
+[Reproduction revision](https://github.com/different-ai/opencode-briefcase/tree/fd3c0fd) · [per-checkpoint measurements](results/field.jsonl). Pass the checked-in path to `report` for an offline audit. Each policy produced 314 summaries from 122 histories without fallback. The 116 cases with reference markers had 252 markers in total. Within a policy and budget the text is identical across vocabularies.
+
+| Target and policy | All markers in final /116 | Markers /252 | Qwen3 4B | Granite Micro | Qwen3.5 9B |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1,200 ordinary | 97 | 226 | 0 | 5 | 0 |
+| 1,200 weighted | 58 | 148 | 58 | 58 | 58 |
+| 2,400 ordinary | 107 | 240 | 60 | 62 | 52 |
+| 2,400 weighted | 103 | 232 | 103 | 103 | 93 |
+
+The last three columns count marked histories where **every** summary fit and **all** markers remained. A zero can still mean that relevant information was present. It failed the size condition.
+
+| Target and policy | Qwen3 4B over /314 | Granite Micro over /314 | Qwen3.5 9B over /314 | Largest excess, same order |
+| --- | ---: | ---: | ---: | --- |
+| 1,200 ordinary | 207 | 191 | 213 | 1,525 / 894 / 1,619 |
+| 1,200 weighted | 0 | 0 | 0 | 0 / 0 / 0 |
+| 2,400 ordinary | 116 | 62 | 124 | 2,130 / 655 / 2,186 |
+| 2,400 weighted | 0 | 0 | 18 | 0 / 0 / 40 |
+
+At 2,400, the weighted option cut the total rendered tokens for Qwen3 4B from 605,504 to 488,757, for Granite from 505,911 to 416,627, and for Qwen3.5 9B from 629,329 to 509,130. These are sums of **summaries only**, counted once at each cut. They do not include the rest of the provider request.
+
+All eight additional lost markers came from four [museum comparisons](../visits/design.md). The user named the venue after the cut. Both versions kept all eight comparisons with advance notice. On the other eight the ordinary estimate retained both figures five times, weighted just once. Reopening the table can still rescue these cases. What happens to the budget depends on the re-read as well.
+
+For this mix the 2,400 weighted target is a starting point when context space is tight. The 1,200 weighted target loses many more markers. Neither is a token cap. The 9B excesses at 2,400 occurred on ten schedule lookups and eight long parliamentary records. Leave room for the original prompt, recent history and output.
