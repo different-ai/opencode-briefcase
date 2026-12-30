@@ -144,3 +144,19 @@ test("paired correction counts keep reversals, joint failures and recoverable lo
   assert.throws(() => compare(alt, base.toReversed(), ref, ref))
   assert.throws(() => compare(alt.slice(1), base, ref, ref))
 })
+
+import { removeLabels } from "../benchmarks/edit/cleanup.mjs"
+test("the sensitivity check touches only seven complete, consecutive read prefixes", () => {
+  const clean = targetLines(cards[0])
+  const marked = clean.map((s, i) => i + 1 + ": " + s).join("\n")
+  assert.equal(removeLabels(marked + "\n"), clean.join("\n"))
+  for (const body of [
+    marked.replace("3: ", ""),
+    marked.replace("4: ", "3: "),
+    marked + "\nOther text",
+    "Here it is\n" + marked,
+    marked.replace("7: ", "7. "),
+    clean.join("\n"),
+  ])
+    assert.equal(removeLabels(body), body)
+})
