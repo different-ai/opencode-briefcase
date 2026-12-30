@@ -59,3 +59,35 @@ Both prices are in U.S. dollars per barrel. The [U.S. Energy Information Adminis
 | 2,400 | 61 → 204 | 61 → 61 | 61 → 204 | 146 fewer |
 
 The earlier build already retrieved all 19 quotes of at least 100. At 640, among the 185 below 100 with two printed decimal places, it retrieved just 34. The new build kept all 185, including repeated quotes, with a cost in space for other rows. Both versions got all 208 date controls with an incidental decimal in the request at all budgets when asked before the read or on rereading. The afterthought without rereading still gave 51/208 at 640 or 62/208 at either larger budget. This measures the availability of a specific record, not the care with which a writer uses it.
+
+## Repeat the archive desk comparison
+
+The [writing protocol](spot-design.md) fixes both product builds. Use the [driver](https://github.com/different-ai/opencode-briefcase/tree/5e2f3b4) in a separate clone with Node 24. Run `npm ci --ignore-scripts`, then build as above, using `git archive "$rev" src package.json tsconfig.json README.md CHANGELOG.md LICENSE` and copying the driver’s benchmarks directory into **both** temporary folders. The two products differ only in decimal selection. Run [the local server](../work/README.md#reproduce-the-matched-test) one writer at a time. Set `BINARY` to OpenCode 2.7.0, `WRITER` to `qwen` then `granite`, and `OUT` to the same fresh absolute folder outside the repository. Use Bash.
+
+```bash
+set -eu
+mkdir -p "$OUT/results"
+case "$WRITER" in
+  qwen) order="before current" ;;
+  granite) order="current before" ;;
+  *) exit 1 ;;
+esac
+for v in $order; do
+  rev=1660765
+  flags=()
+  if [ "$v" = before ]; then rev=570a86e; flags=(--arm briefcase); fi
+  folder="$OUT/$WRITER-$v"
+  for ((i=0; i<12; i+=2)); do
+    (cd "$tmp/$rev" && node benchmarks/matched/run.mjs --binary "$BINARY" \
+      --work spot --model "$WRITER-local" --batch "$i:$((i+2))" \
+      --out "$folder" ${flags[@]+"${flags[@]}"})
+  done
+  (cd "$tmp/$rev" && node benchmarks/work/replay.mjs spot "$folder")
+  node benchmarks/prices/score.mjs collect "$folder" "$v" "$(git rev-parse "$rev")" "$WRITER" \
+    > "$OUT/results/$WRITER-$v.jsonl"
+done
+```
+
+Compare both writers with `node benchmarks/prices/score.mjs report "$OUT/results"`. The report checks the staged and routed files on collection, grades the saved note again offline and pairs the exact script and tool receipts. Cases for each check, each timing and unique, repeated or missing prices appear separately. The literal marker check covers dates and Brent prices only in the ten positive cases. It cannot prove same-row attribution. Keep raw inputs and unreviewed outputs local.
+
+In a separate engineering check a scripted provider failed to recognize a returned tool call and exceeded the read limit. It left twelve empty drafts. A second script requested one read, returned fixed prose and a queue, and verified collection across all 84 sessions for the two builds. The reconstructed checkpoint texts matched all 72 saved Briefcase cuts. Scripted results are excluded from writer scores.
