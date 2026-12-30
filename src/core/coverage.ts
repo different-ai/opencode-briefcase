@@ -1,4 +1,4 @@
-import { readPath } from "./evidence.js"
+import { readPath, nextOffset } from "./evidence.js"
 import { validate } from "./state.js"
 
 type Span = [first: number, last: number]
@@ -7,6 +7,8 @@ export interface ReadCoverage {
   index: number
   /** Inclusive line labels as reported by the tool. No file is opened. */
   range: Span | null
+  /** Offset printed by this tool page. Never evidence of a later read. */
+  next?: number
   retained: Span[]
   missing: Span[]
   /** Retained numbers with distinct text at the same literal path. */
@@ -52,6 +54,11 @@ export function readCoverage(state: unknown): Report {
     const group = bySource.get(i.source)
     if (!group) continue
     const { read, lines, path } = group
+    const offset = nextOffset(state.items[read.index]!.text, i.text)
+    if (offset) {
+      read.next = offset
+      continue
+    }
     const n = Number(i.text.match(/^(\d+):(?:\s|$)/)?.[1])
     if (!read.range || !Number.isSafeInteger(n) || n < read.range[0] || n > read.range[1]) {
       read.unplaced++

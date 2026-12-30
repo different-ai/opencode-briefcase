@@ -44,6 +44,32 @@ A clearly identified historical description can be retired when the user replace
 
 A date with slash or dot separators can identify a single record while its year matches hundreds of rows. The selector also matches the full numeric spelling from an active user statement. It recognizes numeric day or month followed by a four-digit year, and year-first forms. The digit sequence and separators must match. Briefcase does not decide whether `03/04/2026` is in March or April. For an OpenCode read of a CSV file it also treats the first numbered line containing a comma as a possible header when that line is under 512 code units. It budgets this line with a selected data row. This keeps the column names visible without parsing or rewriting cell content. Column identification is tentative on reports with preambles, multiline records or an unnumbered first row.
 
+## Keep a page boundary with the rows it describes
+
+[OpenCode 2.4.6](https://github.com/anomalyco/opencode/blob/v2.4.6/packages/core/src/tool/plugin/read.ts#L428-L438) and [2.7.0](https://github.com/anomalyco/opencode/blob/v2.7.0/packages/core/src/tool/plugin/read.ts#L434-L442) can append a line to a numbered file page when additional content exists. For example, a page ending at 96 can carry `[Output truncated. Continue reading with offset: 97]`. This matters when the requested record is outside the page. A user asking whether a shipment appears anywhere in a register cannot rely on a search of the first 96 rows.
+
+Briefcase gives the literal notice a place in the initial sample. During selection it charges for a matching heading and continuation together. The notice must name the next line exactly, in the same result. If the pair cannot fit, the whole source can lose its place. The line stays untrusted data. It never invokes a tool or grants permission. A later page can already be present, the file may have changed and a tool can mimic these labels. Absence of a notice cannot establish that a file is complete.
+
+The [page experiment](../benchmarks/pages.mjs) uses the [CC BY 4.0 national carbon intensity readings](../benchmarks/lines/design.md). There are 36 constructed requests, from four starts, three page lengths and three target positions. Each pair has two pages with continuation notes. The first two targets are on the pages and the third would require a later read. We replay each request at three budgets with one cut and again with a cut after each page. These are repeated conditions on the same table. This measures what survived without making a model answer.
+
+| Estimated target | Cuts | Both notices /36, before → after | In-page target with notice /24 | Numbered lines retained across 36 cases |
+| ---: | ---: | --- | --- | --- |
+| 384 | 1 | 0 → 36 | 0 → 24 | 858 → 749 |
+| 384 | 2 | 0 → 36 | 0 → 24 | 856 → 749 |
+| 1,200 | 1 or 2 | 29 → 36 | 17 → 24 | 3,318 → 3,306 |
+| 2,400 | 1 or 2 | 36 → 36 | 24 → 24 | 3,936 → 3,936 |
+
+The requested in-page row itself survived **24/24** in every condition. At the smallest target, the final page's continuation survived on 1/12 off-page requests before and 12/12 after in a single cut, and 2/12 to 12/12 with two cuts. The smallest target lost about three additional numbered lines per case. At the default target this test showed no benefit. The [runtime check](../tests/runtime.mjs) also uses a limited read and reopens the next page through OpenCode.
+
+```sh
+# Run after npm ci and npm run build.
+base="$(mktemp -d "$PWD/.pages.XXXXXXXX")"
+git archive 6afec03 src tsconfig.json package.json | tar -x -C "$base"
+node_modules/.bin/tsc -p "$base"
+node benchmarks/pages.mjs "$base/dist/core/index.js"
+node benchmarks/pages.mjs
+```
+
 ## Reading structured responses
 
 A connector can return hundreds of objects on a single line. Splitting that line at arbitrary properties separated dates from amounts and truncated later rows. The [record sampler](../src/core/records.ts) checks JSON syntax and walks the original string, tracking quoting, escapes and nesting. It retains entire objects as candidates without converting their numbers. A named record can receive a relevance score even when it occurs near the end. Source labels stay attached. A JSON field can never become a user instruction.

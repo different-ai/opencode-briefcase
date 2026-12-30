@@ -7,7 +7,7 @@ import { resolve, join } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 import { once } from "node:events"
 import assert from "node:assert/strict"
-import { validate, checkpointStatus } from "opencode-briefcase/core"
+import { validate, checkpointStatus, readCoverage } from "opencode-briefcase/core"
 const binary = resolve(process.argv[2] || "opencode")
 const version = execFileSync(binary, ["--version"], { encoding: "utf8" }).trim()
 if (!/v?2\./.test(version)) throw Error("Pass a path to an OpenCode v2 binary")
@@ -597,6 +597,37 @@ try {
         )
       )
     }),
+  )
+  await create()
+  const log = ["Code,Amount", ...Array.from({ length: 180 }, (_, i) => "N-" + (3800 + i) + "," + i + ".75")]
+  writeFileSync(home + "/annual.csv", log.join("\n"))
+  const page = await invoke("Find N-3848 in annual.csv. Hold for review.", "read", {
+    path: "annual.csv",
+    limit: 96,
+  })
+  const notice = "[Output truncated. Continue reading with offset: 97]"
+  check(
+    "a real limited file read reports the continuation offset",
+    page.includes(notice) && !page.includes(log[100]),
+  )
+  const shortPage = checkpoint(await send("compact"))
+  const report = readCoverage(shortPage?.metadata?.briefcase?.state)
+  check(
+    "the saved page retains its matching offset and selected row",
+    report.status === "ok" &&
+      report.reads.length === 1 &&
+      report.reads[0].next === 97 &&
+      shortPage.summary.includes(log[49]) &&
+      shortPage.summary.includes(notice),
+  )
+  const rest = await invoke("Now check N-3899 in the next page.", "read", {
+    path: "annual.csv",
+    offset: 97,
+    limit: 96,
+  })
+  check(
+    "a subsequent permitted read can start at that offset",
+    rest.includes(log[100]) && !rest.includes(notice),
   )
   await start(460, home, undefined, "ledger.txt")
   await create()

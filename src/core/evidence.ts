@@ -123,6 +123,17 @@ export function readPath(text: string) {
   return text.match(read)?.[1]
 }
 
+// A note is data supplied by the tool. Never initiate a read based on it.
+export function nextOffset(heading: string, text: string) {
+  if (!text.startsWith("[Output truncated.")) return
+  const range = heading.match(read)
+  if (!range) return
+  const first = Number(range[2]),
+    next = Number(range[3]) + 1
+  if (first < 1 || !Number.isSafeInteger(next) || next <= first) return
+  if (text === "[Output truncated. Continue reading with offset: " + next + "]") return next
+}
+
 // Look past the display gutter, never strip it from the saved quote. Vary only a
 // structural ordinal. A changed amount, date, unit or comment breaks the match.
 function sample(lines: string[], numbered: boolean) {
@@ -173,6 +184,7 @@ export function excerpts(text: string, isTool: boolean, focus: Focus, stats: Sam
   const limit = isTool ? 64 : 40
   if (parts.length > limit) {
     const pinned = isTool && readPath(parts[0] ?? "") ? 2 : 0
+    const footer = pinned && nextOffset(parts[0]!.trim(), parts.at(-1)!.trim()) ? parts.length - 1 : -1
     const relevance = focus.scores(parts)
     const scores = parts.map((line, n) => {
       return (
@@ -190,7 +202,11 @@ export function excerpts(text: string, isTool: boolean, focus: Focus, stats: Sam
         n,
         score: scores[n]! + 0.32 * Math.max(scores[n - 1] ?? 0, scores[n + 1] ?? 0),
       }))
-      .sort((a, b) => Number(b.n < pinned) - Number(a.n < pinned) || b.score - a.score)
+      .sort(
+        (a, b) =>
+          Number(b.n < pinned || b.n === footer) - Number(a.n < pinned || a.n === footer) ||
+          b.score - a.score,
+      )
       .slice(0, limit)
       .sort((a, b) => a.n - b.n)
       .map((x) => x.line)

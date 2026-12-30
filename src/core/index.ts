@@ -5,7 +5,7 @@ export { checkpointStatus, type CheckpointStatus } from "./checkpoint.js"
 import { sampleLists } from "./lists.js"
 import { pairedCell } from "./columns.js"
 import { render, format, Layout } from "./render.js"
-import { Focus, readPath } from "./evidence.js"
+import { Focus, readPath, nextOffset } from "./evidence.js"
 import { scoreQuestions, alternate } from "./questions.js"
 export { render }
 import { extract, reconcile, replacement } from "./extract.js"
@@ -67,12 +67,15 @@ function rank(items: Item[], focus: Focus, options: Options) {
   const targets = new Set<string>()
   const headings = new Map<string, Item>()
   const columns = new Map<string, Item>()
+  const notices = new Map<string, Item>()
   for (const item of items) {
     if (item.role !== "tool") continue
     const path = readPath(item.text)
     if (path && !headings.has(item.source)) {
       if (item.status === "active" && focus.named(path)) targets.add(item.source)
       headings.set(item.source, item)
+    } else if (headings.has(item.source) && nextOffset(headings.get(item.source)!.text, item.text)) {
+      notices.set(item.source, item)
     } else if (
       headings.has(item.source) &&
       item.kind !== "directive" &&
@@ -114,6 +117,7 @@ function rank(items: Item[], focus: Focus, options: Options) {
       const compare = !!header && comparisons.has(i.source)
       const title = header === i
       const column = header ? columns.get(i.source) : undefined
+      const notice = header ? notices.get(i.source) : undefined
       const priority =
         i.status === "review" && !compare
           ? header
@@ -137,6 +141,7 @@ function rank(items: Item[], focus: Focus, options: Options) {
         i,
         weight,
         heading: title ? undefined : header,
+        notice: i === notice ? undefined : notice,
         column: !title && i !== column && /[|\t,]/.test(i.text) ? column : undefined,
         named: !!header && targets.has(i.source) && (i.status === "active" || compare),
       }
@@ -297,10 +302,11 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
       // is complete. Compact optional candidates in batches, without summaries.
       const keep = new Set(items.filter((i) => protectedItem(i) || i.role === "user"))
       if (keep.size > 4096) return fail("overflow")
-      for (const { i, heading, column } of rank(items, focus, options).slice(0, 768)) {
+      for (const { i, heading, column, notice } of rank(items, focus, options).slice(0, 768)) {
         keep.add(i)
         if (heading) keep.add(heading)
         if (column) keep.add(column)
+        if (notice) keep.add(notice)
       }
       diagnostics.omitted += items.length - keep.size
       items = items.filter((i) => keep.has(i))
@@ -309,20 +315,34 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   // Retain a pointer to other files when the user has chosen one exclusive
   // source and it is actually available. Never apply this shortcut to comparisons.
   if (focus.singleSource) {
-    const other = new Set<string>()
-    const chosen = new Set<string>()
+    const other = new Map<string, string>()
+    const chosen = new Map<string, string>()
     for (const i of items) {
       const path = i.role === "tool" ? readPath(i.text) : undefined
-      if (path) (focus.named(path) ? chosen : other).add(i.source)
+      if (path) {
+        if (focus.named(path)) chosen.set(i.source, i.text)
+        else other.set(i.source, i.text)
+      }
     }
     if (
       chosen.size === 1 &&
       items.some(
-        (i) => i.role === "tool" && i.status === "active" && chosen.has(i.source) && !readPath(i.text),
+        (i) =>
+          i.role === "tool" &&
+          i.status === "active" &&
+          chosen.has(i.source) &&
+          !readPath(i.text) &&
+          !nextOffset(chosen.get(i.source)!, i.text),
       )
     ) {
       const before = items.length
-      items = items.filter((i) => i.role !== "tool" || !other.has(i.source) || readPath(i.text))
+      items = items.filter(
+        (i) =>
+          i.role !== "tool" ||
+          !other.has(i.source) ||
+          readPath(i.text) ||
+          nextOffset(other.get(i.source)!, i.text),
+      )
       diagnostics.deferredRows = before - items.length
       diagnostics.omitted += diagnostics.deferredRows
     }
@@ -345,12 +365,13 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     if (!protectedItems.every((i) => layout.add(i, budget))) return
     ranked ??= rank(items, focus, options)
     const selected = new Set(protectedItems)
-    for (const { i, heading, column } of ranked) {
+    for (const { i, heading, column, notice } of ranked) {
       if (layout.tokens >= budget || selected.size >= 512) break
       if (selected.has(i)) continue
       const required: Item[] = []
       if (heading && !selected.has(heading)) required.push(heading)
       if (column && !selected.has(column)) required.push(column)
+      if (notice && !selected.has(notice)) required.push(notice)
       if (selected.size + required.length + 1 > 512) continue
       if (layout.add(i, budget, required)) {
         for (const parent of required) selected.add(parent)

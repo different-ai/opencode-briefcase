@@ -100,7 +100,7 @@ if (result.status === "covered" || result.status === "review") {
 }
 ```
 
-The [version 1 report](../src/core/coverage.ts) has a zero-based item index and inclusive pairs of line numbers. It recognizes retained v2 read headings with a digest. A missing number is a gap inside the range the tool reported. A differing number has two distinct retained strings at the same literal path and line, even across overlapping reads. Text may have moved. Neither observation decides which value to use. `unplaced` counts entries without an in-range label and `range` is null for invalid boundaries. A failed validation returns `invalid` with no rows.
+The [version 1 report](../src/core/coverage.ts) has a zero-based item index and inclusive pairs of line numbers. It recognizes retained v2 read headings with a digest. A missing number is a gap inside the range the tool reported. A differing number has two distinct retained strings at the same literal path and line, even across overlapping reads. Text may have moved. Neither observation decides which value to use. `unplaced` counts entries without an in-range label and `range` is null for invalid boundaries. If the original tool reported an exact [continuation offset](algorithm.md#keep-a-page-boundary-with-the-rows-it-describes), `next` records it. Another page may already be present. A failed validation returns `invalid` with no rows.
 
 No document is opened. Counts exclude sources whose headings disappeared and unnumbered connector results. Identical labels can hide clipping or edits within an excerpt. A tool can imitate line numbers. Always verify the relevant row in the original file, especially before comparing versions. The helper adds nothing to model prompts or session storage.
 
