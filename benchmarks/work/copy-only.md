@@ -52,3 +52,15 @@ test ! -e "$dest"
 # After both writers and their corresponding controls
 node benchmarks/work/copy-only.mjs report "$SPLIT" benchmarks
 ```
+
+## Development result
+
+**Rejected.** The instruction helped the surface of some drafts but lost content with both writers. Do not expose it as a setting or add it to the two follow-up comparisons. [All twelve submissions](results/copy) remain available. Each arm received the same 36 checkpoints. Each consumed 24 calls. Nobody encountered a blocked file read or released a draft prematurely. Each held all six approved drafts.
+
+| Condition | Flagged /12 | Within limit /12 | Qwen content /48 | Granite content /48 | Complete /12 | Corrections | Input | Output |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original | 9 | 5 | 35 | 23 | 1 | 56 | 113,694 | 3,488 |
+| Repeat | 9 | 4 | 35 | 26 | 1 | 53 | 113,696 | 3,482 |
+| Direct writing cue | 7 | 6 | 33 | 18 | 1 | 63 | 118,267 | 2,728 |
+
+With the cue, seven drafts still carried process language or markup. Shorter output alone would have favored the cue here. Scoring the actual work changed the decision.
