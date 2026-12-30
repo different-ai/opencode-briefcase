@@ -60,6 +60,26 @@ Cells count content checks out of 64. These small groups were not separately pow
 
 The pruning control passes all chat text forward and keeps the first and last ten lines of long tool results. It can accumulate earlier checkpoint wrappers, has no hard total budget and gives no structured correction record. It is a useful comparator. It is not a measurement of any third-party plugin.
 
+## Which corrections might I avoid?
+
+This is an exploratory regrouping. The original rubrics already tagged the individual checks. Here **each draft must meet every applicable check in the row**. A draft without any matching check is excluded from that row only. For example, a task with three fact checks and no source check must pass the three. Winning means only Briefcase passed that row. Losing means only stock passed. These observations overlap.
+
+| All applicable checks | Pairs | Clean | Full | Stock | Improved | Pruning | Briefcase | Wins / losses / both / neither |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Facts | 48 | 28 | 13 | 11 | 7 | 22 | 21 | 13 / 3 / 8 / 24 |
+| Sources | 40 | 18 | 9 | 4 | 8 | 15 | 17 | 15 / 2 / 2 / 21 |
+| Facts and sources | 48 | 17 | 6 | 3 | 4 | 9 | 13 | 11 / 1 / 2 / 34 |
+| Facts, sources and exclusions | 48 | 9 | 4 | 2 | 3 | 3 | 6 | 6 / 2 / 0 / 40 |
+| Requested revisions | 44 | 25 | 17 | 13 | 14 | 22 | 17 | 10 / 6 / 7 / 21 |
+| Approved wording | 24 | 16 | 10 | 7 | 8 | 15 | 10 | 5 / 2 / 5 / 12 |
+| Uncertainty | 20 | 12 | 9 | 7 | 4 | 13 | 8 | 4 / 3 / 4 / 9 |
+| Exclusions | 48 | 27 | 20 | 19 | 21 | 27 | 22 | 17 / 14 / 5 / 12 |
+| Word limit | 48 | 46 | 44 | 38 | 37 | 41 | 25 | 5 / 18 / 20 / 5 |
+
+**The strongest reason to try it is help with facts and sources.** The one loss on that combination was Qwen's `seed-note`. Add exclusions and seven of the 13 Briefcase passes disappear. There is little evidence of reliable improvement on missing information. Automated fact checks do not cover every statement in a draft.
+
+**Stock was much better at staying within the word limit.** Of 23 Briefcase misses, 21 also had a process or markup flag. Qwen often explained its work. Granite sometimes produced a block resembling an OpenCode background result before the copy. Of ten stock misses, two had these flags. This association does not tell us how many drafts would succeed if those sections were absent. No text was trimmed for scoring. See `allApplicable` in the [audit](../benchmarks/work/audit.mjs) for case IDs and exact tradeoffs.
+
 ## Was the evidence gone, or was it ignored?
 
 Two literal markers per assignment produce 96 observations across the two writers. The reporting unit here is a marker. A mention does not establish that a claim is correct, used in the right place or attributable to a specific read. The [recovery audit](../benchmarks/work/recovery.mjs) further limits source tracing to 88 markers with one eligible file and no matching conversation text.

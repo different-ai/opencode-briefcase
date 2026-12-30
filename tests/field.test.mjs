@@ -88,3 +88,36 @@ test("the source and workbook breakdown and local token counts retain their deno
     seconds(r.p50Ms) + " / " + seconds(r.p90Ms),
   ])
 })
+test("whole-draft groups preserve overlaps and exclude only inapplicable cases", () => {
+  const order = ["clean", "full", "opencode", "improved", "prune", "briefcase"]
+  const groups = [
+    "facts",
+    "source",
+    "facts source",
+    "facts source exclude",
+    "edits",
+    "wording",
+    "uncertain",
+    "exclude",
+    "format",
+  ]
+  const expected = groups.map((g) => {
+    const r = audit.opencode.allApplicable[g]
+    return [
+      r.n,
+      ...order.map((k) => audit[k].allApplicable[g].satisfied),
+      [r.wins, r.losses, r.both, r.neither].map((ids) => ids.length).join(" / "),
+    ].map(String)
+  })
+  assert.deepEqual(table("All applicable checks"), expected)
+  assert.deepEqual(audit.opencode.allApplicable["facts source"].losses, ["qwen-local/seed-note"])
+  assert.ok(data.every((t) => t.tags.endsWith("format") && t.checks.at(-1)[1].maxWords))
+  for (const [method, over, flags] of [
+    ["opencode", 10, 2],
+    ["briefcase", 23, 21],
+  ]) {
+    const misses = desks.flatMap((d) => d[method]).filter((r) => r.score.submitted && !r.score.passed.at(-1))
+    assert.equal(misses.length, over)
+    assert.equal(misses.filter((r) => r.inspection.meta || r.inspection.residue).length, flags)
+  }
+})

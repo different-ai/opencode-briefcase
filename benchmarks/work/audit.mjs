@@ -74,6 +74,33 @@ export function differences(current, other) {
   }
   return out
 }
+// A worker needs every applicable item to be right. Do not give credit to a
+// case with no such item. Keep post hoc groupings outside the original score.
+function groups(tasks, rows, briefcase) {
+  const tags = tasks.map((t) => t.tags?.split(" ") ?? [])
+  const names = [...new Set(tags.flat()), "facts source", "facts source exclude", "style format"]
+  return Object.fromEntries(
+    names.map((name) => {
+      const keys = new Set(name.split(" "))
+      const cells = { wins: [], losses: [], both: [], neither: [] }
+      for (const [i, r] of rows.entries()) {
+        const matches = tags[i].flatMap((tag, k) => (keys.has(tag) ? [k] : []))
+        if (!matches.length) continue
+        const pass = (x) => matches.every((k) => x.score.passed[k])
+        const won = pass(briefcase[i]),
+          other = pass(r)
+        cells[won ? (other ? "both" : "wins") : other ? "losses" : "neither"].push(
+          r.calls[0].model + "/" + r.id,
+        )
+      }
+      return [
+        name,
+        { n: Object.values(cells).flat().length, satisfied: cells.both.length + cells.losses.length, ...cells },
+      ]
+    }),
+  )
+}
+
 export function breakdown(tasks, desks) {
   const aligned = desks.flatMap(() => tasks)
   const pool = (arm) => desks.flatMap((d) => d[arm])
@@ -99,6 +126,7 @@ export function breakdown(tasks, desks) {
     })
     result[arm] = {
       checks: checklist(aligned, rows, clean, full),
+      allApplicable: groups(aligned, rows, briefcase),
       workbook: { ...workbook, correctOutsideChart },
       briefcaseRepairs: differences(briefcase, rows),
       moreRepairs: ids((r, i) => r.score.repairs > briefcase[i].score.repairs),
