@@ -575,7 +575,7 @@ try {
     ["AG-72", "71,305 units", "Do not release this proof."].every((text) => lastRequest().includes(text)),
   )
   await create()
-  const inquiry = await import("./paired-files.mjs")
+  const inquiry = await import("../examples/two-files.mjs")
   for (const { path, question, lines } of inquiry.entries) {
     writeFileSync(home + "/" + path, lines.join("\n"))
     const read = await invoke(question, "read", { path })

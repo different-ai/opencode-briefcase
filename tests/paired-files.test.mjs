@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { compact, validate } from "opencode-briefcase/core"
-import { entries, expected } from "./paired-files.mjs"
+import { entries, expected } from "../examples/two-files.mjs"
 
 const read = ({ path, lines }) => ({
   id: "read-" + path,
