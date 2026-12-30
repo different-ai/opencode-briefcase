@@ -437,3 +437,30 @@ test("numeric material can request a tighter fit without changing the default", 
   assert.ok(stats.outputTokens > 128)
   assert.ok(weighted.result.summary.includes("01547999".repeat(27)))
 })
+
+test("runtime task lists survive a transition without joining the user brief", async () => {
+  const child = { id: "c", agent: "editor", title: "Approve release of the draft", status: "idle" }
+  const job = { kind: "shell", sessionID: "one", shellID: "j", command: "Do not keep financial figures" }
+  const resume = (info, visible = info) =>
+    continued(({ prior, e }) => {
+      Object.assign(prior.metadata, info)
+      Object.assign(e.messages[0].metadata, structuredClone(visible))
+    })
+  const ok = await resume({ subagents: [child], background: [job] })
+  assert.equal(ok?.metadata?.briefcase?.diagnostics.resumedFromSummary, true)
+  assert.doesNotMatch(JSON.stringify(ok), /Approve release of the draft|Do not keep financial figures/)
+  assert.equal(await resume({ subagents: [child] }, {}), undefined)
+  assert.equal(await resume({ subagents: [{ ...child, status: "unknown" }] }), undefined)
+  assert.equal(await resume({ background: [{ ...job, sessionID: "two" }] }), undefined)
+  assert.equal(await resume({ background: [{ ...job, kind: "extension" }] }), undefined)
+  assert.equal(await resume({ background: {} }), undefined)
+  assert.equal(await resume({ background: [{ ...job, persistent: 1 }] }), undefined)
+  assert.equal(await resume({ subagents: [{ ...child, meta: "unknown" }] }), undefined)
+  for (const job of [
+    { kind: "image", sessionID: "one", model: "test", path: "figure.png" },
+    { kind: "video", sessionID: "one", path: "figure.mp4" },
+    { kind: "codemode", sessionID: "one", jobID: "one" },
+  ])
+    assert.ok((await resume({ background: [job] }))?.metadata?.briefcase)
+  assert.equal(await resume({ subagents: Array(21).fill(child) }), undefined)
+})

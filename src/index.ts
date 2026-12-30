@@ -76,7 +76,7 @@ const plugin: Plugin.Plugin = {
           if (original?.type === "compaction" && original.status === "completed") {
             const checkpoint = message.metadata?.briefcase as Checkpoint | undefined
             if (n === 0 && !checkpoint) {
-              const text = priorHistory(original, message)
+              const text = priorHistory(original, message, e.sessionID)
               if (!text) return warn("foreign-checkpoint")
               turns.push({ id: original.id, role: "external", text })
               resuming = true

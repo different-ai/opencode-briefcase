@@ -383,12 +383,22 @@ try {
     lastRequest().includes("## Briefcase") && lastRequest().includes("April"),
   )
   await create()
+  // 2.7 publishes a separate list of child sessions at checkpoint acceptance.
+  // This creates an empty linked record only. It never executes work.
+  const linked = /2\.7\./.test(version)
+    ? await api("session", { title: "Old chart suggestion", model, parentID: session.split("/")[1] })
+    : undefined
   await prompt("Prepare the note.")
   check("plugin removal disables hooks", !lastRequest().includes("Check the latest user corrections"))
   check(
     "built-in compaction works after removal",
     checkpoint(await send("compact"))?.summary.includes("local fallback summary"),
   )
+  if (linked)
+    check(
+      "ordinary checkpoint includes a linked idle session",
+      checkpoint(await context()).metadata?.subagents?.some((i) => i.id === linked.id && i.status === "idle"),
+    )
   await start()
   await prompt("Use March as the new reporting month. Keep the notice private.")
   const resumesBefore = requests.length
@@ -406,6 +416,12 @@ try {
       resumedMeta.state.items.every((i) => i.role !== "user" || !i.text.includes("Check totals")) &&
       resumedMeta.state.items.some((i) => i.role === "user" && i.text.includes("March")),
   )
+  if (linked)
+    check(
+      "OpenCode keeps the live session list separate from quoted work",
+      resumed.metadata?.subagents?.some((i) => i.id === linked.id && i.status === "idle") &&
+        !JSON.stringify(resumedMeta).includes("Old chart suggestion"),
+    )
   await prompt("Make the table legible on narrow screens.")
   const continued = checkpoint(await send("compact"))
   check(
