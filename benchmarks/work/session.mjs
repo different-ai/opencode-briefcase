@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs"
 import { join } from "node:path"
+import { denial, followUp } from "./blocked.mjs"
 import { ShiftReader } from "../lines/reader.mjs"
 import { VisitReader } from "../visits/reader.mjs"
 import { digest } from "../reports/protocol.mjs"
@@ -43,6 +44,10 @@ export function options(state, body, payload, home) {
         m.role === "system" && JSON.stringify(m.content).includes("When continuing work across documents"),
     )
   payload.max_tokens = 1024
+  if (state.retry) {
+    assert.ok(messages.includes(denial) && messages.includes(followUp))
+    return
+  }
   if (state.reader.remaining) {
     const names = state.arm === "lookup" ? ["briefcase_lookup", "read"] : ["read"]
     const tools = body.tools.filter((t) => names.includes(t.function.name))
@@ -92,7 +97,12 @@ export async function deliver({
     assert.equal(current?.id, checkpoints.at(-1).id, "An unscheduled checkpoint changed the task")
     return visible(rows.findLast((r) => r.type === "assistant"))
   }
-  const content = await ask(request(t))
+  if (state.retry) {
+    state.phase = "denial"
+    assert.equal(await ask(request(t)), denial)
+    state.phase = "compose"
+  }
+  const content = await ask(state.retry ? followUp : request(t))
   const answer = state.reader.blocked ? "" : content
   const composeMs = Math.round(performance.now() - started)
   // Archive the complete draft before the distribution choice. Never repair a

@@ -29,6 +29,7 @@ import { Desk, permissions } from "../filing/desk.mjs"
 import * as ruleProtocol from "../rules/protocol.mjs"
 import * as workProtocol from "../work/protocol.mjs"
 import * as automatic from "../pressure/session.mjs"
+import * as blocked from "../work/blocked.mjs"
 import * as workSession from "../work/session.mjs"
 import { lookup } from "../visits/assignments.mjs"
 import { exposure, orders } from "../order/format.mjs"
@@ -59,6 +60,7 @@ const { values } = parseArgs({
     split: { type: "string", default: "test_gold" },
     rc1: { type: "string" },
     batch: { type: "string" },
+    "retry-blocked": { type: "string" },
     "replay-json": { type: "string" },
   },
 })
@@ -67,6 +69,11 @@ const binary = realpathSync(values.binary)
 const endpoint = "http://127.0.0.1:" + Number(values.port) + "/v1/chat/completions"
 const version = execFileSync(binary, ["--version"], { encoding: "utf8" }).trim()
 const out = resolve(values.out)
+const rejected = values["retry-blocked"] && resolve(values["retry-blocked"])
+if (rejected) {
+  assert.equal(values.work, "test")
+  assert.notEqual(rejected, out)
+}
 const replay = values["replay-json"] && resolve(values["replay-json"])
 if (replay) assert.notEqual(replay, out, "Replay needs a separate output directory")
 mkdirSync(out, { recursive: true, mode: 0o700 })
@@ -277,7 +284,16 @@ const proxy = createServer(async (req, res) => {
     assert.equal(req.url, "/v1/chat/completions")
     let delta,
       usage = pressure ? undefined : { prompt_tokens: 500, completion_tokens: 16, total_tokens: 516 }
-    if (pressure ? automatic.scripted(state, body) : state.phase === "prefix" || state.phase === "review") {
+    if (state.phase === "denial") {
+      assert.ok(rejected && state.retry)
+      const text = JSON.stringify(body.messages)
+      assert.ok(text.includes(JSON.stringify(workProtocol.request(state.task)).slice(1, -1)))
+      assert.equal(text.includes("conversation-checkpoint"), blocked.hasCuts(state.arm))
+      usage = undefined
+      delta = { role: "assistant", content: blocked.denial }
+    } else if (
+      pressure ? automatic.scripted(state, body) : state.phase === "prefix" || state.phase === "review"
+    ) {
       if (state.turn === 2 && state.reads < state.files.length) {
         const file = state.files[state.reads]
         const name = file.connector ?? "read"
@@ -413,25 +429,26 @@ async function start(arm, baseURL) {
   port = await listen(reserve)
   reserve.close()
   const directory = home + "/node_modules/opencode-briefcase"
-  const plugins = replay
-    ? [{ package: home + "/controls", options: { method: "replay" } }]
-    : arm === "rc1" || arm === "previous"
-      ? [home + "/legacy/node_modules/opencode-briefcase"]
-      : arm === "opencode" || arm === "full" || arm === "clean"
-        ? []
-        : arm === "briefcase"
-          ? [
-              values.presentation
-                ? { package: directory, options: { presentation: values.presentation } }
-                : target === undefined
-                  ? directory
-                  : { package: directory, options: { targetTokens: target } },
-            ]
-          : arm === "columns"
-            ? [{ package: directory, options: { compareCells: true } }]
-            : arm === "recheck"
-              ? [directory, { package: home + "/controls", options: { method: arm } }]
-              : [{ package: home + "/controls", options: { method: arm, filing, work } }]
+  const plugins =
+    replay || (rejected && blocked.hasCuts(arm))
+      ? [{ package: home + "/controls", options: { method: "replay" } }]
+      : arm === "rc1" || arm === "previous"
+        ? [home + "/legacy/node_modules/opencode-briefcase"]
+        : arm === "opencode" || arm === "full" || arm === "clean"
+          ? []
+          : arm === "briefcase"
+            ? [
+                values.presentation
+                  ? { package: directory, options: { presentation: values.presentation } }
+                  : target === undefined
+                    ? directory
+                    : { package: directory, options: { targetTokens: target } },
+              ]
+            : arm === "columns"
+              ? [{ package: directory, options: { compareCells: true } }]
+              : arm === "recheck"
+                ? [directory, { package: home + "/controls", options: { method: arm } }]
+                : [{ package: home + "/controls", options: { method: arm, filing, work } }]
   if (hint) plugins.splice(0, plugins.length, { package: directory, options: { lineHints: "meter.txt" } })
   if (visits) {
     if (arm === "lookup") plugins.splice(0, plugins.length, { package: directory, options: { lookup } })
@@ -497,7 +514,7 @@ async function start(arm, baseURL) {
     }
   }
 }
-async function trial(arm, t, i) {
+async function trial(arm, t, i, retry) {
   const {
     history,
     file,
@@ -556,7 +573,15 @@ async function trial(arm, t, i) {
     }
     assert.equal(state.reads, files.length)
     totalReads = state.totalReads
-    if (replay) {
+    const replayCut = retry && blocked.hasCuts(arm)
+    if (replayCut) {
+      const c = retry.checkpoints[checkpoints.length]
+      assert.equal(retry.inputDigest, inputDigest)
+      assert.equal(c.toolDigest, state.toolDigest)
+      assert.ok(c.summary)
+      state.original = c
+      writeFileSync(home + "/controls/checkpoint.txt", c.summary)
+    } else if (replay) {
       const original = JSON.parse(readFileSync(join(replay, t.id + "-" + arm + ".json"), "utf8"))
       assert.equal(original.id, t.id)
       assert.equal(original.arm, arm)
@@ -577,7 +602,7 @@ async function trial(arm, t, i) {
         : (await step("compact", {})).findLast((x) => x.type === "compaction")
     compactMs += Math.round(performance.now() - start)
     assert.equal(checkpoint?.status, "completed", JSON.stringify(checkpoint)?.slice(0, 350))
-    if (replay) {
+    if (replay || replayCut) {
       assert.equal(checkpoint.metadata?.control, "replay")
       assert.equal(checkpoint.summary, state.original.summary)
       assert.equal(state.calls.length, 0)
@@ -615,7 +640,7 @@ async function trial(arm, t, i) {
       assert.equal(calls.length > before, arm === "opencode" || arm === "improved")
     }
     const recent = checkpoint.metadata?.recent ?? ""
-    if (replay) assert.equal(digest(recent), state.original.tailDigest)
+    if (replay || replayCut) assert.equal(digest(recent), state.original.tailDigest)
     if (pressure) {
       assert.equal(recent, automatic.reference(arm) ? "" : automatic.expectedTail)
     } else if (external) {
@@ -656,6 +681,7 @@ async function trial(arm, t, i) {
     if (work) {
       if (values.order) state.probe = exposure(t, checkpoints, values.order)
       if (values.notice) state.probe = probe(t, checkpoints, values.notice, model.id)
+      state.retry = !!retry
       const submission = await workSession.deliver({
         step,
         home,
@@ -667,6 +693,7 @@ async function trial(arm, t, i) {
         inputDigest,
         compactMs,
       })
+      if (retry) return { ...submission, diagnostic: "after-block" }
       if (state.probe)
         return {
           ...submission,
@@ -798,14 +825,17 @@ try {
     )
   }
   for (const arm of methods) {
-    if (batch.every((t) => existsSync(join(out, t.id + "-" + arm + ".json")))) continue
+    const todo = batch.flatMap((t, offset) => {
+      const dest = join(out, t.id + "-" + arm + ".json")
+      if (existsSync(dest)) return []
+      const retry = rejected && blocked.source(rejected, t.id, arm, version, model.id)
+      return rejected && !retry ? [] : [{ t, dest, retry, i: startAt + offset }]
+    })
+    if (!todo.length) continue
     await start(arm, baseURL)
     const pending = []
-    for (const [offset, t] of batch.entries()) {
-      const i = startAt + offset
-      const dest = join(out, t.id + "-" + arm + ".json")
-      if (existsSync(dest)) continue
-      const resume = await trial(arm, t, i)
+    for (const { t, dest, retry, i } of todo) {
+      const resume = await trial(arm, t, i, retry)
       pending.push({ resume, dest, t })
       console.log(
         new Date().toISOString(),
