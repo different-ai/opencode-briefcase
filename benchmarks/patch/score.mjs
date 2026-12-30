@@ -6,6 +6,8 @@ import { digest } from "../reports/protocol.mjs"
 import { assignments, arms, fingerprint } from "./tasks.mjs"
 
 const versions = {
+  repeat: "752af42e8a95f44bfd71327343341b4aa39c5489",
+  progress: "752af42e8a95f44bfd71327343341b4aa39c5489",
   current: "35c71a4ca4ce300ebcbfdb66e514eb7b186ebcff",
   initial: "ffdb999308d64901f6a18dbac0e0e46f17155ca2",
 }
@@ -60,7 +62,7 @@ const presence = (t, s) =>
     )
   })
 const read = (path) => readFileSync(path, "utf8")
-const methods = (label) => (label === "initial" ? ["briefcase"] : arms)
+const methods = (label) => (label === "current" ? arms : ["briefcase"])
 export function collect(dir, model, label, revision) {
   assert.equal(revision, versions[label])
   const out = []
@@ -70,6 +72,8 @@ export function collect(dir, model, label, revision) {
       const r = JSON.parse(read(name + ".json"))
       assert.equal(r.id, t.id)
       assert.equal(r.arm, arm)
+      assert.equal(r.editMode, label === "repeat" || label === "progress" ? label : undefined)
+      assert.equal(Array.isArray(r.progress), !!r.editMode)
       assert.equal(read(name + ".txt"), r.answer)
       assert.ok(r.calls.every((c) => c.model === model))
       const plain = ["clean", "full"].includes(arm)
@@ -122,6 +126,7 @@ export function collect(dir, model, label, revision) {
         workMs,
         compactMs,
         checkpoints,
+        ...(r.editMode ? { progress: r.progress } : {}),
         score: grade(t, answer, chat),
       })
     }
@@ -130,7 +135,7 @@ export function collect(dir, model, label, revision) {
 }
 const nat = (n) => assert.ok(Number.isSafeInteger(n) && n >= 0)
 const hash = (s) => assert.match(s, /^[a-f0-9]{64}$/)
-function same(a, b) {
+export function same(a, b) {
   for (const key of ["id", "version", "inputDigest", "initial", "schema"]) assert.equal(a[key], b[key], key)
   assert.equal(a.calls[0].build, b.calls[0].build)
   assert.equal(a.checkpoints.length, b.checkpoints.length)
@@ -156,6 +161,16 @@ export function verify(rows, model, label) {
       const ai = ["opencode", "improved"].includes(r.arm)
       const stages = r.arm === "clean" ? t.clean : t.stages
       assert.equal(r.label, label)
+      if (label === "repeat" || label === "progress") {
+        assert.equal(r.progress.length, r.calls.length)
+        assert.equal(r.progress[0].seen, false)
+        for (const part of r.progress) {
+          hash(part.raw)
+          hash(part.normalized)
+          assert.equal(typeof part.seen, "boolean")
+          if (label === "repeat") assert.equal(part.seen, false)
+        }
+      } else assert.equal(r.progress, undefined)
       assert.equal(r.version, "opencode v2.7.0")
       assert.equal(r.revision, versions[label])
       assert.equal(r.inputDigest, fingerprint(t, stages))
@@ -210,7 +225,7 @@ export function verify(rows, model, label) {
   }
   return grouped
 }
-function summarize(rows) {
+export function summarize(rows) {
   const sum = (f) => rows.reduce((s, r) => s + Number(f(r)), 0)
   const calls = (f) => sum((r) => r.calls.reduce((s, c) => s + Number(f(c)), 0))
   const median = rows.map((r) => r.workMs + r.compactMs).sort((a, b) => a - b)
