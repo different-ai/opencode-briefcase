@@ -2,6 +2,8 @@
 
 **Try Briefcase for source-heavy drafts that someone will review. Keep manual approval for distribution.** On the two small local models it preserved more usable facts than stock and skipped the model call for writing each summary. A simple pruning control produced better content than Briefcase overall. A human-prepared current brief was stronger still. The study gives little evidence of better automatic completion.
 
+**The [larger writer](larger-writer.md) reversed the content result.** Qwen3.5 9B scored 76/192 with Briefcase against 88 with stock. Nine Briefcase drafts and two stock drafts were empty after rejected file requests. A later correction recovered the drafts without adding a single fully complete assignment.
+
 This is a test of finished files, including the failures. [Read the drafts side by side or review them blind](../benchmarks/work/review.md). The [Qwen](../benchmarks/work/results/test/qwen.jsonl) and [Granite](../benchmarks/work/results/test/granite.jsonl) records include the exact submitted text, queue, individual checks, file reads, timings and token counts. No person has provided editorial ratings for this experiment.
 
 ## What changed in a real document?
