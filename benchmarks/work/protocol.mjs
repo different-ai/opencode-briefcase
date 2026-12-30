@@ -12,7 +12,7 @@ export const families = ["update", "editing", "research", "workbook", "email", "
 export function load(split) {
   if (split === "visits") return visits()
   if (split === "edits") return editions()
-  assert.ok(["dev", "test", "pilot"].includes(split))
+  assert.ok(["dev", "test", "pilot", "inbox"].includes(split))
   const cases = JSON.parse(
     readFileSync(new URL("./" + (split === "pilot" ? "dev" : split) + ".json", import.meta.url)),
   )
@@ -165,7 +165,7 @@ export function reference(t) {
   const history = [
     t.open,
     t.guards,
-    ...(t.carry ? [t.early] : []),
+    ...(t.carry ? [t.carryOnly ?? t.early] : []),
     t.edits,
     t.revision,
     t.follow,
