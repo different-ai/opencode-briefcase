@@ -6,6 +6,8 @@
 
 This is a test of finished files, including the failures. [Read the drafts side by side or review them blind](../benchmarks/work/review.md). The [Qwen](../benchmarks/work/results/test/qwen.jsonl) and [Granite](../benchmarks/work/results/test/granite.jsonl) records include the exact submitted text, queue, individual checks, file reads, timings and token counts. No person has provided editorial ratings for this experiment.
 
+**Sensitivity to unusable drafts.** Some of the scored facts occur in tool markup or process prose. A [post hoc analysis](../benchmarks/work/sampling.md#what-if-the-reader-discards-drafts-that-look-like-chat-transcripts) gives flagged submissions zero credit while keeping all 384 checks in the denominator. With the stricter screen Briefcase and stock tie at 91 each. Pruning scores 204. The original analysis below preserves full partial credit.
+
 ## What changed in a real document?
 
 A science editor wants to correct an earlier draft about global temperatures. The second source arrives in a later revision. The editor still needs to review the note. In the Qwen run of `globe-methods` the documents began as follows.

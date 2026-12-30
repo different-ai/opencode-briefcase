@@ -52,3 +52,21 @@ Across the 48 attempts, first writing input fell from 288,800 tokens to 232,178.
 ### Further sensitivity check
 
 Some Granite gains include facts inside what looks like a tool transcript. The count of drafts with markup rose from 10 to 14 and the count with process language from 4 to 10. A new analysis will test a pessimistic assumption across all methods. Give zero partial content credit to a submission with any of the four existing [inspection flags](inspection.mjs) for missing work, a copied source, process prose or leaked markup. Keep the full original denominator. Separately show the result counting only the first, second and fourth flags. No extra number check or new grading pattern. Preserve all original grades. This is post hoc and can penalize copy that a reader could repair quickly. Its purpose is to find out whether a direction of benefit depends on giving credit inside unusable drafts.
+
+### What if the reader discards drafts that look like chat transcripts?
+
+The [sensitivity analysis](usability.mjs) uses the two extra scoring rules specified above. Run `node benchmarks/work/usability.mjs`. The original two-writer comparison is still the primary result. One of these screens gives zero credit for process language such as an introductory sentence, even if deleting that sentence would salvage useful work. The other allows it. Neither detects every false claim or invented tool exchange.
+
+| Method | Original /384 | Allow process prose /384 | Exclude it as well /384 | Unflagged /48 |
+| --- | ---: | ---: | ---: | ---: |
+| Full history | 153 | 147 | 133 | 34 |
+| Concise current brief | 225 | 223 | 223 | 45 |
+| Stock OpenCode | 111 | 96 | 91 | 29 |
+| Improved prompt | 106 | 88 | 84 | 28 |
+| Pruning | 211 | 207 | 204 | 45 |
+| Earlier Briefcase | 151 | 134 | 118 | 27 |
+| Selected Briefcase | 177 | 128 | 91 | 22 |
+
+**The entire aggregate lead over stock disappears under the stricter screen.** Briefcase won 17 comparisons, lost 14 and tied 17. Qwen lost 72 to 83 on total points while Granite won 19 to 8. Compared with pruning the selected version won 6, lost 35 and tied 7. On the separate [nine-billion-parameter writer](../../docs/larger-writer.md) the stricter screen gave Briefcase 76/192, stock 86 and pruning 118.
+
+These cases provide evidence for reducing summary calls. They offer weak support for switching to Briefcase for finished copy. Neither the strict rule nor full partial credit is a substitute for measuring a person's edit time.
