@@ -41,3 +41,9 @@ for split in dev test; do
   node benchmarks/declined.mjs "$scratch/tasks.json" "$split"
 done
 ```
+
+## Initial result and follow-up
+
+After freezing the [first recognizer](https://github.com/different-ai/opencode-briefcase/tree/cd0c3b2), the four development cases each passed all branches. **10/31** previously unseen refusals passed, up from 0/31. Both versions kept all fields and decisions in the 31 accepted exchanges and 31 neutral controls. The same results held for one, three and five checkpoints. Twenty of the 21 missed rejections came from refusal wording. The remaining proposal involved two subjects. The rule intentionally avoids compound clauses.
+
+Those 31 now count as development data for the next change. Before that change we reserve a separate 43 action tasks involving quantitative questions, calculations and statistics, selected by function name (zero overlap). Use the same command with the split name `quantitative`. For a comparison with the first recognizer use `cd0c3b2` as the source in the archive step. These are different task instances from the same generator. Similar templates can overstate generalization. Do not pool these observations with the first 31 or label them as completed knowledge work.

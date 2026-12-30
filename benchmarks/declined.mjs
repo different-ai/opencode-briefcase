@@ -11,6 +11,13 @@ const indices = [
   11, 12, 13, 15, 17, 18, 20, 22, 25, 33, 45, 51, 53, 56, 57, 58, 59, 61, 66, 67, 68, 69, 70, 72, 73, 74, 75,
   76, 77, 78, 79, 80, 95, 99, 100,
 ]
+// Disjoint mechanical, quantitative and statistical tasks. Fixed after the
+// first test became development data, before looking at these exchanges.
+const quantitative = [
+  1, 2, 3, 4, 10, 19, 23, 28, 30, 31, 32, 34, 38, 39, 40, 41, 42, 43, 44, 46, 47, 48, 49, 50, 52, 54, 55, 62,
+  81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 97, 98, 101, 102, 103,
+]
+assert.equal(new Set([...indices, ...quantitative]).size, indices.length + quantitative.length)
 const user = (id, text) => ({ id, role: "user", text })
 const instruction = "Prepare a local draft. Hold it for my review."
 const visible = (summary, text) => summary.includes(JSON.stringify(text).slice(1, -1))
@@ -66,10 +73,11 @@ const tally = (rows) =>
 
 export function run(raw, split, compact) {
   assert.equal(digest(raw), version)
-  assert.ok(["dev", "test"].includes(split))
+  assert.ok(["dev", "test", "quantitative"].includes(split))
   const source = JSON.parse(raw).filter((t) => t.task === "actions")
   assert.equal(source.length, 104)
-  const ids = indices.filter((j) => seen.includes(j) === (split === "dev"))
+  const ids =
+    split === "quantitative" ? quantitative : indices.filter((j) => seen.includes(j) === (split === "dev"))
   const entries = ids.map((i) => source[i])
   for (const t of entries) {
     const [c] = t.conditions
