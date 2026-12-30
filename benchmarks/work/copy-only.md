@@ -17,3 +17,38 @@ Use the original six development assignments on both primary local writers and O
 If it qualifies, verify independently in the [revision](../edit/design.md) and [inbox](../inbox/design.md) studies using their default builds and OpenCode 2.7.0. No writer has attempted those assignments at registration. Add this arm separately. Keep every existing arm, trial rule and primary score. Match every checkpoint by digest. Use exact line edits on the revision cards and missed checklist items plus wrong decisions on the replies. Report quality, queue and tokens separately. An opt-in product setting is justified here only if both panels need strictly fewer total repairs by their own metric, with at least as many complete handoffs, no increases in blocked requests or flagged drafts, no new premature releases and no loss of facts on the cards or content checks on the replies for either writer.
 
 This is a narrow test of a writer direction alongside a compactor. All three panels share a common "return finished text" request. Even a successful test would leave generalization to other task instructions uncertain. [Research on edit classification](https://arxiv.org/abs/2612.31887) illustrates the problem of shared instruction templates when documents differ. It studies a different task. Any gain here would still need replication with independently written requests.
+
+## Reproduce
+
+Use [the same loopback setup](README.md#reproduce-the-matched-test), the probe driver at [5afacd1](https://github.com/different-ai/opencode-briefcase/tree/5afacd1) and the code from the corresponding control build. Generate the [order repeat](../order/README.md) before comparing the development results. The commands assume Bash, a built checkout, an absolute binary path in `BINARY`, the corresponding `qwen-local` or `granite-local` server running and `WRITER=qwen` or `WRITER=granite`. Use a scratch checkout if retaining new results. Never overwrite existing submissions.
+
+```sh
+set -eu
+# Start with dev on 2.6.7. Use edits and inbox on 2.7.0 only if selected.
+case "$SPLIT" in
+  dev)   version=7d4ec64; n=6 ;;
+  edits) version=5c136c8; n=12 ;;
+  inbox) version=65374ed; n=8 ;;
+  *) exit 2 ;;
+esac
+root="$PWD"
+lab="$(mktemp -d "$PWD/.copy.XXXXXXXX")"
+git archive "$version" src tsconfig.json package.json README.md LICENSE CHANGELOG.md | tar -x -C "$lab"
+git archive 5afacd1 benchmarks | tar -x -C "$lab"
+node_modules/.bin/tsc -p "$lab"
+rev="$(git rev-parse "$version")"
+folder="$root/benchmarks/work/results/copy"
+mkdir -p "$folder"
+dest="$folder/$SPLIT-$WRITER.jsonl"
+test ! -e "$dest"
+(
+  cd "$lab"
+  for ((j=0; j<n; j+=2)); do
+    node benchmarks/matched/run.mjs --work "$SPLIT" --arm briefcase --copy-only \
+      --binary "$BINARY" --model "$WRITER-local" --batch "$j:$((j+2))" --out "$lab/out"
+  done
+  node benchmarks/work/copy-only.mjs collect "$SPLIT" "$lab/out" "$WRITER" "$rev" > "$dest"
+)
+# After both writers and their corresponding controls
+node benchmarks/work/copy-only.mjs report "$SPLIT" benchmarks
+```

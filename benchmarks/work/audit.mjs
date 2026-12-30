@@ -95,7 +95,11 @@ function groups(tasks, rows, briefcase) {
       }
       return [
         name,
-        { n: Object.values(cells).flat().length, satisfied: cells.both.length + cells.losses.length, ...cells },
+        {
+          n: Object.values(cells).flat().length,
+          satisfied: cells.both.length + cells.losses.length,
+          ...cells,
+        },
       ]
     }),
   )
