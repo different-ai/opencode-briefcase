@@ -25,3 +25,18 @@ After both writers, compare with `node benchmarks/citation/score.mjs report "$OU
 The first scripted check found that an editor can select the line **before** the writer opens the file. Requiring an earlier read resulted in zero links on all twelve cards. The version for testing accepts either order, always as a quotation from one identified read. A later user message can override the choice.
 
 The second scripted check ran 24 sessions. All 72 summaries matched the pure replay. All twelve pairs matched on item selections and the initial writing payload outside the summary. All twelve cited summaries contained the correct quotation at the last cut. The scripted responder cannot establish whether a writer uses the reference.
+
+## Development result
+
+The reference link cleared the [development screen](design.md) by a single exact line. Both writers saw changes in the last summary on all twelve assignments. All 72 state comparisons and all 24 comparisons of initial writing requests outside the display passed. No handoff passed every check and there were no premature releases.
+
+| Display | Exact sentence in position /12 | Literal uses /12 | Line edits | Protected /36 | Factual /24 | Rejected | Input | Cached | Output |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Qwen ordinary](results/qwen-ordinary.jsonl) | 0 | 2 | 81 | 20 | 5 | 3 | 92,242 | 42,750 | 1,760 |
+| [Qwen cited](results/qwen-cited.jsonl) | 1 | 3 | 115 | 24 | 8 | 1 | 93,857 | 44,243 | 2,042 |
+| [Granite ordinary](results/granite-ordinary.jsonl) | 0 | 0 | 98 | 30 | 2 | 0 | 153,330 | 104,572 | 1,529 |
+| [Granite cited](results/granite-cited.jsonl) | 0 | 0 | 40 | 33 | 2 | 0 | 169,236 | 120,824 | 1,275 |
+
+On `resupply-desk` Qwen replaced “Details are still coming in.” with the requested “Leave room for a change in the weather.” Other requirements still failed. Its total editing burden increased. Granite's aggregate gain depended on two cases where the ordinary answer required 27 and 42 line edits. Repeating the ordinary condition produced different text on two Qwen assignments and zero Granite assignments compared with the [earlier study](../edit/results.md), despite identical summaries. These data justify a test on new communications. They give little reason to expect a general benefit.
+
+Reproduce with `node benchmarks/citation/score.mjs report benchmarks/citation/results benchmarks/edit/results`.

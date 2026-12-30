@@ -1,7 +1,5 @@
 import { focusRows } from "./rows.js"
 import { citation } from "./citation.js"
-import { sourceBlocks } from "./blocks.js"
-import { transcript } from "./transcript.js"
 import { units } from "./budget.js"
 import { arithmetic } from "./arithmetic.js"
 import { plan } from "./presentation.js"
@@ -158,13 +156,7 @@ export function format(state: State): {
 } {
   if (!validate(state)) throw new Error("Unsupported or damaged Briefcase checkpoint")
   if (state.version === 1) return { summary: legacy(state.items) }
-  if (state.presentation === "transcript") return { summary: transcript(state.items) }
-  const blocks =
-    state.presentation === "rows"
-      ? focusRows(state.items)
-      : state.presentation === "blocks"
-        ? sourceBlocks(state.items)
-        : undefined
+  const blocks = state.presentation === "rows" ? focusRows(state.items) : undefined
   const display = state.presentation && state.presentation !== "cited" && !blocks ? plan(state) : undefined
   const groups = new Map<Section, string[]>()
   const ids = new Map<string, string>()

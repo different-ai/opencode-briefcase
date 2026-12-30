@@ -424,11 +424,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   if (options.presentation !== undefined) {
     // A presentation may only use the selected items. If its labels exceed
     // the available space, use the ordinary rendering without pruning more.
-    if (
-      !isPresentation(options.presentation) ||
-      options.grouped === true ||
-      (options.presentation === "transcript" && compareCells)
-    )
+    if (!isPresentation(options.presentation) || options.grouped === true)
       diagnostics.presentationFallback = "configuration"
     else {
       const variant = seal(coverage, result.items, 2, compareCells, undefined, options.presentation)
