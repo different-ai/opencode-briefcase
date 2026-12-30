@@ -1,3 +1,4 @@
+import { tables } from "./tables.js"
 import { citation } from "./citation.js"
 import { units } from "./budget.js"
 import { arithmetic } from "./arithmetic.js"
@@ -155,7 +156,8 @@ export function format(state: State): {
 } {
   if (!validate(state)) throw new Error("Unsupported or damaged Briefcase checkpoint")
   if (state.version === 1) return { summary: legacy(state.items) }
-  const display = state.presentation && state.presentation !== "cited" ? plan(state) : undefined
+  const data = state.presentation === "table" ? tables(state.items) : undefined
+  const display = state.presentation && state.presentation !== "cited" && !data ? plan(state) : undefined
   const groups = new Map<Section, string[]>()
   const ids = new Map<string, string>()
   const prompts = new Map<string, number>()
@@ -168,7 +170,12 @@ export function format(state: State): {
       ids.set(i.source, "@" + String(ids.size + 1).padStart(3, "0"))
     if (display?.omit.has(i)) continue
     const source = ids.get(i.source) ?? i.source
-    if (state.grouped && key === "request") {
+    const t = data?.get(i.source)
+    if (t?.lines.has(i)) {
+      if (t.lines.keys().next().value === i)
+        lines.push("- [" + source + "] Selected rows in column order " + t.columns)
+      lines.push(t.lines.get(i)!)
+    } else if (state.grouped && key === "request") {
       const row = prompts.get(i.source)
       if (row === undefined) {
         prompts.set(i.source, lines.length)

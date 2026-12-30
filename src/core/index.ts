@@ -1,6 +1,7 @@
 import { resolveOptions } from "./options.js"
 import { linkDraft, reconcileDrafts } from "./wording.js"
-import { estimateWeighted } from "./budget.js"
+import { additionalRows } from "./tables.js"
+import { estimateWeighted, units } from "./budget.js"
 export { estimateWeighted }
 export { readCoverage, type ReadCoverage } from "./coverage.js"
 export { checkpointStatus, type CheckpointStatus } from "./checkpoint.js"
@@ -57,6 +58,8 @@ export interface Diagnostics {
   resumedFromSummary?: true
   duplicateExcerpts: number
   deferredRows: number
+  tableRecords?: number
+  additionalRecords?: number
   calculatedRows?: number
   partialFiles?: number
   omittedAcknowledgements?: number
@@ -423,7 +426,27 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   let summary = render(state)
   if (cost(summary) !== layout.tokens || layout.tokens > budget) return fail("invalid-state")
   if (options.presentation === "checked") diagnostics.calculatedRows = 0
-  if (options.presentation !== undefined) {
+  if (options.presentation === "table" && !options.grouped) {
+    const trial = seal(coverage, result.items, 2, compareCells, undefined, "table")
+    const used = validate(trial) ? units(render(trial), weighted) : Infinity
+    if (used < units(summary, weighted)) {
+      const expanded = additionalRows(items, result.items, ranked!, budget * 8 - used, weighted)
+      if (expanded) {
+        const variant = seal(coverage, expanded.items, 2, compareCells, undefined, "table")
+        if (!validate(variant)) diagnostics.presentationFallback = "state"
+        else {
+          const text = render(variant)
+          if (cost(text) > budget) diagnostics.presentationFallback = "budget"
+          else {
+            state = variant
+            summary = text
+            diagnostics.additionalRecords = expanded.added
+            diagnostics.tableRecords = expanded.shown
+          }
+        }
+      }
+    }
+  } else if (options.presentation !== undefined) {
     // A presentation may only use the selected items. If its labels exceed
     // the available space, use the ordinary rendering without pruning more.
     if (!isPresentation(options.presentation) || options.grouped === true)
