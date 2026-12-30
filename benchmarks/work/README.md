@@ -130,3 +130,13 @@ The first Qwen pair exposed an instrumentation problem. Both uncompressed histor
 Only `full` now uses [`compaction.auto: false`](https://opencode.ai/docs/compaction/). The ten valid drafts in this batch remain exactly as written, including every stock and Briefcase submission. Repeat only the two affected references. The other sessions all retain their original settings. The revised adapter rejects unexpected summaries and requests that cross phase boundaries. Collection also checks the eight-token routing limit. All prompts, checks, budgets, documents, tools and candidate code stay fixed.
 
 To reproduce the check without a model, run `node benchmarks/work/background.mjs "$BINARY"` after building. It expects precisely a drafting call and a routing call. An optional final argument selects a different checkout of the driver for comparison. The synthetic responses from this check never enter the study.
+
+## How often is the benefit unambiguous?
+
+This is an exploratory check added after seeing the Qwen results, separate from the registered score. Compare the exact checklists and the actual local destination. Count a gain when Briefcase meets at least one additional criterion and loses none. Count a loss for the reverse, mixed when each draft fixes something different, and same when both meet exactly the same criteria. This avoids deciding that a stylistic change is worth a wrong release. An invalid destination counts as a missed criterion here, including when an empty draft was given a correct route label. The registered repair count continues to use that original label.
+
+```sh
+node benchmarks/work/decision.mjs benchmarks/work/results/test/{qwen,granite}.jsonl
+```
+
+Every comparison lists the checks gained and lost by task and writer. See `repeatedContent` for agreement between writers on the direction of the eight-check score. `partial` includes a tie on at least one writer with a change on another. `opposite` means the signs reversed. Treat length, task family and public-source breakdowns as descriptive. They are small, overlapping groups and cannot establish an automatic switching rule.

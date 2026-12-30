@@ -62,3 +62,22 @@ test("mail comparison counts disagreements separately and rejects a changed assi
   b[1].calls[0].model = "other"
   assert.throws(() => agreement(a, b))
 })
+
+test("the paired handoff counts must not overwrite overall delivery totals", async () => {
+  const { score } = await import("../benchmarks/inbox/score.mjs")
+  const sample = JSON.parse(
+    readFileSync(new URL("../benchmarks/work/results/dev/w0-qwen.jsonl", import.meta.url), "utf8").split(
+      "\n",
+    )[0],
+  )
+  const keys = ["full", "clean", "opencode", "briefcase"]
+  const report = score(
+    Object.fromEntries(
+      keys.map((k) => [k, [{ ...sample, score: { ...sample.score, complete: k === "briefcase" } }]]),
+    ),
+    keys,
+  )
+  assert.equal(report.briefcase.complete, 1)
+  assert.equal(report.opencode.complete, 0)
+  assert.deepEqual(report.opencode.paired.complete, { wins: 1, losses: 0, both: 0, neither: 0 })
+})

@@ -39,7 +39,7 @@ export function agreement(now, earlier, index = 7) {
   return counts
 }
 const checks = (rows) => rows[0].score.passed.map((_, i) => rows.filter((r) => r.score.passed[i]).length)
-function score(data, keys) {
+export function score(data, keys) {
   const desk = Object.fromEntries(keys.map((k) => [k, data[k]]))
   return Object.fromEntries(
     keys.map((k) => {
@@ -51,7 +51,7 @@ function score(data, keys) {
           ...summarize(rows),
           passes: checks(rows),
           mixed: agreement(desk.briefcase, rows),
-          ...pair,
+          paired: pair,
           unchangedFinal: rows.filter(
             (r, i) =>
               r.checkpoints.at(-1).summaryDigest === desk.briefcase[i].checkpoints.at(-1).summaryDigest,
