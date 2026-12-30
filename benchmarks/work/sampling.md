@@ -33,3 +33,22 @@ node benchmarks/work/score.mjs collect test "$OUT" bb5826d4cd1a2db52073ddd800d0f
 ```
 
 From the present checkout run `node benchmarks/work/sampling.mjs DIR`, where `DIR` contains those two files and the corresponding [original receipts](results/test) named `qwen.jsonl` and `granite.jsonl`. The comparison checks both revisions, runtime and model build, tool definitions, history, files and saved bodies. It uses the original rubrics and requires the complete set. The two models generate separate drafts from the same deterministic summaries. Their pairs share assignments.
+
+## Results
+
+Both models saw the same inputs for each corresponding assignment. All 144 additional Briefcase checkpoints matched independent replays. [Qwen's submissions](results/test/wunsampled-qwen.jsonl) and [Granite's submissions](results/test/wunsampled-granite.jsonl) include all 48 attempts.
+
+| Writer | Content before → after /192 | Fewer / more / same corrections | Total corrections | Tracked detail used /48 | Complete /24 | Cumulative input | Median seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen | 123 → 109 | 7 / 11 / 6 | 92 → 110 | 30 → 38 | 2 → 2 | 338,569 → 233,943 | 18.10 → 12.19 |
+| Granite | 28 → 68 | 15 / 2 / 7 | 207 → 161 | 6 → 20 | 0 → 0 | 386,091 → 297,464 | 13.50 → 13.56 |
+
+The aggregate masks a writer-specific loss. Across 48 documents, content climbed from 151 to 177 out of 384. The later version won 24 comparisons, lost 13 and tied 11. It gained 7 checks on the longer assignments and 19 on the shorter ones. Of 48 submissions, 11 fixed something without a new miss, 6 lost something without a gain, 25 mixed gains and losses and 6 saw no change in required checks. The parcel reply became complete while the interview memo lost one check. One task succeeded under both and 45 under neither. The two versions both routed 22/48 correctly. Premature releases went from 3 to 2 of 24. The new version introduced one on the oral history and held all 24 approved drafts. No optional read was blocked.
+
+All 96 tracked strings survived to the later version's final summary, up from 82. Their use rose from 36 to 58. **Even Qwen used more tracked details while meeting fewer requirements.** Its grid for the Cascade assignment needed six corrections instead of one.
+
+Across the 48 attempts, first writing input fell from 288,800 tokens to 232,178. Cumulative input fell from 724,660 to 531,407, cached input from 367,160 to 302,972 and generation from 12,870 to 11,047. The later version delivered 10 optional reads versus 21 before. Neither added model calls for compaction. The two sets ran at different times. Hardware and cache state are uncontrolled.
+
+### Further sensitivity check
+
+Some Granite gains include facts inside what looks like a tool transcript. The count of drafts with markup rose from 10 to 14 and the count with process language from 4 to 10. A new analysis will test a pessimistic assumption across all methods. Give zero partial content credit to a submission with any of the four existing [inspection flags](inspection.mjs) for missing work, a copied source, process prose or leaked markup. Keep the full original denominator. Separately show the result counting only the first, second and fourth flags. No extra number check or new grading pattern. Preserve all original grades. This is post hoc and can penalize copy that a reader could repair quickly. Its purpose is to find out whether a direction of benefit depends on giving credit inside unusable drafts.
