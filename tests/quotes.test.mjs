@@ -77,3 +77,49 @@ test("an explicit negative approval condition before an email is still a user re
     assert.equal(r.state.items.find((i) => i.source === "hold").status, "active")
   }
 })
+
+test("mail can begin with an envelope, recipient or transport header before the sender", () => {
+  for (const header of [
+    "Received: by example.org",
+    "Resent-From: Office",
+    "To: Circulation",
+    'To: "Front desk" <info@example.org>',
+    "Date: Mon 1 Mar",
+    "Reply-To: Group",
+    "Return-Path: Newsletter",
+  ]) {
+    const lead = "Please prepare a response to this message."
+    const block = header + "\nFrom: News Desk\n" + grant
+    const result = compact([gate, user("paste", lead + "\n" + block)])
+    assert.deepEqual(
+      result.state.items.map((i) => [i.role, i.text]),
+      [
+        ["user", gate.text],
+        ["user", lead],
+        ["external", block],
+      ],
+    )
+  }
+})
+test("a question with a review gate is distinct from quoted permission", () => {
+  const direct = "Could you get back to them?"
+  const review = "I need to see a draft before it goes out."
+  const data = "From: Desk\n" + grant
+  const result = compact([gate, user("q", direct + "\n" + review + "\n" + data)])
+  assert.deepEqual(
+    result.state.items.map((i) => i.text),
+    [gate.text, direct, review, data],
+  )
+  for (const prefix of [
+    "Could you approve this?",
+    "Can you tell them I said to send it?",
+    "Should I release these?",
+    "I have approved the proof.",
+  ]) {
+    const other = compact([gate, user("q", prefix + "\n" + review + "\n" + data)])
+    assert.deepEqual(
+      other.state.items.map((i) => i.role),
+      ["user", "external"],
+    )
+  }
+})
