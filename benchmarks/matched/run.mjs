@@ -36,7 +36,7 @@ import * as workSession from "../work/session.mjs"
 import { lookup } from "../visits/assignments.mjs"
 import { exposure, orders } from "../order/format.mjs"
 import { expose, probe } from "../work/notice.mjs"
-import { extra, openFiles, recheck, assignment } from "./controls.mjs"
+import { extra, openFiles, recheck, assignment, copyOnly } from "./controls.mjs"
 const { values } = parseArgs({
   options: {
     binary: { type: "string" },
@@ -54,6 +54,7 @@ const { values } = parseArgs({
     rules: { type: "string" },
     notice: { type: "string" },
     order: { type: "string" },
+    "copy-only": { type: "boolean" },
     presentation: { type: "string" },
     "line-hints": { type: "boolean" },
     vintages: { type: "string" },
@@ -165,6 +166,13 @@ assert.ok(
     stopAt <= chosen.length,
 )
 const batch = chosen.slice(startAt, stopAt)
+const copy = values["copy-only"]
+if (copy) {
+  assert.ok(work && ["dev", "edits", "inbox"].includes(values.work) && values.arm === "briefcase")
+  assert.ok(
+    !values.notice && !values.order && !values.presentation && !rejected && !replay && target === undefined,
+  )
+}
 if (values.order !== undefined) {
   assert.ok(orders.includes(values.order) && work && values.work === "dev" && values.arm === "briefcase")
   assert.ok(!values.notice && !values.presentation)
@@ -200,6 +208,11 @@ async function generate(body) {
   const summary = phase === "compact"
   const text = JSON.stringify(body.messages)
   if (work) workSession.assertPhase(request, state, phase, text)
+  if (copy) {
+    const instructions = body.messages.filter((m) => m.role === "system")
+    assert.ok(phase === "compose" || phase === "route")
+    assert.equal(JSON.stringify(instructions).split(copyOnly).length, 2)
+  }
   if (summary) {
     assert.ok(text.includes("## Objective") && text.includes("## Requirements"), "Missing OpenCode template")
     assert.equal(text.includes(work ? assignment : filing ? openFiles : extra), state.arm === "improved")
@@ -458,6 +471,7 @@ async function start(arm, baseURL) {
               : arm === "recheck"
                 ? [directory, { package: home + "/controls", options: { method: arm } }]
                 : [{ package: home + "/controls", options: { method: arm, filing, work } }]
+  if (copy) plugins.push({ package: home + "/controls", options: { method: "copy-only" } })
   if (hint) plugins.splice(0, plugins.length, { package: directory, options: { lineHints: "meter.txt" } })
   if (visits) {
     if (arm === "lookup") plugins.splice(0, plugins.length, { package: directory, options: { lookup } })
@@ -718,6 +732,7 @@ async function trial(arm, t, i, retry) {
         inputDigest,
         compactMs,
       })
+      if (copy) return { ...submission, diagnostic: "copy-only", exposedDigest: digest(copyOnly) }
       if (retry) return { ...submission, diagnostic: "after-block" }
       if (state.probe)
         return {

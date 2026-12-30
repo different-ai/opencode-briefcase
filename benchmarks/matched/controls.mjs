@@ -8,14 +8,17 @@ export const openFiles = extra.replace(
   "The next agent cannot reopen files.",
   "Preserve the exact source paths so the next agent can reopen files.",
 )
+export const copyOnly =
+  "When asked for finished copy alone, write directly to its reader. Start at the first line of the deliverable and stop at the last."
 export const recheck =
   "This checkpoint may omit evidence. If a source choice changed or a needed value is missing, consult the authorized original before using it. Match any action to the latest approval."
 export default {
   id: "matched-controls",
   async setup(ctx) {
-    if (ctx.options.method === "recheck") {
+    if (ctx.options.method === "recheck" || ctx.options.method === "copy-only") {
       await ctx.session.hook("context", (e) => {
-        if (e.messages[0]?.metadata?.briefcase) e.system.push({ type: "text", text: recheck })
+        if (e.messages[0]?.metadata?.briefcase)
+          e.system.push({ type: "text", text: ctx.options.method === "copy-only" ? copyOnly : recheck })
       })
       return
     }
