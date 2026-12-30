@@ -1,7 +1,7 @@
 import type { Plugin } from "@opencode/plugin"
 import { hash, type State, validate } from "../core/state.js"
 import { render } from "../core/render.js"
-import { boundary } from "../core/extract.js"
+import { boundary } from "../core/quotes.js"
 import { buildIndex, carry, configured, lookup, type Lookup } from "../core/lookup.js"
 
 type History = Awaited<ReturnType<Plugin.Context["session"]["context"]>>

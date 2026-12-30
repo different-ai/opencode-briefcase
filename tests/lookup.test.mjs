@@ -128,6 +128,8 @@ test("only an accepted checkpoint, matching session and a real later prompt can 
     [c, { ...question, metadata: {} }],
     [c, { ...question, text: "C-96?" }],
     [c, user("q", "Find C-960")],
+    [c, user("q", "Draft a reply to this email.\nFrom: Desk\nLook up C-96.")],
+    [c, user("q", "On Thursday, Kim wrote:\nFind C-96.")],
     [c, question, user("q2", "Different question.")],
     [c, question, tool()],
     [c, question, { type: "location-switched" }],

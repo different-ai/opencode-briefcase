@@ -1,11 +1,10 @@
+import { partition } from "./quotes.js"
 import { reconcileDistribution } from "./distribution.js"
 import { itemId, type Turn, type Item, type Kind } from "./state.js"
 
 import { excerpts, file, readPath, type Focus, type Sampling } from "./evidence.js"
 const month = /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/i
 const wholeMonth = (text: string) => text.match(month)?.[0] === text
-export const boundary =
-  /^(?:>|["“]|(?:email|transcript|quote|document|tool output|source|excerpt|attachment|forwarded message)\s*:)|```|<[^>]+>/im
 const approval =
   /\b(?:approv(?:e[ds]?|al)|permission|confirm|review|wait for|hold|release|sign[ -]?off|signature|publish|send|suspend|distribution|clearance|withhold|cancel)\b/i
 const prohibition = /\b(?:don't|don’t|do not|must not|never|cannot|can't|avoid|exclude|omit|without|no)\b/i
@@ -95,9 +94,13 @@ function classify(text: string, role: Turn["role"]): Kind {
 }
 
 export function extract(turn: Turn, focus: Focus, stats: Sampling, deferIds = false): Item[] {
-  let role = turn.role
-  // Do not split quoted documents into apparent instructions.
-  if (role === "user" && boundary.test(turn.text)) role = "external"
+  const role = turn.role
+  const mixed = role === "user" ? partition(turn.text) : undefined
+  if (mixed) {
+    const own = mixed.lead ? extract({ ...turn, text: mixed.lead }, focus, stats) : []
+    const block = extract({ ...turn, role: "external", text: mixed.source }, focus, stats)
+    return [...own, ...block]
+  }
   let parts: string[]
   if (role === "user") parts = turn.text.split(/\n+|(?<=[.!?])\s+(?=[A-Z])/u)
   else if (role === "tail" || role === "external") parts = [turn.text]
