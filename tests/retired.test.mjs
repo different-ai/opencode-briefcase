@@ -2,7 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { compact, validate } from "opencode-briefcase/core"
 
-const retired = ["blocks", "transcript"]
+const retired = ["blocks", "transcript", "rows"]
 test("an experimental display that failed its acceptance test cannot silently return", () => {
   const turns = [
     { id: "m", role: "user", text: "Prepare a handoff. Wait for my approval." },
