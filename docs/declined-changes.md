@@ -47,3 +47,18 @@ done
 After freezing the [first recognizer](https://github.com/different-ai/opencode-briefcase/tree/cd0c3b2), the four development cases each passed all branches. **10/31** previously unseen refusals passed, up from 0/31. Both versions kept all fields and decisions in the 31 accepted exchanges and 31 neutral controls. The same results held for one, three and five checkpoints. Twenty of the 21 missed rejections came from refusal wording. The remaining proposal involved two subjects. The rule intentionally avoids compound clauses.
 
 Those 31 now count as development data for the next change. Before that change we reserve a separate 43 action tasks involving quantitative questions, calculations and statistics, selected by function name (zero overlap). Use the same command with the split name `quantitative`. For a comparison with the first recognizer use `cd0c3b2` as the source in the archive step. These are different task instances from the same generator. Similar templates can overstate generalization. Do not pool these observations with the first 31 or label them as completed knowledge work.
+
+## Quantitative follow-up
+
+The [expanded recognizer](https://github.com/different-ai/opencode-briefcase/tree/b96a605) handles short first-person withdrawals and indirect objections. It requires a named revision and the whole reply to match. All three schedules gave the same counts.
+
+| Cases | Before | Initial rule | Expanded rule |
+| --- | ---: | ---: | ---: |
+| Previously examined refusals | 0/31 | 10/31 | 30/31 |
+| New quantitative refusals | 0/43 | 18/43 | 41/43 |
+| Quantitative acceptances kept | 43/43 | 43/43 | 43/43 |
+| Quantitative neutral pairs kept | 43/43 | 43/43 | 43/43 |
+
+The two new misses used the same indirect voting expression. Both alternatives remained visible. This is a count of distinct items, not 129 independent trials. The 30/31 result comes **after** inspecting failures. The 41/43 group was unseen, but came from the same authors' templates.
+
+In a [packed plugin check](../tests/runtime.mjs) with OpenCode 2.7.0 and a scripted acknowledgment, the first rule kept the original month and review gate through a second compaction. It left the declined month out of the next provider request. That verifies delivery of the intended evidence. It does not measure a writer's compliance.
