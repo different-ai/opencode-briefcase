@@ -8,7 +8,10 @@ const version = "ffdb999308d64901f6a18dbac0e0e46f17155ca2"
 const root = mkdtempSync(resolve(".study."))
 const base = join(root, "baseline")
 const files = execFileSync("git", ["archive", version, "src", "tsconfig.json", "package.json"])
-execFileSync("tar", ["-xf", "-", "-C", root], { input: files })
+// Some tar implementations stop reading once they encounter the end markers.
+const archive = join(root, "base.tar")
+writeFileSync(archive, files)
+execFileSync("tar", ["-xf", archive, "-C", root])
 const src = readFileSync(join(root, "src/core/index.ts"), "utf8")
 const first = "  return candidates\n    .map((i, n) => {"
 const last = "\n}\nexport function compact("
