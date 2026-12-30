@@ -5,15 +5,15 @@ import assert from "node:assert/strict"
 import { verify, same, summarize } from "../patch/score.mjs"
 import { digest } from "../reports/protocol.mjs"
 
-const key = (r) => [r.calls[0].model, r.id, r.label, r.arm].join("/")
-const read = (dir, writer, label) => {
+export const key = (r) => [r.calls[0].model, r.id, r.label, r.arm].join("/")
+export const read = (dir, writer, label) => {
   const rows = readFileSync(join(dir, writer + "-" + label + ".jsonl"), "utf8")
     .trimEnd()
     .split("\n")
     .map(JSON.parse)
   return verify(rows, writer + "-local", label)
 }
-const count = (rows, f) => rows.reduce((n, r, i) => n + Number(f(r, i)), 0)
+export const count = (rows, f) => rows.reduce((n, r, i) => n + Number(f(r, i)), 0)
 export function review(rows, labels) {
   const missing = rows.filter((r) => r.score.unchanged)
   assert.equal(Object.keys(labels).length, missing.length, "Label every unchanged file, including admissions")

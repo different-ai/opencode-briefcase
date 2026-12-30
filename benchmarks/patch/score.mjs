@@ -6,6 +6,8 @@ import { digest } from "../reports/protocol.mjs"
 import { assignments, arms, fingerprint } from "./tasks.mjs"
 
 const versions = {
+  ordinary: "8381b35aa5cb3c6518df447c1654ccd311596215",
+  rows: "8381b35aa5cb3c6518df447c1654ccd311596215",
   repeat: "752af42e8a95f44bfd71327343341b4aa39c5489",
   progress: "752af42e8a95f44bfd71327343341b4aa39c5489",
   current: "35c71a4ca4ce300ebcbfdb66e514eb7b186ebcff",
@@ -74,6 +76,7 @@ export function collect(dir, model, label, revision) {
       assert.equal(r.arm, arm)
       assert.equal(r.editMode, label === "repeat" || label === "progress" ? label : undefined)
       assert.equal(Array.isArray(r.progress), !!r.editMode)
+      assert.equal(r.rowMode, label === "ordinary" || label === "rows" ? label : undefined)
       assert.equal(read(name + ".txt"), r.answer)
       assert.ok(r.calls.every((c) => c.model === model))
       const plain = ["clean", "full"].includes(arm)
@@ -127,6 +130,15 @@ export function collect(dir, model, label, revision) {
         compactMs,
         checkpoints,
         ...(r.editMode ? { progress: r.progress } : {}),
+        ...(r.rowMode
+          ? {
+              firstRequest: r.firstRequest,
+              selections: r.checkpoints.map((c) => c.selectionDigest),
+              focused: r.checkpoints.map(
+                (c) => (c.summary.match(/other retained table rows hidden/g) ?? []).length,
+              ),
+            }
+          : {}),
         score: grade(t, answer, chat),
       })
     }
@@ -171,6 +183,16 @@ export function verify(rows, model, label) {
           if (label === "repeat") assert.equal(part.seen, false)
         }
       } else assert.equal(r.progress, undefined)
+      if (label === "ordinary" || label === "rows") {
+        hash(r.firstRequest)
+        assert.equal(r.selections.length, stages.length)
+        assert.equal(r.focused.length, stages.length)
+        for (const s of r.selections) hash(s)
+        for (const n of r.focused) {
+          nat(n)
+          assert.ok(n <= (label === "rows" ? 2 : 0))
+        }
+      }
       assert.equal(r.version, "opencode v2.7.0")
       assert.equal(r.revision, versions[label])
       assert.equal(r.inputDigest, fingerprint(t, stages))
