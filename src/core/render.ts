@@ -76,6 +76,15 @@ function serialize(i: Item, source: string) {
     return "- [" + source + " · superseded distribution statement]"
   if (i.kind === "background" && i.status === "superseded") return "- [" + source + " · retired description]"
   if (i.role === "tool" && i.status === "active") return "- [" + source + "] " + escape(i.text)
+  if (i.requestedBy)
+    return (
+      "- [" +
+      source +
+      " · draft wording only" +
+      (i.status === "review" ? " · check before reuse" : "") +
+      "] " +
+      escape(i.text)
+    )
   return line(i, source)
 }
 const title = (name: Section) => "\n### " + headings[name]

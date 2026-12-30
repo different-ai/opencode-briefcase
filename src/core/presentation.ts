@@ -22,6 +22,7 @@ export function plan(state: State) {
       state.presentation !== "separate" &&
       i.role === "assistant" &&
       i.status === "active" &&
+      !i.requestedBy &&
       receipt.test(i.text)
     )
       omit.add(i)

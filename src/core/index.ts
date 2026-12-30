@@ -1,3 +1,4 @@
+import { linkDraft, reconcileDrafts } from "./wording.js"
 import { estimateWeighted } from "./budget.js"
 export { estimateWeighted }
 export { readCoverage, type ReadCoverage } from "./coverage.js"
@@ -37,6 +38,8 @@ export interface Diagnostics {
   inferenceCalls: 0
   activeUserItems: number
   preservedUserItems: number
+  linkedLines?: number
+  unresolvedLines?: number
   superseded: number
   review: number
   documents: number
@@ -234,7 +237,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   const excerpts = new Set(items.filter((i) => i.role === "tool" && !files.has(i.source)).map((i) => i.text))
   const known = new Set(items.map((i) => i.id))
   const carried = new Set(items.map((i) => i.source))
-  for (const t of turns) {
+  for (const [index, t] of turns.entries()) {
     diagnostics.inputTokens += cost(t.text)
     const fingerprint = hash(t.text)
     coverage = hash(JSON.stringify([coverage, t.id, t.role, fingerprint]))
@@ -265,6 +268,16 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     }
     const parts =
       prompts.get(t.id) ?? extract(t, focus, diagnostics, !options.relevance && !carried.has(t.id))
+    const next = turns[index + 1]
+    if (
+      t.role === "assistant" &&
+      !t.unverifiedDraft &&
+      turns[index - 1]?.role !== "assistant" &&
+      next?.role === "user" &&
+      !carried.has(t.id) &&
+      !carried.has(next.id)
+    )
+      linkDraft(t.text, parts, prompts.get(next.id)!)
     const heading = parts[0]
     if (path && heading && readPath(heading.text) === path) {
       heading.readDigest = fingerprint
@@ -353,6 +366,9 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     new Set(items.filter((i) => i.readDigest).map((i) => readPath(i.text))).size >= 3
       ? true
       : undefined
+  const wording = reconcileDrafts(items)
+  if (wording.linked) diagnostics.linkedLines = wording.linked
+  if (wording.unresolved) diagnostics.unresolvedLines = wording.unresolved
   const protectedItems = items.filter(protectedItem)
   diagnostics.activeUserItems = protectedItems.filter((i) => i.role === "user").length
   diagnostics.unverifiedTails = items.filter((i) => i.role === "tail").length

@@ -464,3 +464,38 @@ test("runtime task lists survive a transition without joining the user brief", a
     assert.ok((await resume({ background: [job] }))?.metadata?.briefcase)
   assert.equal(await resume({ subagents: Array(21).fill(child) }), undefined)
 })
+
+test("only adjacent visible assistant copy can supply a literal line", async () => {
+  const follow = user("end", "Keep your subject line exactly.")
+  const reply = (text) => ({
+    type: "assistant",
+    id: "reply",
+    content: [
+      { type: "reasoning", text: "hidden" },
+      { type: "text", text },
+    ],
+  })
+  const line = "Subject: Friends of the river"
+  const shown = reply(line)
+  const synthetic = { type: "synthetic", id: "middle", text: "Next." }
+  for (const [original, gap, expected] of [
+    [shown, false, 1],
+    [reply("Subject: Old"), false, 0],
+    [shown, true, 0],
+    [{ ...shown, type: "synthetic" }, false, 0],
+    [{ ...shown, error: { message: "cancelled" } }, false, 0],
+    [{ ...shown, content: [...shown.content, { type: "text", text: "Another" }] }, false, 0],
+  ]) {
+    const h = await hooks(() => [first, original, synthetic, follow])
+    const e = event(first, follow)
+    e.messages.splice(
+      1,
+      0,
+      { role: "assistant", id: "reply", content: shown.content },
+      ...(gap ? [message(synthetic)] : []),
+    )
+    await h.compaction(e)
+    assert.equal(e.result.metadata.briefcase.diagnostics.linkedLines ?? 0, expected)
+    assert.doesNotMatch(e.result.summary, /hidden/)
+  }
+})

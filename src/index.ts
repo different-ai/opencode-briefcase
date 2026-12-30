@@ -135,8 +135,21 @@ const plugin: Plugin.Plugin = {
           }
           for (const [j, part] of message.content.entries()) {
             const ref = (id && validSource(id) ? id : "event" + n) + "." + j
-            if (part.type === "text" && message.role === "assistant")
-              turns.push({ id: ref, role: "assistant", text: part.text })
+            if (part.type === "text" && message.role === "assistant") {
+              const following = e.messages[n + 1]
+              const prompt = following?.role === "user" && following.id ? byID.get(following.id) : undefined
+              const visible =
+                original?.type === "assistant" && !original.error && prompt?.type === "user" && prompt.text
+                  ? original.content?.filter((p) => p.type === "text")
+                  : undefined
+              const exact = visible?.length === 1 && visible[0]!.text === part.text
+              turns.push({
+                id: ref,
+                role: "assistant",
+                text: part.text,
+                ...(exact ? {} : { unverifiedDraft: true }),
+              })
+            }
             if (part.type === "tool-call")
               for (const projection of projections)
                 if (part.name === projection.spec.tool) projection.call(part.id, original, part.input)

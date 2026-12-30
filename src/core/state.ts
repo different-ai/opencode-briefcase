@@ -1,3 +1,4 @@
+import { validDraftLinks } from "./wording.js"
 import { createHash } from "node:crypto"
 
 export type Role = "user" | "assistant" | "tool" | "external" | "tail"
@@ -5,6 +6,8 @@ export interface Turn {
   /** Stable within the supplied history. Only genuine prompt text may use role user. */
   id: string
   role: Role
+  /** Set on a transformed or non-adjacent assistant reply. It cannot be selected verbatim. */
+  unverifiedDraft?: true
   text: string
 }
 const kinds = {
@@ -40,6 +43,8 @@ export interface Item {
   /** Present on a v2 file heading, for recognizing an identical reread. */
   readDigest?: string
   changedBy?: string
+  /** Exact draft excerpt requested by this user item. Always assistant text. */
+  requestedBy?: string
 }
 export type Presentation = "separate" | "concise" | "checked"
 export const isPresentation = (s: unknown): s is Presentation =>
@@ -117,7 +122,10 @@ export function validate(input: unknown): input is State {
       if (
         !Object.hasOwn(kinds, i.role) ||
         (s.version === 1 &&
-          (i.kind === "background" || i.kind === "directive" || i.readDigest !== undefined)) ||
+          (i.kind === "background" ||
+            i.kind === "directive" ||
+            i.readDigest !== undefined ||
+            i.requestedBy !== undefined)) ||
         !(kinds[i.role] as readonly string[]).includes(i.kind) ||
         typeof i.text !== "string" ||
         !i.text ||
@@ -139,11 +147,14 @@ export function validate(input: unknown): input is State {
         return false
       seen.add(i.id)
     }
-    return true
+    return validDraftLinks(s.items)
   } catch {
     return false
   }
 }
 export const validSource = (s: string) => typeof s === "string" && /^[a-zA-Z0-9._:-]{1,160}$/.test(s)
 export const protectedItem = (i: Item) =>
-  i.role === "tail" || i.role === "external" || (i.role === "user" && i.status === "active")
+  i.role === "tail" ||
+  i.role === "external" ||
+  i.requestedBy !== undefined ||
+  (i.role === "user" && i.status === "active")
