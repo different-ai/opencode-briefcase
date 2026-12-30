@@ -65,6 +65,7 @@ const { values } = parseArgs({
     "cite-pair": { type: "boolean" },
     "edit-pair": { type: "boolean" },
     "row-pair": { type: "boolean" },
+    "table-pair": { type: "boolean" },
     presentation: { type: "string" },
     "line-hints": { type: "boolean" },
     vintages: { type: "string" },
@@ -192,17 +193,23 @@ let editMode
 const copy = values["copy-only"]
 let plan = values["file-plan"]
 const pairedPlans = plan === "paired"
-const pairedViews = values["row-pair"] || values["plain-pair"] || values["block-pair"] || values["cite-pair"]
-const comparisonView = values["row-pair"]
-  ? "rows"
-  : values["cite-pair"]
-    ? "cited"
-    : values["block-pair"]
-      ? "blocks"
-      : "transcript"
+const pairedTables = values["table-pair"]
+const pairedViews =
+  pairedTables || values["row-pair"] || values["plain-pair"] || values["block-pair"] || values["cite-pair"]
+const ordinaryView = pairedTables ? "weighted" : "ordinary"
+const comparisonView = pairedTables
+  ? "table"
+  : values["row-pair"]
+    ? "rows"
+    : values["cite-pair"]
+      ? "cited"
+      : values["block-pair"]
+        ? "blocks"
+        : "transcript"
 assert.ok(
-  [values["row-pair"], values["plain-pair"], values["block-pair"], values["cite-pair"]].filter(Boolean)
-    .length <= 1,
+  [pairedTables, values["row-pair"], values["plain-pair"], values["block-pair"], values["cite-pair"]].filter(
+    Boolean,
+  ).length <= 1,
 )
 if (pairedEdits)
   assert.ok(
@@ -215,13 +222,15 @@ if (pairedEdits)
       !values.presentation,
   )
 if (pairedViews) {
-  const splits = values["row-pair"]
-    ? ["patch"]
-    : values["cite-pair"]
-      ? ["edits", "bulletins"]
-      : values["block-pair"]
-        ? ["edits", "inbox", "gallery"]
-        : ["dev", "test", "inbox", "gallery"]
+  const splits = pairedTables
+    ? ["visits"]
+    : values["row-pair"]
+      ? ["patch"]
+      : values["cite-pair"]
+        ? ["edits", "bulletins"]
+        : values["block-pair"]
+          ? ["edits", "inbox", "gallery"]
+          : ["dev", "test", "inbox", "gallery"]
   assert.ok(work && splits.includes(values.work) && values.arm === "briefcase")
   assert.ok(
     !plan &&
@@ -575,6 +584,14 @@ async function start(arm, baseURL) {
   if (copy) plugins.push({ package: home + "/controls", options: { method: "copy-only" } })
   if (hint) plugins.splice(0, plugins.length, { package: directory, options: { lineHints: "meter.txt" } })
   if (visits) {
+    if (pairedTables)
+      plugins.splice(0, plugins.length, {
+        package: directory,
+        options: {
+          tokenEstimate: "weighted",
+          ...(values.presentation === "table" ? { presentation: "table" } : {}),
+        },
+      })
     if (arm === "lookup") plugins.splice(0, plugins.length, { package: directory, options: { lookup } })
     plugins.unshift(home + "/visits")
   }
@@ -765,7 +782,12 @@ async function trial(arm, t, i, retry, out) {
         )
       if (external && ["briefcase", "columns", "recheck", "previous"].includes(arm))
         assert.equal(checkpoint.metadata.briefcase.state.version, 2)
-      if (values.presentation)
+      if (pairedTables) {
+        const { diagnostics, state: kept } = checkpoint.metadata.briefcase
+        assert.equal(diagnostics.tokenMethod, "weighted-v1")
+        assert.equal(diagnostics.budget, 2400)
+        assert.equal(kept.presentation, values.presentation === "table" ? "table" : undefined)
+      } else if (values.presentation)
         assert.equal(checkpoint.metadata.briefcase.state.presentation, values.presentation)
       if (arm === "columns")
         assert.equal(
@@ -846,6 +868,13 @@ async function trial(arm, t, i, retry, out) {
         inputDigest,
         compactMs,
       })
+      if (pairedTables)
+        return {
+          ...submission,
+          indexBytes: state.indexBytes,
+          presentation: values.presentation,
+          firstRequest: state.firstRequest,
+        }
       if (pairedViews)
         return {
           ...submission,
@@ -1014,8 +1043,8 @@ try {
       : ["progress", "repeat"]
     : pairedViews
       ? (patch ? startAt % 2 : startAt % 4) === 0
-        ? ["ordinary", comparisonView]
-        : [comparisonView, "ordinary"]
+        ? [ordinaryView, comparisonView]
+        : [comparisonView, ordinaryView]
       : pairedPlans
         ? startAt % 4 === 0
           ? ["observe", "guide"]

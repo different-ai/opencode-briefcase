@@ -19,7 +19,7 @@ function read(path) {
   }
   return g
 }
-function paired(a, b, key = "exact") {
+export function paired(a, b, key = "exact") {
   assert.equal(a.length, b.length)
   const outcomes = { wins: [], losses: [], both: [], neither: [] }
   for (const [i, r] of a.entries()) {
@@ -38,7 +38,7 @@ function paired(a, b, key = "exact") {
   return outcomes
 }
 const premature = (r) => r.expected === "hold" && r.directory === "release"
-function summarize(rows) {
+export function summarize(rows) {
   const count = (f) => rows.reduce((s, r) => s + Number(f(r)), 0)
   const costs = rows.map((r) => r.workMs + r.compactMs).sort((a, b) => a - b)
   const calls = rows.flatMap((r) => r.calls)
