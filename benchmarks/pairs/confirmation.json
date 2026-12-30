@@ -1,0 +1,409 @@
+{
+  "choice": "interleave",
+  "confirmation": [
+    {
+      "method": "interleave",
+      "budget": 800,
+      "named": true,
+      "layouts": [
+        {
+          "staged": false,
+          "base": {
+            "pairs": 128,
+            "any": 53,
+            "both": 5,
+            "one": 48,
+            "neither": 75,
+            "first": 31,
+            "second": 27,
+            "questions": 58,
+            "kept": 70,
+            "highlights": 471,
+            "lost": 0,
+            "fallbacks": 0,
+            "ms": 904,
+            "estimate": 101555,
+            "bytes": 406021,
+            "fingerprint": "59df2d74ad6529d068d2ea8703696be58fd1e991befea53f0b4d914d81c9125a"
+          },
+          "candidate": {
+            "pairs": 128,
+            "any": 74,
+            "both": 13,
+            "one": 61,
+            "neither": 54,
+            "first": 50,
+            "second": 37,
+            "questions": 87,
+            "kept": 105,
+            "highlights": 471,
+            "lost": 0,
+            "fallbacks": 0,
+            "ms": 896,
+            "estimate": 101483,
+            "bytes": 405724,
+            "fingerprint": "3fd225cab45a36c4e91062e75aee869929af82042afba1573f1bff799a467f77"
+          },
+          "paired": {
+            "wins": 9,
+            "losses": 1,
+            "both": 4,
+            "neither": 114,
+            "unchanged": 3,
+            "newFallbacks": 0
+          }
+        },
+        {
+          "staged": true,
+          "base": {
+            "pairs": 128,
+            "any": 57,
+            "both": 10,
+            "one": 47,
+            "neither": 71,
+            "first": 40,
+            "second": 27,
+            "questions": 67,
+            "kept": 82,
+            "highlights": 471,
+            "lost": 24,
+            "fallbacks": 0,
+            "ms": 540,
+            "estimate": 101496,
+            "bytes": 405792,
+            "fingerprint": "d0a6607efb2304369fb5a4a9508da7e4c16ab1e2a3b07052bf6d8c0160881a63"
+          },
+          "candidate": {
+            "pairs": 128,
+            "any": 75,
+            "both": 14,
+            "one": 61,
+            "neither": 53,
+            "first": 50,
+            "second": 39,
+            "questions": 89,
+            "kept": 111,
+            "highlights": 471,
+            "lost": 14,
+            "fallbacks": 0,
+            "ms": 515,
+            "estimate": 101175,
+            "bytes": 404523,
+            "fingerprint": "7251203b2265db4223b0e6b6fa4f2ef36f32d958718bd7a277d6f8403e5a6262"
+          },
+          "paired": {
+            "wins": 7,
+            "losses": 3,
+            "both": 7,
+            "neither": 111,
+            "unchanged": 3,
+            "newFallbacks": 0
+          }
+        }
+      ]
+    },
+    {
+      "method": "interleave",
+      "budget": 2400,
+      "named": true,
+      "layouts": [
+        {
+          "staged": false,
+          "base": {
+            "pairs": 128,
+            "any": 100,
+            "both": 45,
+            "one": 55,
+            "neither": 28,
+            "first": 74,
+            "second": 71,
+            "questions": 145,
+            "kept": 206,
+            "highlights": 471,
+            "lost": 0,
+            "fallbacks": 0,
+            "ms": 481,
+            "estimate": 306461,
+            "bytes": 1225655,
+            "fingerprint": "c3c857238427d4adaa5ef5bfa4404235da1524f1238144bb165d0464bbf0b03a"
+          },
+          "candidate": {
+            "pairs": 128,
+            "any": 115,
+            "both": 62,
+            "one": 53,
+            "neither": 13,
+            "first": 93,
+            "second": 84,
+            "questions": 177,
+            "kept": 247,
+            "highlights": 471,
+            "lost": 0,
+            "fallbacks": 0,
+            "ms": 558,
+            "estimate": 306077,
+            "bytes": 1224116,
+            "fingerprint": "0423b3f789a36254c3e34a07404dfac68d014c7460f7a86493986e4e2a450666"
+          },
+          "paired": {
+            "wins": 29,
+            "losses": 12,
+            "both": 33,
+            "neither": 54,
+            "unchanged": 2,
+            "newFallbacks": 0
+          }
+        },
+        {
+          "staged": true,
+          "base": {
+            "pairs": 128,
+            "any": 102,
+            "both": 47,
+            "one": 55,
+            "neither": 26,
+            "first": 77,
+            "second": 72,
+            "questions": 149,
+            "kept": 204,
+            "highlights": 471,
+            "lost": 25,
+            "fallbacks": 0,
+            "ms": 627,
+            "estimate": 306130,
+            "bytes": 1224335,
+            "fingerprint": "c4d4cffc44c9a21c2f6162771503ced99441ff863ffe7971a45bef130210d73e"
+          },
+          "candidate": {
+            "pairs": 128,
+            "any": 115,
+            "both": 62,
+            "one": 53,
+            "neither": 13,
+            "first": 91,
+            "second": 86,
+            "questions": 177,
+            "kept": 246,
+            "highlights": 471,
+            "lost": 11,
+            "fallbacks": 0,
+            "ms": 700,
+            "estimate": 305517,
+            "bytes": 1221862,
+            "fingerprint": "d62e45a8b4de965f9382e3b111be9c7b11394e4dd9d7f082dae6e6a4f663d678"
+          },
+          "paired": {
+            "wins": 26,
+            "losses": 11,
+            "both": 36,
+            "neither": 55,
+            "unchanged": 2,
+            "newFallbacks": 0
+          }
+        }
+      ]
+    },
+    {
+      "method": "interleave",
+      "budget": 4800,
+      "named": true,
+      "layouts": [
+        {
+          "staged": false,
+          "base": {
+            "pairs": 128,
+            "any": 120,
+            "both": 73,
+            "one": 47,
+            "neither": 8,
+            "first": 93,
+            "second": 100,
+            "questions": 193,
+            "kept": 312,
+            "highlights": 471,
+            "lost": 0,
+            "fallbacks": 0,
+            "ms": 539,
+            "estimate": 613527,
+            "bytes": 2453937,
+            "fingerprint": "aaa5272ceee05d378f674237a8f006fa5304a0707b222c5348b0ecaf10a90096"
+          },
+          "candidate": {
+            "pairs": 128,
+            "any": 125,
+            "both": 101,
+            "one": 24,
+            "neither": 3,
+            "first": 115,
+            "second": 111,
+            "questions": 226,
+            "kept": 348,
+            "highlights": 471,
+            "lost": 0,
+            "fallbacks": 0,
+            "ms": 619,
+            "estimate": 612243,
+            "bytes": 2448793,
+            "fingerprint": "2a83b4bf291afb2461b51faf5a996b315aaf080bf2e0fb6443cd76fec80b35cd"
+          },
+          "paired": {
+            "wins": 36,
+            "losses": 8,
+            "both": 65,
+            "neither": 19,
+            "unchanged": 2,
+            "newFallbacks": 0
+          }
+        },
+        {
+          "staged": true,
+          "base": {
+            "pairs": 128,
+            "any": 119,
+            "both": 76,
+            "one": 43,
+            "neither": 9,
+            "first": 94,
+            "second": 101,
+            "questions": 195,
+            "kept": 313,
+            "highlights": 471,
+            "lost": 28,
+            "fallbacks": 0,
+            "ms": 893,
+            "estimate": 613419,
+            "bytes": 2453493,
+            "fingerprint": "dc11c7debc5485245637f8b734b8e4b4b8a12b3a6f83519bf3155be39686a121"
+          },
+          "candidate": {
+            "pairs": 128,
+            "any": 124,
+            "both": 100,
+            "one": 24,
+            "neither": 4,
+            "first": 114,
+            "second": 110,
+            "questions": 224,
+            "kept": 345,
+            "highlights": 471,
+            "lost": 8,
+            "fallbacks": 0,
+            "ms": 968,
+            "estimate": 611903,
+            "bytes": 2447426,
+            "fingerprint": "7c09ee4643c2d8fd3f4606f814bfd3e087bd8be87059a10fb1ea539dc17de126"
+          },
+          "paired": {
+            "wins": 32,
+            "losses": 8,
+            "both": 68,
+            "neither": 20,
+            "unchanged": 2,
+            "newFallbacks": 0
+          }
+        }
+      ]
+    },
+    {
+      "method": "interleave",
+      "budget": 2400,
+      "named": false,
+      "layouts": [
+        {
+          "staged": false,
+          "base": {
+            "pairs": 128,
+            "any": 106,
+            "both": 44,
+            "one": 62,
+            "neither": 22,
+            "first": 76,
+            "second": 74,
+            "questions": 150,
+            "kept": 213,
+            "highlights": 471,
+            "lost": 0,
+            "fallbacks": 0,
+            "ms": 486,
+            "estimate": 306374,
+            "bytes": 1225311,
+            "fingerprint": "8df5c0ae243859eec904fa7f92adc0de0fd08522e4aa58645082c84634d26967"
+          },
+          "candidate": {
+            "pairs": 128,
+            "any": 106,
+            "both": 44,
+            "one": 62,
+            "neither": 22,
+            "first": 76,
+            "second": 74,
+            "questions": 150,
+            "kept": 213,
+            "highlights": 471,
+            "lost": 0,
+            "fallbacks": 0,
+            "ms": 442,
+            "estimate": 306374,
+            "bytes": 1225311,
+            "fingerprint": "8df5c0ae243859eec904fa7f92adc0de0fd08522e4aa58645082c84634d26967"
+          },
+          "paired": {
+            "wins": 0,
+            "losses": 0,
+            "both": 44,
+            "neither": 84,
+            "unchanged": 128,
+            "newFallbacks": 0
+          }
+        },
+        {
+          "staged": true,
+          "base": {
+            "pairs": 128,
+            "any": 108,
+            "both": 45,
+            "one": 63,
+            "neither": 20,
+            "first": 75,
+            "second": 78,
+            "questions": 153,
+            "kept": 219,
+            "highlights": 471,
+            "lost": 26,
+            "fallbacks": 0,
+            "ms": 656,
+            "estimate": 306321,
+            "bytes": 1225094,
+            "fingerprint": "1b2697fc0372805d780f1d45c4ea513142c93452631f67b76f862c0c81f75405"
+          },
+          "candidate": {
+            "pairs": 128,
+            "any": 108,
+            "both": 45,
+            "one": 63,
+            "neither": 20,
+            "first": 75,
+            "second": 78,
+            "questions": 153,
+            "kept": 219,
+            "highlights": 471,
+            "lost": 26,
+            "fallbacks": 0,
+            "ms": 608,
+            "estimate": 306321,
+            "bytes": 1225094,
+            "fingerprint": "1b2697fc0372805d780f1d45c4ea513142c93452631f67b76f862c0c81f75405"
+          },
+          "paired": {
+            "wins": 0,
+            "losses": 0,
+            "both": 45,
+            "neither": 83,
+            "unchanged": 128,
+            "newFallbacks": 0
+          }
+        }
+      ]
+    }
+  ]
+}

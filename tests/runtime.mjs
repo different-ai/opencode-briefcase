@@ -574,6 +574,30 @@ try {
     "the continuation sees the source, amount and hold",
     ["AG-72", "71,305 units", "Do not release this proof."].every((text) => lastRequest().includes(text)),
   )
+  await create()
+  const inquiry = await import("./paired-files.mjs")
+  for (const { path, question, lines } of inquiry.entries) {
+    writeFileSync(home + "/" + path, lines.join("\n"))
+    const read = await invoke(question, "read", { path })
+    assert.ok(read.includes(lines.at(-1)))
+  }
+  const joint = checkpoint(await send("compact"))
+  const sources = joint?.metadata?.briefcase?.state.items
+  check(
+    "two file questions keep the evidence tied to both original reads",
+    inquiry.expected.every((line, n) => {
+      const source = sources?.find((i) => i.role === "tool" && i.text.endsWith(line))?.source
+      return (
+        source &&
+        sources.some(
+          (i) =>
+            i.source === source &&
+            i.readDigest &&
+            i.text.startsWith("Read file " + inquiry.entries[n].path + ","),
+        )
+      )
+    }),
+  )
   await start(460, home, undefined, "ledger.txt")
   await create()
   const roster = [

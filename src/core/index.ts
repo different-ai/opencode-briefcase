@@ -5,6 +5,7 @@ import { sampleLists } from "./lists.js"
 import { pairedCell } from "./columns.js"
 import { render, format, Layout } from "./render.js"
 import { Focus, readPath } from "./evidence.js"
+import { scoreQuestions, alternate } from "./questions.js"
 export { render }
 import { extract, reconcile, replacement } from "./extract.js"
 import {
@@ -105,7 +106,8 @@ function rank(items: Item[], focus: Focus, options: Options) {
   }
   const candidates = items.filter((i) => !protectedItem(i))
   const scores = focus.scores(candidates)
-  return candidates
+  const paths = scoreQuestions(items, headings, candidates, scores)
+  const ranked = candidates
     .map((i, n) => {
       const header = i.role === "tool" ? headings.get(i.source) : undefined
       const compare = !!header && comparisons.has(i.source)
@@ -139,6 +141,7 @@ function rank(items: Item[], focus: Focus, options: Options) {
       }
     })
     .sort((a, b) => Number(b.named) - Number(a.named) || b.weight - a.weight)
+  return alternate(ranked, paths)
 }
 export function compact(turns: readonly Turn[], options: Options = {}): Result {
   const start = performance.now()
