@@ -46,3 +46,5 @@ node benchmarks/precedents/score.mjs "$OLD/dist/core/index.js" dist/core/index.j
 ```
 
 Use the original download bytes, renaming the extension to `.zip` locally for this example. Do not repackage them. Timing varies. Compare task digests, complete counts, preserved inputs, failures and totals. The [runtime test](../../tests/runtime.mjs) also opens an actual TSV file with two distant inputs through the standard OpenCode read tool, compacts it, continues and verifies both source rows and the hold on a second compaction. That check uses a scripted local provider.
+
+The [next four workbooks](guards.md) test the narrower correction for blank and error checks. The [editorial test](../tracing/design.md) uses a new data release and asks for a finished note.
