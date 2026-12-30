@@ -49,3 +49,10 @@ test("a park comparison rejects an incomplete handoff before summarizing any cos
   assert.equal(typeof letterDesk, "function")
   assert.throws(() => letterDesk([], "qwen"))
 })
+
+test("compare the built engine against saved checkpoint text without changing grades", () => {
+  const study = audit("work", ["qwen"], true)
+  assert.deepEqual(study.replay, { n: 72, matched: 72, changed: [] })
+  assert.match(explain(study), /72\/72/)
+  assert.equal(study.measured.briefcase.complete, 2)
+})

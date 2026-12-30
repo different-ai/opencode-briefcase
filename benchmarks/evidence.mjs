@@ -7,6 +7,7 @@ import { verify, matchModels } from "./work/results.mjs"
 import { load, arms } from "./work/protocol.mjs"
 import { verify as verifyFiles } from "./patch/score.mjs"
 import { verify as verifyLetters } from "./letters/score.mjs"
+import { compareBuild } from "./replay.mjs"
 import { checkRun } from "./pressure/score.mjs"
 
 const studies = {
@@ -118,11 +119,12 @@ export function letterDesk(records, w) {
     }),
   )
 }
-export function audit(key, writers = ["qwen", "granite"]) {
+export function audit(key, writers = ["qwen", "granite"], compare = false) {
   assert.ok(Object.hasOwn(studies, key), "Unknown experiment " + key)
   const [path, split, suffix, n, revision] = studies[key]
   assert.ok(writers.length === new Set(writers).size && writers.length > 0)
   const openings = []
+  const drafts = []
   const runs = writers.map((w) => {
     assert.ok(["qwen", "granite", "nine"].includes(w))
     const file = new URL("./" + path + "/" + w + suffix + ".jsonl", import.meta.url)
@@ -130,6 +132,7 @@ export function audit(key, writers = ["qwen", "granite"]) {
     if (key === "letters") {
       const desk = letterDesk(records, w)
       openings.push(...records.map((r) => r.first.call))
+      drafts.push(records.map((r) => r.first.text))
       return desk
     }
     for (const r of records) {
@@ -170,6 +173,14 @@ export function audit(key, writers = ["qwen", "granite"]) {
     version: runs[0].full[0].version,
     n,
     writers,
+    ...(compare
+      ? {
+          replay: compareBuild(
+            split,
+            runs.map((r, i) => ({ writer: writers[i], rows: r.briefcase, openings: drafts[i] })),
+          ),
+        }
+      : {}),
     ...(openings.length
       ? {
           sharedOpenings: {
@@ -185,7 +196,7 @@ export function audit(key, writers = ["qwen", "granite"]) {
     measured: panel(byArm((k) => runs.flatMap((x) => x[k]))),
   }
 }
-export function explain({ key, writers, version, revision, n, measured }) {
+export function explain({ key, writers, version, revision, n, measured, replay }) {
   const desc = key === "patch" ? "exact file" : "complete handoff"
   const fmt = (xs) => xs.join(" | ")
   const columns = [
@@ -209,6 +220,7 @@ export function explain({ key, writers, version, revision, n, measured }) {
       version +
       ", " +
       revision.slice(0, 7),
+    ...(replay ? ["Built core reproduced " + replay.matched + "/" + replay.n + " checkpoint texts"] : []),
     fmt(columns),
     fmt([
       ...arms.map((a) => measured[a].complete + "/" + b.n),
@@ -224,8 +236,11 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const keys = args.filter((s) => !s.startsWith("--"))
   const ids = keys.length ? keys : ["work"]
   assert.equal(new Set(ids).size, ids.length)
-  for (const f of args.filter((s) => s.startsWith("--"))) assert.ok(["--large", "--json"].includes(f))
-  const studiesRun = ids.map((k) => audit(k, args.includes("--large") ? ["nine"] : undefined))
+  for (const f of args.filter((s) => s.startsWith("--")))
+    assert.ok(["--large", "--json", "--compare-build"].includes(f))
+  const studiesRun = ids.map((k) =>
+    audit(k, args.includes("--large") ? ["nine"] : undefined, args.includes("--compare-build")),
+  )
   console.log(
     args.includes("--json") ? JSON.stringify(studiesRun, null, 2) : studiesRun.map(explain).join("\n\n"),
   )

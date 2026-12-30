@@ -10,15 +10,18 @@ From a checkout with Node 22.12+ or 24+, install and build once. The audit itsel
 npm ci --ignore-scripts
 npm run build
 npm run evidence
-npm run --silent evidence -- work --json > evidence.json
+npm run --silent evidence -- work --json --compare-build > evidence.json
 ```
+
+The optional `--compare-build` [replay](replay.mjs) feeds the public turns back through your built core and compares the displayed checkpoint text to the digests from the default Briefcase arm. A mismatch identifies the writer, assignment and checkpoint in JSON. Matching text can help you judge the relevance of an earlier study to a new build. It says nothing about an untested session hook, a model's response to the same input, unseen cases or a different runtime. Rebuild first when you change code.
 
 The [scorer](evidence.mjs) reads each submission, recomputes its rubric from the saved text and checks assignment IDs, source fingerprints, runtime, plugin revision, writer names, model build and the matching history boundaries. JSON includes case IDs for each pair outcome and missed reference success. To reproduce model generation, follow the instructions for each study with the frozen code. A digest can detect an inconsistent record. It cannot authenticate an experiment on its own.
 
 | Study | Assignments per writer | Main test | OpenCode | Frozen code | Status |
 | --- | ---: | --- | --- | --- | --- |
 | [work](work/design.md) | 24 | Investor updates, editing, research, workbooks, email, plans | 2.6.7 | 7d4ec64 | Two writers and a separate 9B run |
-| [edit](edit/design.md) | 12 | Revise specific lines, preserve approved copy | 2.7.0 | 5c136c8 | Planned |
+| [edit](edit/design.md) | 12 | Revise specific lines, preserve approved copy | 2.7.0 | 5c136c8 | [First writer](edit/prefixes.md) |
+| [spot](prices/spot-design.md) | 12 | Recover a reporting week from a clipped historical price | 2.7.0 | 1660765 | [Source evidence](prices/README.md) |
 | [patch](patch/design.md) | 8 | Make two exact edits to an existing file using real tools | 2.7.0 | 35c71a4 | Planned |
 | [inbox](inbox/design.md) | 8 | Separate sender requests from user instructions | 2.7.0 | 65374ed | Planned |
 | [visits](visits/design.md) | 18 | Find and interpret a museum attendance record | 2.7.0 | 096b5f2 | Planned |
