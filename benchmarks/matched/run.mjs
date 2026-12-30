@@ -30,6 +30,7 @@ import * as ruleProtocol from "../rules/protocol.mjs"
 import * as patchTasks from "../patch/tasks.mjs"
 import * as patchSession from "../patch/session.mjs"
 import * as workProtocol from "../work/protocol.mjs"
+import { selectionDigest, firstDigest } from "../plain/audit.mjs"
 import * as letterSession from "../letters/session.mjs"
 import * as automatic from "../pressure/session.mjs"
 import * as blocked from "../work/blocked.mjs"
@@ -58,6 +59,7 @@ const { values } = parseArgs({
     order: { type: "string" },
     "copy-only": { type: "boolean" },
     "file-plan": { type: "string" },
+    "plain-pair": { type: "boolean" },
     presentation: { type: "string" },
     "line-hints": { type: "boolean" },
     vintages: { type: "string" },
@@ -174,6 +176,21 @@ const batch = chosen.slice(startAt, stopAt)
 const copy = values["copy-only"]
 let plan = values["file-plan"]
 const pairedPlans = plan === "paired"
+const pairedViews = values["plain-pair"]
+if (pairedViews) {
+  assert.ok(work && ["dev", "test", "inbox", "gallery"].includes(values.work) && values.arm === "briefcase")
+  assert.ok(
+    !plan &&
+      !copy &&
+      !values.order &&
+      !values.notice &&
+      !values.presentation &&
+      !replay &&
+      !rejected &&
+      !hint &&
+      target === undefined,
+  )
+}
 if (plan !== undefined) {
   assert.ok(pairedPlans || ["observe", "guide"].includes(plan))
   assert.ok(work && ["test", "inbox", "edits"].includes(values.work) && values.arm === "briefcase")
@@ -287,6 +304,8 @@ async function generate(body) {
   if (state.probe) payload.messages = expose(payload.messages, state.probe.before, state.probe.after)
   if (summary && work) payload.max_tokens = workSession.limits.output
   if (summary && body.tools?.length) payload.tools = body.tools
+  if (pairedViews && phase === "compose" && !state.firstRequest)
+    state.firstRequest = firstDigest(payload, state.accepted)
   if (plan && phase === "compose" && !state.firstRequest) {
     const other = payload.messages.filter((m) => m.role !== "system")
     const system = payload.messages
@@ -737,6 +756,7 @@ async function trial(arm, t, i, retry, out) {
       tailDigest: digest(recent),
       tailSize: recent.length,
       summary: checkpoint.summary,
+      ...(pairedViews ? { selectionDigest: selectionDigest(checkpoint.metadata.briefcase.state.items) } : {}),
       ...(letters ? { linked: checkpoint.metadata?.briefcase?.diagnostics?.linkedLines ?? 0 } : {}),
       calls: calls.length - before,
     })
@@ -764,6 +784,7 @@ async function trial(arm, t, i, retry, out) {
     if (work) {
       if (values.order) state.probe = exposure(t, checkpoints, values.order)
       if (values.notice) state.probe = probe(t, checkpoints, values.notice, model.id)
+      if (pairedViews) state.accepted = last.summary
       if (plan) state.batches = []
       state.retry = !!retry
       const submission = await workSession.deliver({
@@ -777,6 +798,14 @@ async function trial(arm, t, i, retry, out) {
         inputDigest,
         compactMs,
       })
+      if (pairedViews)
+        return {
+          ...submission,
+          diagnostic: "plain-" + (values.presentation ?? "ordinary"),
+          presentation: values.presentation,
+          exposedDigest: digest(last.summary),
+          firstRequest: state.firstRequest,
+        }
       if (plan)
         return {
           ...submission,
@@ -931,11 +960,20 @@ try {
       },
       api,
     })
-  const conditions = pairedPlans ? (startAt % 4 === 0 ? ["observe", "guide"] : ["guide", "observe"]) : [plan]
+  const conditions = pairedViews
+    ? startAt % 4 === 0
+      ? ["ordinary", "transcript"]
+      : ["transcript", "ordinary"]
+    : pairedPlans
+      ? startAt % 4 === 0
+        ? ["observe", "guide"]
+        : ["guide", "observe"]
+      : [plan]
   for (const { arm, mode } of methods.flatMap((arm) => conditions.map((mode) => ({ arm, mode })))) {
-    plan = mode
-    const folder = pairedPlans ? join(out, mode) : out
-    if (pairedPlans) mkdirSync(folder, { recursive: true, mode: 0o700 })
+    if (pairedViews) values.presentation = mode === "ordinary" ? undefined : mode
+    else plan = mode
+    const folder = pairedPlans || pairedViews ? join(out, mode) : out
+    if (pairedPlans || pairedViews) mkdirSync(folder, { recursive: true, mode: 0o700 })
     const todo = batch.flatMap((t, offset) => {
       const dest = join(folder, t.id + "-" + arm + ".json")
       if (existsSync(dest)) return []

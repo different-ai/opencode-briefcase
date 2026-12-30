@@ -51,9 +51,9 @@ export interface Item {
   /** Only an immediately adjacent user refusal can retire this option. */
   awaitingDecision?: true
 }
-export type Presentation = "separate" | "concise" | "checked"
+export type Presentation = "separate" | "concise" | "checked" | "transcript"
 export const isPresentation = (s: unknown): s is Presentation =>
-  s === "separate" || s === "concise" || s === "checked"
+  s === "separate" || s === "concise" || s === "checked" || s === "transcript"
 export interface State {
   version: 1 | 2
   coverage: string
@@ -111,7 +111,11 @@ export function validate(input: unknown): input is State {
       (s.version !== 1 && s.version !== 2) ||
       (s.compareCells !== undefined && (s.version !== 2 || s.compareCells !== true)) ||
       (s.grouped !== undefined && (s.version !== 2 || s.grouped !== true)) ||
-      (s.presentation !== undefined && (s.version !== 2 || s.grouped || !isPresentation(s.presentation))) ||
+      (s.presentation !== undefined &&
+        (s.version !== 2 ||
+          s.grouped ||
+          (s.compareCells && s.presentation === "transcript") ||
+          !isPresentation(s.presentation))) ||
       !Array.isArray(s.items) ||
       s.items.length > 512 ||
       !/^\w{64}$/.test(s.coverage)

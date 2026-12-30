@@ -1,3 +1,4 @@
+import { transcript } from "./transcript.js"
 import { units } from "./budget.js"
 import { arithmetic } from "./arithmetic.js"
 import { plan } from "./presentation.js"
@@ -154,6 +155,7 @@ export function format(state: State): {
 } {
   if (!validate(state)) throw new Error("Unsupported or damaged Briefcase checkpoint")
   if (state.version === 1) return { summary: legacy(state.items) }
+  if (state.presentation === "transcript") return { summary: transcript(state.items) }
   const display = state.presentation ? plan(state) : undefined
   const groups = new Map<Section, string[]>()
   const ids = new Map<string, string>()
