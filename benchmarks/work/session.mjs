@@ -1,3 +1,4 @@
+import { observeBatch } from "./attempts.mjs"
 import { revise } from "../letters/session.mjs"
 import assert from "node:assert/strict"
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs"
@@ -63,6 +64,7 @@ export function options(state, body, payload, home) {
 export function action(state, reply) {
   if (!reply.tools?.length) return { role: "assistant", content: reply.text ?? "" }
   assert.equal(state.phase, "compose")
+  if (state.batches) state.batches.push(observeBatch(state.reader, reply.tools))
   return state.reader.admit(reply.tools) ?? { role: "assistant", content: "No document was submitted." }
 }
 const visible = (msg) =>

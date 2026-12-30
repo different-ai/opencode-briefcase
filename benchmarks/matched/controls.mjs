@@ -10,15 +10,25 @@ export const openFiles = extra.replace(
 )
 export const copyOnly =
   "When asked for finished copy alone, write directly to its reader. Start at the first line of the deliverable and stop at the last."
+export const readPlan =
+  "Before opening files, check which facts still need a source. Count every read separately against any user limit, even when requesting several together. Stay within that limit. If evidence is missing, say what is unknown."
 export const recheck =
   "This checkpoint may omit evidence. If a source choice changed or a needed value is missing, consult the authorized original before using it. Match any action to the latest approval."
 export default {
   id: "matched-controls",
   async setup(ctx) {
-    if (ctx.options.method === "recheck" || ctx.options.method === "copy-only") {
+    if (["recheck", "copy-only", "read-plan"].includes(ctx.options.method)) {
       await ctx.session.hook("context", (e) => {
         if (e.messages[0]?.metadata?.briefcase)
-          e.system.push({ type: "text", text: ctx.options.method === "copy-only" ? copyOnly : recheck })
+          e.system.push({
+            type: "text",
+            text:
+              ctx.options.method === "read-plan"
+                ? readPlan
+                : ctx.options.method === "copy-only"
+                  ? copyOnly
+                  : recheck,
+          })
       })
       return
     }

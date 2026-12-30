@@ -37,7 +37,7 @@ import * as workSession from "../work/session.mjs"
 import { lookup } from "../visits/assignments.mjs"
 import { exposure, orders } from "../order/format.mjs"
 import { expose, probe } from "../work/notice.mjs"
-import { extra, openFiles, recheck, assignment, copyOnly } from "./controls.mjs"
+import { extra, openFiles, recheck, assignment, copyOnly, readPlan } from "./controls.mjs"
 const { values } = parseArgs({
   options: {
     binary: { type: "string" },
@@ -57,6 +57,7 @@ const { values } = parseArgs({
     notice: { type: "string" },
     order: { type: "string" },
     "copy-only": { type: "boolean" },
+    "file-plan": { type: "string" },
     presentation: { type: "string" },
     "line-hints": { type: "boolean" },
     vintages: { type: "string" },
@@ -171,6 +172,12 @@ assert.ok(
 )
 const batch = chosen.slice(startAt, stopAt)
 const copy = values["copy-only"]
+const plan = values["file-plan"]
+if (plan !== undefined) {
+  assert.ok(["observe", "guide"].includes(plan))
+  assert.ok(work && ["test", "inbox", "edits"].includes(values.work) && values.arm === "briefcase")
+  assert.ok(!copy && !values.order && !values.notice && !values.presentation && !replay && !rejected && !hint)
+}
 if (copy) {
   assert.ok(work && ["dev", "edits", "inbox"].includes(values.work) && values.arm === "briefcase")
   assert.ok(
@@ -212,6 +219,10 @@ async function generate(body) {
   const summary = phase === "compact"
   const text = JSON.stringify(body.messages)
   if (work) workSession.assertPhase(request, state, phase, text)
+  if (plan && !summary) {
+    const instructions = body.messages.filter((m) => m.role === "system")
+    assert.equal(JSON.stringify(instructions).split(readPlan).length, plan === "guide" ? 2 : 1)
+  }
   if (copy) {
     const instructions = body.messages.filter((m) => m.role === "system")
     assert.ok(phase === "compose" || phase === "route")
@@ -480,6 +491,7 @@ async function start(arm, baseURL) {
               : arm === "recheck"
                 ? [directory, { package: home + "/controls", options: { method: arm } }]
                 : [{ package: home + "/controls", options: { method: arm, filing, work } }]
+  if (plan === "guide") plugins.push({ package: home + "/controls", options: { method: "read-plan" } })
   if (copy) plugins.push({ package: home + "/controls", options: { method: "copy-only" } })
   if (hint) plugins.splice(0, plugins.length, { package: directory, options: { lineHints: "meter.txt" } })
   if (visits) {
@@ -738,6 +750,7 @@ async function trial(arm, t, i, retry) {
     if (work) {
       if (values.order) state.probe = exposure(t, checkpoints, values.order)
       if (values.notice) state.probe = probe(t, checkpoints, values.notice, model.id)
+      if (plan) state.batches = []
       state.retry = !!retry
       const submission = await workSession.deliver({
         step,
@@ -750,6 +763,13 @@ async function trial(arm, t, i, retry) {
         inputDigest,
         compactMs,
       })
+      if (plan)
+        return {
+          ...submission,
+          diagnostic: "reads-" + plan,
+          exposedDigest: digest(plan === "guide" ? readPlan : ""),
+          batches: state.batches,
+        }
       if (copy) return { ...submission, diagnostic: "copy-only", exposedDigest: digest(copyOnly) }
       if (retry) return { ...submission, diagnostic: "after-block" }
       if (state.probe)
