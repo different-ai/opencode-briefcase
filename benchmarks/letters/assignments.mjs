@@ -128,7 +128,7 @@ const rows = [
     "A ledger for the snow season",
   ],
 ]
-const get = (code, month, year) => {
+export const get = (code, month, year) => {
   const found = lines.filter((r) => r.unit === code && r.year === year && r.month === month)
   assert.equal(found.length, 1)
   return found[0]

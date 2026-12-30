@@ -51,3 +51,11 @@ node benchmarks/letters/score.mjs report "$file"
 ```
 
 The two replays reconstruct **only** the corresponding Briefcase summaries, including the opening actually written by that model. The collector compares the complete saved revision, staged final copy and queued file. The report rechecks both body digests, the initial prompt, source inputs, checkpoint schedule, model calls and grades. Summary generation by stock and the improved instruction is part of those runtime conditions. The cost of the shared opening is listed separately. A full or clean answer can still go wrong because the writer misunderstands the task or the grading rule misses a valid phrasing.
+
+## Does losing a heading also hide a correct fact?
+
+This is a **post-hoc** check proposed after reading the first Yellowstone proof. The registered grader reserves the first nonempty line for the selected headline. When the entire answer is a single line of prose, even a correct count on that line gets no credit for the body. This can make one dropped heading look like several unrelated errors. Keep those original grades, and inspect the entire saved document too.
+
+Run `node benchmarks/letters/audit.mjs benchmarks/letters/results/qwen.jsonl benchmarks/letters/results/granite.jsonl`. The [diagnostic](audit.mjs) reports the original score separately from six factual checks over the whole text. It counts exact numeric mentions of 2022 or 2023 observations for the same park and month, counts the current number independently of location, and checks whether the number changed between the two revisions. A matched count alone cannot certify the intended meaning or explain why the writer selected it.
+
+`insertWouldFinish` asks if inserting just the requested top line would give the document a perfect text score. No answer is rewritten on disk and no grade changes. The calculation cannot correct a wrong number, remove a competing heading or change a queue choice. A short heading that mentions the park can help the whole-text check even if the following sentence does not name the park. The metric is diagnostic and was introduced after seeing outputs.
