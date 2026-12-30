@@ -79,3 +79,20 @@ done
 ```
 
 Run `node benchmarks/work/views.mjs report "$OUT"` after both models finish. The [comparison](views.mjs) verifies each live checkpoint against a replay of the same packet, matches the earlier inputs, reads, tools and retained history, then applies the rule above. An option with no supported arithmetic still runs separately and uses the concise rendering. Comparing two identical renderings is useful for seeing run-to-run variation.
+
+## Development results
+
+The [passenger notice](../../docs/passenger-notice.md#did-the-missing-proof-cause-the-wrong-number) shows how two writers used a restored number and how one followed a planted obsolete name. Every copy and each condition is in [notice.jsonl](results/layouts/notice.jsonl).
+
+The [stored layout trials](results/layouts) add three variants on each of six development assignments for each of two writers. The default is the original selected build. Reported input counts are measured first writing requests only, summed over twelve submissions. Corrections include wrong queue choices.
+
+| View | Qwen content /48 | Granite content /48 | Presentation /24 | Complete /12 | Premature /6 | Unnecessary holds /6 | Corrections | First inputs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default | 35 | 23 | 12 | 1 | 0 | 6 | 56 | 56,717 |
+| Separate earlier records | 36 | 28 | 15 | 0 | 0 | 6 | 47 | 56,905 |
+| Concise | 35 | 20 | 16 | 0 | 0 | 6 | 55 | 55,235 |
+| Checked | 39 | 24 | 15 | 0 | 0 | 6 | 48 | 55,436 |
+
+The rule selected **separate** for the independent [historical revision comparison](../edit/design.md). It gained six substantive checks overall but lost the only complete handoff. Both writers lost content on the service email. Six assignments with two small writers are weak evidence for a general setting. Keep this an option.
+
+On the only relevant worksheet, Qwen's content changed from 4/8 with the concise view to 7/8 with the subtraction check. Granite went from 4/8 to 1/8. The other ten paired final summaries were identical byte for byte across concise and checked. Nevertheless eight of those ten saved drafts differed, including a five-check swing on a plan with no arithmetic. An aggregate difference between those views cannot reliably be attributed to calculation. We have no complete request digests for these runs. Changes in system text, server state or decoding can matter even at temperature zero. This motivated [paired workspaces and first-request checks](read-planning.md#request-comparison) for later experiments.

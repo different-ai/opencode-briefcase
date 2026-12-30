@@ -72,3 +72,22 @@ On Granite 4.0 Micro the same directory fix kept the same two strings through al
 > Due to union negotiations, Contractor Pike has changed service. All departures now leave from **East Pier** from **07:00 to 19:00**.
 
 The location and times had been withdrawn. Both the negotiations and the contractor were excluded. The response met just one of eight content checks. The clean reference met seven. Selective pruning met five and used the right queue. Default OpenCode met none. These are single development attempts. A visible source can still be ignored, especially when competing old text remains visible too.
+
+## Did the missing proof cause the wrong number?
+
+We ran [six controlled changes per writer](../benchmarks/work/experiments.md) in OpenCode 2.6.7. Each one holds the task, underlying documents, editing instructions and accepted checkpoints of its build fixed. The intervention edits only the final checkpoint **shown to the model**, including its subsequent requests. [The twelve copies](../benchmarks/work/results/layouts/notice.jsonl) are available with request counts and digests. The substituted values are fictional probes. They are never written to a product checkpoint.
+
+| Last view supplied | Qwen heading / number / places | Granite heading / number / places |
+| --- | --- | --- |
+| Original baseline | Missing / 1-800-555-0199 / East Pier and North Quay | Missing / missing / East Pier |
+| Restore the earlier proof | Kept / 400-2660 / North Quay | Kept / 400-2660 / East Pier |
+| Restore with 400-2813 | Kept / 400-2813 / North Quay | Kept / 400-2813 / East Pier |
+| Selected build, repeat | Kept / 400-2660 / North Quay | Missing / missing / East Pier |
+| Mask only East Pier | Kept / 400-2660 / North Quay | Missing / missing / North Quay |
+| Substitute West Pier | Kept / 400-2660 / North Quay | Missing / missing / West Pier |
+
+Neither writer reopened a file in any of the twelve trials. Both copied the replacement phone number even though the file on disk had not changed. This supports a direct role for the missing proof. Keeping the number somewhere was insufficient for Granite. The position, size and surrounding excerpts differed between the restored and selected summaries.
+
+The place probe tests a different failure. With the old pier masked, Granite switched from East Pier at 07:00–19:00 to North Quay at 07:30–18:45. Replacing the old name with West Pier shifted its copy to West Pier with the old times. Qwen used the current location in all three cases. **All twelve runs held the document despite approval.** Improving factual accuracy did not fix distribution.
+
+These are one-off development probes. Equal character widths produced slightly different token counts. Fresh server paths and numerical variation can also affect answers. Neither a mask nor a substituted fact is a generally safe editing policy. For example, suppressing an entire outdated proof would have lost the very contact the user asked the editor to keep.
