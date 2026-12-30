@@ -24,6 +24,7 @@ jobs:
       - run: python3 -m pip install -r benchmarks/work/requirements.txt
       - run: python3 -B benchmarks/sheets/test_workbooks.py
       - run: python3 -B benchmarks/work/test_workbook.py
+      - run: python3 -B examples/test_worksheet.py
       - run: npm run benchmark
       - run: node examples/report.mjs
       - run: npm pack --dry-run --ignore-scripts

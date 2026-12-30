@@ -82,6 +82,10 @@ A source returned as one long line of prose can have useful evidence anywhere in
 
 This is a narrow fix for plain text from connectors. Structured arrays, payloads beginning with JSON-like delimiters or markup, tab-separated data, multi-line reads and long unbroken strings skip this step. The recognizer requires a space after punctuation. It does not parse a PDF or recover a part of the text never supplied by the tool. See [how passage coverage is measured](../benchmarks/prose/design.md).
 
+## Named worksheet cells
+
+For [a formula in a named address export](worksheet.md), the initial page sample and the budget selection can prioritize a target and its direct inputs. The [parser](../src/core/precedents.ts) looks only at quoted lines in one tool observation with a recognized header, short expression and bounded direct references. A filename in the same instruction takes precedence over a different document mentioned during an interruption. Missing, duplicated or ambiguous references stop the bonus. Historical reads can still be selected. No formula is evaluated and the original text remains untrusted.
+
 ## Selecting evidence
 
 - **Deduplication.** For a recognized OpenCode read, attach a digest of the visible result to its heading. Collapse identical consecutive versions of the same path and line range. Looking at another page does not invalidate this range. Keep changes and a return to an earlier version. Reprocess a repeated read from a previous checkpoint so that a new question can recover a previously omitted row. Equal values from two named files keep their own attribution. Unstructured tools can lose independent corroboration when identical excerpts collapse.

@@ -96,6 +96,8 @@ flowchart LR
 
 The plugin adds **zero model calls**. A successful checkpoint replaces the normal summary call. On fallback OpenCode may call the configured provider. Normal agent requests still use that provider and can include the checkpoint. Briefcase has no network client, hosted service, account, telemetry or separate memory database. Session metadata contains sensitive excerpts. See [privacy and reporting](SECURITY.md).
 
+[Trace the inputs to a formula](docs/worksheet.md) with a plain-text export. The optional example reads a selected range from an XLSX locally.
+
 ## Earlier experiments
 
 In the original rc.1 [matched local model evaluation](docs/matched-model.md), Briefcase kept all 12 current source records. With JSON decoding, Qwen3 4B completed 5/12 assignments with Briefcase, 6/12 with stock OpenCode, 5/12 with an improved prompt and 7/12 with pruning. Briefcase respected every required hold but used old details on six assignments. In the original unconstrained pass, Markdown fences caused 39/48 submissions to be rejected. The report separates both passes and includes the actual documents.
