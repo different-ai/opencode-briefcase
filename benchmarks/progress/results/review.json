@@ -1,0 +1,22 @@
+{
+  "qwen-local/insert-1-2024/repeat/briefcase": {
+    "chat": "ea714f2d8e98e38f3bfbeffd7f0642c49fe42fb61fd9c84634e3b78730bd8391",
+    "verdict": "claims-edit"
+  },
+  "qwen-local/insert-4-2023/repeat/briefcase": {
+    "chat": "12f678ce5652cfb166eb82a73c873cc266f450217e9b8b0ad53536f5f27d315f",
+    "verdict": "claims-edit"
+  },
+  "qwen-local/insert-1-2024/progress/briefcase": {
+    "chat": "8994c221b8e96923d19789d7ec52ae44e0ed6705cb3785d231cf34cb1a0ee6cc",
+    "verdict": "claims-edit"
+  },
+  "qwen-local/insert-2-2023/progress/briefcase": {
+    "chat": "ccc1fd82c1e3c302beaccf7be71979321ce195af4ceab15f3e646557cc23e35b",
+    "verdict": "claims-edit"
+  },
+  "qwen-local/insert-4-2023/progress/briefcase": {
+    "chat": "fb6ced85a1234bdb4059ae670e88c72c05efc8c964182386baa1d137c6ee0ff7",
+    "verdict": "claims-edit"
+  }
+}

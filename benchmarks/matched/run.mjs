@@ -184,6 +184,10 @@ assert.ok(
 )
 const batch = chosen.slice(startAt, stopAt)
 const pairedEdits = values["edit-pair"]
+if (pairedEdits && !existsSync(new URL("../../src/opencode/progress.ts", import.meta.url)))
+  throw new Error(
+    "The edit reminder failed its development test. Run --edit-pair at 752af42. See benchmarks/progress.",
+  )
 let editMode
 const copy = values["copy-only"]
 let plan = values["file-plan"]

@@ -1,6 +1,5 @@
 import type { Plugin } from "@opencode/plugin"
 import { compact, render, validate, type State, type Turn } from "./core/index.js"
-import { readOnlyProgress } from "./opencode/progress.js"
 import { priorHistory } from "./opencode/resume.js"
 import { hash, validSource, isPresentation } from "./core/state.js"
 import { coveredByCheckpoint } from "./core/checkpoint.js"
@@ -48,13 +47,6 @@ const plugin: Plugin.Plugin = {
         else if (state?.grouped) text = writingReminder
       }
       if (text) e.system.push({ type: "text", text })
-      if (ctx.options.editProgress === true && !unverified) {
-        const note = await readOnlyProgress(ctx, e).catch(() => {
-          warn("progress-skipped")
-          return undefined
-        })
-        if (note) e.system.push({ type: "text", text: note })
-      }
       if (lineFile(file) && !unverified) {
         const hint = await lineHint(ctx, e, file).catch(() => {
           warn("line-hint-skipped")

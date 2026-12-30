@@ -499,3 +499,29 @@ test("only adjacent visible assistant copy can supply a literal line", async () 
     assert.doesNotMatch(e.result.summary, /hidden/)
   }
 })
+
+test("the retired progress reminder cannot trigger another history read", async () => {
+  let reads = 0
+  const h = await hooks(
+    () => {
+      reads++
+      return []
+    },
+    { editProgress: true },
+  )
+  const request = message(user("u", "Use edit on proof.txt."))
+  request.metadata = { briefcasePrompt: "request" }
+  const e = {
+    sessionID: "s",
+    tools: { edit: {}, read: {} },
+    system: [],
+    messages: [
+      { ...message(first), metadata: { briefcase: {} } },
+      request,
+      { id: "a", role: "assistant", content: [{ id: "t", type: "tool-call", name: "read" }] },
+      { role: "tool", content: [{ id: "t", type: "tool-result", name: "read" }] },
+    ],
+  }
+  await h.context(e)
+  assert.equal(reads, 0)
+})
