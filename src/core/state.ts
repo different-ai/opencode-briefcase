@@ -51,9 +51,14 @@ export interface Item {
   /** Only an immediately adjacent user refusal can retire this option. */
   awaitingDecision?: true
 }
-export type Presentation = "separate" | "concise" | "checked" | "transcript" | "blocks"
+export type Presentation = "separate" | "concise" | "checked" | "transcript" | "blocks" | "cited"
 export const isPresentation = (s: unknown): s is Presentation =>
-  s === "separate" || s === "concise" || s === "checked" || s === "transcript" || s === "blocks"
+  s === "separate" ||
+  s === "concise" ||
+  s === "checked" ||
+  s === "transcript" ||
+  s === "blocks" ||
+  s === "cited"
 export interface State {
   version: 1 | 2
   coverage: string

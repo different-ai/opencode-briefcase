@@ -1,3 +1,4 @@
+import { citation } from "./citation.js"
 import { sourceBlocks } from "./blocks.js"
 import { transcript } from "./transcript.js"
 import { units } from "./budget.js"
@@ -158,7 +159,7 @@ export function format(state: State): {
   if (state.version === 1) return { summary: legacy(state.items) }
   if (state.presentation === "transcript") return { summary: transcript(state.items) }
   const blocks = state.presentation === "blocks" ? sourceBlocks(state.items) : undefined
-  const display = state.presentation && !blocks ? plan(state) : undefined
+  const display = state.presentation && state.presentation !== "cited" && !blocks ? plan(state) : undefined
   const groups = new Map<Section, string[]>()
   const ids = new Map<string, string>()
   const prompts = new Map<string, number>()
@@ -187,6 +188,7 @@ export function format(state: State): {
     display && state.presentation === "checked" ? arithmetic(state.items, display.earlier) : undefined
   let text = header
   for (const key of Object.keys(headings) as Section[]) {
+    if (key === "request" && state.presentation === "cited") text += citation(state.items) ?? ""
     if (key === "request" && note) text += note.text
     if (key === "request" && state.compareCells) text += pairedCell(state.items) ?? ""
     const rows = groups.get(key)

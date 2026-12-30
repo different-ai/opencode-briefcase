@@ -61,6 +61,7 @@ const { values } = parseArgs({
     "file-plan": { type: "string" },
     "plain-pair": { type: "boolean" },
     "block-pair": { type: "boolean" },
+    "cite-pair": { type: "boolean" },
     presentation: { type: "string" },
     "line-hints": { type: "boolean" },
     vintages: { type: "string" },
@@ -177,11 +178,15 @@ const batch = chosen.slice(startAt, stopAt)
 const copy = values["copy-only"]
 let plan = values["file-plan"]
 const pairedPlans = plan === "paired"
-const pairedViews = values["plain-pair"] || values["block-pair"]
-const comparisonView = values["block-pair"] ? "blocks" : "transcript"
-assert.ok(!values["plain-pair"] || !values["block-pair"])
+const pairedViews = values["plain-pair"] || values["block-pair"] || values["cite-pair"]
+const comparisonView = values["cite-pair"] ? "cited" : values["block-pair"] ? "blocks" : "transcript"
+assert.ok([values["plain-pair"], values["block-pair"], values["cite-pair"]].filter(Boolean).length <= 1)
 if (pairedViews) {
-  const splits = values["block-pair"] ? ["edits", "inbox", "gallery"] : ["dev", "test", "inbox", "gallery"]
+  const splits = values["cite-pair"]
+    ? ["edits"]
+    : values["block-pair"]
+      ? ["edits", "inbox", "gallery"]
+      : ["dev", "test", "inbox", "gallery"]
   assert.ok(work && splits.includes(values.work) && values.arm === "briefcase")
   assert.ok(
     !plan &&

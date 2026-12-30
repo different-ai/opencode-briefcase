@@ -17,7 +17,8 @@ const writers = ["qwen", "granite"]
 
 export function confirmed(split, rows, model, mode) {
   assert.ok(
-    ["dev", "test", "inbox", "gallery", "edits"].includes(split) && [...modes, "blocks"].includes(mode),
+    ["dev", "test", "inbox", "gallery", "edits"].includes(split) &&
+      [...modes, "blocks", "cited"].includes(mode),
   )
   const data = verify(load(split), rows, methods, view(mode), "plain-" + mode)
   assert.equal(rows[0].calls[0].model, model)
