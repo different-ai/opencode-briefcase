@@ -40,6 +40,8 @@ A clearly identified historical description can be retired when the user replace
 
 ## Calendar keys and CSV headings
 
+[Clock times](../benchmarks/intervals/README.md) in active user turns can help rank several readings from the same day. Exact matches count at most once per line. Seconds, fractional digits and adjacent numerical offsets are part of the literal. This does not guarantee that a matching time belongs to the requested column.
+
 A date with slash or dot separators can identify a single record while its year matches hundreds of rows. The selector also matches the full numeric spelling from an active user statement. It recognizes numeric day or month followed by a four-digit year, and year-first forms. The digit sequence and separators must match. Briefcase does not decide whether `03/04/2026` is in March or April. For an OpenCode read of a CSV file it also treats the first numbered line containing a comma as a possible header when that line is under 512 code units. It budgets this line with a selected data row. This keeps the column names visible without parsing or rewriting cell content. Column identification is tentative on reports with preambles, multiline records or an unnumbered first row.
 
 ## Reading structured responses

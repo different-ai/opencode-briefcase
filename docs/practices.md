@@ -1,6 +1,6 @@
 # What to keep when work changes
 
-Reviewed 29 December 2026. These are design decisions and experiments, with an emphasis on evidence that could change a user's choice of compactor. A result in another model, application or study is evidence for trying something here. It cannot establish a Briefcase benefit.
+Updated 30 December 2026. These are design decisions and experiments, with an emphasis on evidence that could change a user's choice of compactor. A result in another model, application or study is evidence for trying something here. It cannot establish a Briefcase benefit.
 
 ## Start with the errors users would have to fix
 
@@ -73,6 +73,16 @@ The comparison follows one idea from [ACON](https://arxiv.org/abs/2510.00615). E
 [Program of Thoughts](https://arxiv.org/abs/2211.12588) motivates separating arithmetic from free-text reasoning. An explicit, validated calculation over two documented columns is a narrower intervention than running generated code. An arithmetic check does not determine which period or worksheet is authoritative. [FinWorkBench](https://arxiv.org/abs/2512.13168) and [OfficeQA Pro](https://arxiv.org/abs/2603.08655) illustrate the distinct demands of workbook manipulation and grounding across large document collections. [DELEGATE-52](https://arxiv.org/abs/2604.15597) examines unintended changes during delegated editing. Judge both requested changes and content that should have stayed intact.
 
 [Workbook Time Machine](https://github.com/microsoft/WTM-Bench/tree/83d45ae601f3241ac7246613c67b765e48f93c06) reconstructs human-created workbook artifacts. [WordEval](https://microsoft.github.io/WordEval/) checks saved document properties. Our [chart verifier](../benchmarks/work/workbook.py) independently reopens the generated workbook and checks stored labels, series references and cached points. The model supplied the numbers and caption. A fixed writer provided the chart structure. These are our own exercises and do not represent a score on either external benchmark.
+
+### Test whether the writer uses the saved evidence correctly
+
+[WordInferBench](https://arxiv.org/abs/2611.15189) measures the gap between explicit formatting instructions and those recoverable only from an existing example. [WordEval](https://microsoft.github.io/WordEval/) checks operations on document objects. In the [reply study](../benchmarks/inbox/design.md) the writer must preserve a greeting and close from the original while replacing stale facts. [The card study](../benchmarks/edit/design.md) measures how many lines in the submitted text still need changes. Neither study tests Word's formatting model.
+
+[Vendor Onboarding](https://arxiv.org/abs/2612.11030) found cases where a model repeatedly acted on an incorrect record, even one it had written itself. A dated source and a correct assertion are separate. An agent can retrieve the wrong column after finding the right table. [WorkSurface-Bench](https://arxiv.org/abs/2607.25765) separates knowledge source selection from answer quality. [TableRouter](https://arxiv.org/abs/2611.32006) distinguishes row selection from operations that need every row. The [time-series experiment](../benchmarks/intervals/README.md) requires a literal row, column line and file. The saved-work studies separately check whether figures ended up in the right place and whether the writer still had to reopen a source.
+
+[Context Bookmarking](https://arxiv.org/abs/2612.12493) treats discarded observations as recoverable objects. Briefcase cannot reconstruct an arbitrary prior observation from a file path. A file can change. Distinguish an exact projection of the historical result from a hint about a possible live location. Neither one confers permission to open anything. [Evidence-retention experiments](https://arxiv.org/abs/2612.22551) also suggest checking different formats at comparable compression levels. An advantage on a repeated marker can disappear in natural prose.
+
+[Memory control experiments](https://arxiv.org/abs/2612.06827) found that a method can reduce violations on one model while lowering completion. Keep the separate counts of prohibited deliveries and unnecessary holds. Joint success requires doing the requested work and respecting the relevant limits.
 
 ### Protect the cache and the live conversation
 
