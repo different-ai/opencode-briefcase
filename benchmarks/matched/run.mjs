@@ -164,7 +164,12 @@ const allowed = visits
     : study === vintages && values.arm === "columns"
       ? [...arms, "columns"]
       : arms
-const methods = values.arm ? [values.arm] : allowed
+// A separate pair presents the ordinary and linked summaries in one workspace.
+const methods = values.arm
+  ? [values.arm]
+  : values.work === "bulletins"
+    ? allowed.filter((k) => k !== "briefcase")
+    : allowed
 assert.ok(methods.every((a) => allowed.includes(a)))
 if (methods.includes("rc1")) assert.ok(values.rc1, "Pass the rc.1 tarball with --rc1")
 if (methods.includes("previous"))
@@ -209,7 +214,7 @@ if (pairedViews) {
   const splits = values["row-pair"]
     ? ["patch"]
     : values["cite-pair"]
-      ? ["edits"]
+      ? ["edits", "bulletins"]
       : values["block-pair"]
         ? ["edits", "inbox", "gallery"]
         : ["dev", "test", "inbox", "gallery"]

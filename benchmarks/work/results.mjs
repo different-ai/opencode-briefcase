@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from "node:fs"
 import { join } from "node:path"
 import { digest } from "../reports/protocol.mjs"
 import { arms, fingerprint, phases, reference, files } from "./protocol.mjs"
+import { assess } from "../bulletins/assignments.mjs"
 import { track, validateTrace } from "./trace.mjs"
 import { inspect } from "./inspection.mjs"
 import { grade as gradeWork } from "./rubric.mjs"
@@ -13,6 +14,7 @@ import { gradeShift } from "../lines/rubric.mjs"
 import { entry } from "../lines/assignments.mjs"
 import { gradeVisits } from "../visits/rubric.mjs"
 export function grade(t, answer, decision) {
+  if (t.family === "bulletin") return assess(t, answer, decision)
   if (t.family === "spot") return gradeSpot(t, answer, decision)
   if (t.family === "shifts") return gradeShift(t, answer, decision)
   if (t.family === "visits") return gradeVisits(t, answer, decision)
