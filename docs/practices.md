@@ -138,3 +138,15 @@ The same paper may arrive as paragraphs, one flattened text field or structured 
 ### Measure the trigger as well as the summary
 
 A forced compaction measures a fixed boundary. Normal sessions often prepare summaries earlier, then carry a more recent tail. [The automatic comparison](../benchmarks/pressure/design.md) lets the local model meter a full request before the built-in trigger. Audit the reason and retained text on the accepted message. An earlier acknowledgement in the tail is harmless to this comparison. A repeated correction or whole source packet would change the question being tested.
+
+### Remember an edit without importing the entire draft
+
+[Do LLMs Benefit From Their Own Words?](https://arxiv.org/html/2602.24287v1) reports that many follow-ups can be answered from a short recent exchange, and that an old reply can propagate mistakes. [In-Place Feedback](https://arxiv.org/abs/2510.00777) gives a different reason to keep some prior text. An edit can depend on exactly where a correction belongs. A subject line can be worth keeping after the entire rest of an email has changed. A writer's draft remains an unverified quotation, including any claim about approval in it.
+
+In the [development cases](../benchmarks/wording.mjs) the user requests literal reuse of one line from an immediately preceding assistant reply. Three reads bring in unrelated figures as well as three requested records. Initially all 36 runs kept the user request and all 108 target rows. None kept the requested line after the second checkpoint. Each budget repeats six prompts at two read positions. Count the requested text, its source and the cost in other rows. Keep ambiguity, conditional instructions and later changes of mind in regression tests.
+
+[An analysis of edit classification](https://arxiv.org/abs/2612.31887) found that shared instruction templates made generalization look better than it was. Try unfamiliar phrasing and model-written original drafts. Assess changes to the text, unchanged fields and the actual release decision separately. A line that survived a checkpoint is only useful if the writer can put it in the right document.
+
+### Look at the first action after compression
+
+[TRACE](https://arxiv.org/html/2608.06503v1) compares actions before and after individual checkpoints in AppWorld, tracking blocked and repeated requests. Our [rejected-read study](../benchmarks/work/after-block.md) has a stricter boundary than a normal OpenCode session. It stops after a request outside a small file and call allowance. A blocked first request can leave the user with no draft. Report the empty submission, the known reason if recorded and the outcome of a separate recovery attempt. The first receipts do not tell us why a request failed. A later success cannot erase that failure.
