@@ -19,3 +19,23 @@ Proceed to confirmation only if both comparisons yield fewer rejected submission
 Recommend an opt-in setting only if the combined count of rejections decreases, neither panel loses content, gains repairs, loses complete submissions or introduces any premature release, and at least one requires strictly fewer repairs. First check that the two smaller writers on the original tasks do not show new premature releases or fewer complete submissions. These panels share a read instruction. Even a successful intervention would not justify changing the default for users without file limits.
 
 A replay of an execution error is separate from the [one extra user correction](after-block.md). Report that existing experiment even if a reminder eliminates the problem.
+
+## Request comparison
+
+Before running the writers, an earlier [presentation study](experiments.md) produced different drafts with identical final summaries. We added a paired mode to make the first request auditable. Both conditions run from the same temporary workspace in separate sessions. Reload the server between them, use the same code and reverse the order on alternate blocks. Store two digests at the first writing call. One covers the exact serialized payload excluding system messages. The other covers the system text after removing the experimental note and collapsing whitespace. Count and disclose differences. Neither fingerprint guarantees identical generation. If a batch is interrupted, retain existing answers and report any mismatched pairs. No raw payloads are stored.
+
+Use the [matched setup](README.md#reproduce-the-matched-test) with a fresh scratch build of the driver and the selected plugin source from `7d4ec64`. Run these commands in Bash with a local Qwen3.5 9B server. Set `BASE` to the original [result file](results/test/nine.jsonl) and `BINARY` to OpenCode 2.6.7. The new results do not enter the original comparison.
+
+```bash
+set -eu
+out="$(mktemp -d)"
+for ((i=0; i<24; i+=2)); do
+  node benchmarks/matched/run.mjs --work test --arm briefcase --file-plan paired \
+    --model nine-local --binary "$BINARY" --batch "$i:$((i+2))" --out "$out"
+done
+for mode in observe guide; do
+  node benchmarks/work/reading.mjs collect test "$out/$mode" nine-local "$mode" \
+    "$(git rev-parse 7d4ec64)" > "$out/$mode.jsonl"
+done
+node benchmarks/work/reading.mjs report test "$BASE" "$out/observe.jsonl" "$out/guide.jsonl"
+```

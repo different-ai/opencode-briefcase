@@ -20,6 +20,7 @@ const read = (path) => readFileSync(path, "utf8")
 const attempts = ["observe", "guide"]
 export function validateAttempts(row, method) {
   assert.ok(attempts.includes(method))
+  for (const key of ["ordinary", "system"]) assert.match(row.firstRequest[key], /^[a-f0-9]{64}$/)
   assert.equal(row.exposedDigest, digest(method === "guide" ? readPlan : ""))
   let remaining = 2
   let blocked = false
@@ -121,6 +122,10 @@ export function report(split, paths) {
     variation: paired(base, again),
     againstOriginal: paired(base, guide),
     againstRepeat: paired(again, guide),
+    requestMatches: {
+      ordinary: sum(again, (r, i) => r.firstRequest.ordinary === guide[i].firstRequest.ordinary),
+      system: sum(again, (r, i) => r.firstRequest.system === guide[i].firstRequest.system),
+    },
     ...(split === "test" && base[0].calls[0].model === "nine-local"
       ? { advance: qualifies(c, a) && qualifies(c, b) }
       : {}),
@@ -136,7 +141,9 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     assert.equal(revision, builds[split])
     const rows = collect(load(split), dir, revision, model, only, undefined, "reads-" + method)
     for (const row of rows) {
-      row.batches = JSON.parse(read(join(dir, row.id + "-briefcase.json"))).batches
+      const trial = JSON.parse(read(join(dir, row.id + "-briefcase.json")))
+      row.batches = trial.batches
+      row.firstRequest = trial.firstRequest
       validateAttempts(row, method)
       console.log(JSON.stringify(row))
     }

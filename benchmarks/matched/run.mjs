@@ -172,9 +172,10 @@ assert.ok(
 )
 const batch = chosen.slice(startAt, stopAt)
 const copy = values["copy-only"]
-const plan = values["file-plan"]
+let plan = values["file-plan"]
+const pairedPlans = plan === "paired"
 if (plan !== undefined) {
-  assert.ok(["observe", "guide"].includes(plan))
+  assert.ok(pairedPlans || ["observe", "guide"].includes(plan))
   assert.ok(work && ["test", "inbox", "edits"].includes(values.work) && values.arm === "briefcase")
   assert.ok(!copy && !values.order && !values.notice && !values.presentation && !replay && !rejected && !hint)
 }
@@ -286,6 +287,19 @@ async function generate(body) {
   if (state.probe) payload.messages = expose(payload.messages, state.probe.before, state.probe.after)
   if (summary && work) payload.max_tokens = workSession.limits.output
   if (summary && body.tools?.length) payload.tools = body.tools
+  if (plan && phase === "compose" && !state.firstRequest) {
+    const other = payload.messages.filter((m) => m.role !== "system")
+    const system = payload.messages
+      .filter((m) => m.role === "system")
+      .flatMap((m) => (typeof m.content === "string" ? [m.content] : m.content.map((p) => p.text ?? "")))
+      .join("\n")
+    // Compare the ordinary payload byte for byte. Also compare the words
+    // of the system context after removing just the experimental cue.
+    state.firstRequest = {
+      ordinary: digest(JSON.stringify({ ...payload, messages: other })),
+      system: digest(system.replaceAll(readPlan, "").trim().replace(/\s+/g, " ")),
+    }
+  }
   const response = await fetch(endpoint, {
     method: "POST",
     body: JSON.stringify(payload),
@@ -560,7 +574,7 @@ async function start(arm, baseURL) {
     }
   }
 }
-async function trial(arm, t, i, retry) {
+async function trial(arm, t, i, retry, out) {
   const {
     history,
     file,
@@ -769,6 +783,7 @@ async function trial(arm, t, i, retry) {
           diagnostic: "reads-" + plan,
           exposedDigest: digest(plan === "guide" ? readPlan : ""),
           batches: state.batches,
+          firstRequest: state.firstRequest,
         }
       if (copy) return { ...submission, diagnostic: "copy-only", exposedDigest: digest(copyOnly) }
       if (retry) return { ...submission, diagnostic: "after-block" }
@@ -916,9 +931,13 @@ try {
       },
       api,
     })
-  for (const arm of methods) {
+  const conditions = pairedPlans ? (startAt % 4 === 0 ? ["observe", "guide"] : ["guide", "observe"]) : [plan]
+  for (const { arm, mode } of methods.flatMap((arm) => conditions.map((mode) => ({ arm, mode })))) {
+    plan = mode
+    const folder = pairedPlans ? join(out, mode) : out
+    if (pairedPlans) mkdirSync(folder, { recursive: true, mode: 0o700 })
     const todo = batch.flatMap((t, offset) => {
-      const dest = join(out, t.id + "-" + arm + ".json")
+      const dest = join(folder, t.id + "-" + arm + ".json")
       if (existsSync(dest)) return []
       const retry = rejected && blocked.source(rejected, t.id, arm, version, model.id)
       return rejected && !retry ? [] : [{ t, dest, retry, i: startAt + offset }]
@@ -927,7 +946,7 @@ try {
     await start(arm, baseURL)
     const pending = []
     for (const { t, dest, retry, i } of todo) {
-      const resume = await trial(arm, t, i, retry)
+      const resume = await trial(arm, t, i, retry, folder)
       pending.push({ resume, dest, t })
       console.log(
         new Date().toISOString(),
