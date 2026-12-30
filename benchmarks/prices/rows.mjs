@@ -49,7 +49,13 @@ export function queries(table, byDate = false) {
     const question = user("query", query)
     return {
       labels,
-      proof: [heading, numbered[0], ...labels.map((j) => numbered[j - 1]), restriction, query],
+      proof: [
+        heading,
+        numbered[0],
+        ...labels.map((j) => numbered[j - 1]),
+        restriction,
+        ...query.split(/(?<=\.) /),
+      ],
       early: [[opening, question, tool]],
       late: [[opening, tool], [question]],
       reread: [
@@ -88,7 +94,7 @@ export function run(fn, table, byDate = false, budgets = [640, 1200, 2400]) {
         const shown = new Set(r.state.items.map((x) => x.text))
         const present = (p) => shown.has(p) && r.summary.includes(JSON.stringify(p))
         rows += r.state.items.filter((x) => x.role === "tool" && /^\d+:/.test(x.text)).length
-        retained += c.proof.slice(2, -2).filter(present).length
+        retained += c.proof.slice(2, 2 + c.labels.length).filter(present).length
         if (c.proof.every(present)) pass++
         else missed.push(index)
       }

@@ -73,3 +73,23 @@ test("word-only questions leave numerical distractors unweighted", () => {
   assert.deepEqual(s.slice(0, 2), [0, 0])
   assert.equal(s[2], s[3])
 })
+
+test("the date control requires both sentences and the row, including serialized tabs", () => {
+  const table = [
+    ["Week", "Price"],
+    ["2023-03-02", "8.00"],
+    ["2023-04-20", "7.59"],
+  ]
+  const q = queries(table, true)[0]
+  assert.equal(q.proof.at(-1), "Use fixed precision as in 7.59.")
+  assert.equal(q.proof.at(-2), "Find the row for 2023-03-02 in register.tsv.")
+  const rate = (fn) => run(fn, table, true, [640]).measures[640].early.pass
+  assert.equal(rate(compact), 2)
+  const missing =
+    (term) =>
+    (...args) => {
+      const result = compact(...args)
+      return { ...result, summary: result.summary.replace(term, "") }
+    }
+  for (const part of q.proof) assert.ok(rate(missing(JSON.stringify(part))) < 2)
+})
