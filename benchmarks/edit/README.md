@@ -7,6 +7,8 @@ A late revision to one number can leave an entire card unusable. Does a compacto
 - [The rubric](rubric.mjs) computes the requested lines separately. To see an example run `node benchmarks/edit/score.mjs target orbit-desk`. No reference card is in the writer's working directory.
 - [The collector](score.mjs) checks the staged and routed files, verifies the input and tool fingerprints and replays all three accepted Briefcase checkpoints before comparing outcomes.
 
+See the [two-writer comparison](results.md), including the original failures, data checks and elapsed time.
+
 ## Repeat the writing run
 
 Use Node 24, OpenCode [2.7.0](https://github.com/anomalyco/opencode/releases/tag/v2.7.0), llama.cpp b13667 and the [local model settings](../work/README.md#reproduce-the-matched-test). Run from the repository root. Set `BINARY` to the absolute OpenCode path. Pick a new absolute path for `OUT` outside the checkout and use the same one for each model. Keep raw receipts local.
