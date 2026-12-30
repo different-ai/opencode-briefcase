@@ -1,3 +1,4 @@
+import { validOptions } from "./options.js"
 import { validDraftLinks } from "./wording.js"
 import { createHash } from "node:crypto"
 
@@ -13,6 +14,8 @@ export interface Turn {
 const kinds = {
   user: [
     "objective",
+    "proposal",
+    "rejection",
     "background",
     "requirement",
     "prohibition",
@@ -45,6 +48,8 @@ export interface Item {
   changedBy?: string
   /** Exact draft excerpt requested by this user item. Always assistant text. */
   requestedBy?: string
+  /** Only an immediately adjacent user refusal can retire this option. */
+  awaitingDecision?: true
 }
 export type Presentation = "separate" | "concise" | "checked"
 export const isPresentation = (s: unknown): s is Presentation =>
@@ -122,7 +127,8 @@ export function validate(input: unknown): input is State {
       if (
         !Object.hasOwn(kinds, i.role) ||
         (s.version === 1 &&
-          (i.kind === "background" ||
+          ((i.role === "user" && (i.kind === "proposal" || i.kind === "rejection")) ||
+            i.kind === "background" ||
             i.kind === "directive" ||
             i.readDigest !== undefined ||
             i.requestedBy !== undefined)) ||
@@ -147,7 +153,7 @@ export function validate(input: unknown): input is State {
         return false
       seen.add(i.id)
     }
-    return validDraftLinks(s.items)
+    return validDraftLinks(s.items) && validOptions(s.items)
   } catch {
     return false
   }

@@ -1,3 +1,4 @@
+import { proposed } from "./options.js"
 import { partition } from "./quotes.js"
 import { reconcileDistribution } from "./distribution.js"
 import { itemId, type Turn, type Item, type Kind } from "./state.js"
@@ -102,7 +103,9 @@ export function extract(turn: Turn, focus: Focus, stats: Sampling, deferIds = fa
     return [...own, ...block]
   }
   let parts: string[]
-  if (role === "user") parts = turn.text.split(/\n+|(?<=[.!?])\s+(?=[A-Z])/u)
+  const option = role === "user" && proposed(turn.text.trim())
+  if (option) parts = [turn.text]
+  else if (role === "user") parts = turn.text.split(/\n+|(?<=[.!?])\s+(?=[A-Z])/u)
   else if (role === "tail" || role === "external") parts = [turn.text]
   else parts = excerpts(turn.text, role === "tool", focus, stats)
   const items: Item[] = []
@@ -115,7 +118,7 @@ export function extract(turn: Turn, focus: Focus, stats: Sampling, deferIds = fa
     // change, the exact earlier instruction can be the new final instruction.
     if (role !== "user" && occurrence) continue
     counts.set(text, (occurrence ?? 0) + 1)
-    let kind = classify(text, role)
+    let kind: Kind = option ? "proposal" : classify(text, role)
     if (
       role === "user" &&
       kind === "prompt" &&

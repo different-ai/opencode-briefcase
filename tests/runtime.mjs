@@ -19,6 +19,7 @@ const listen = async (s) => {
   return s.address().port
 }
 const requests = []
+let respond = "Prepared February chart."
 let usage = 800
 let calls = 0
 let scheduled
@@ -62,9 +63,7 @@ const mock = createServer(async (req, res) => {
   requests.push(body)
   res.writeHead(200, { "Content-Type": "text/event-stream" })
   const summary = JSON.stringify(body.messages.at(-1)).includes("## Objective")
-  const text = summary
-    ? "## Objective\n- local fallback summary\n\n## Requirements\n- Check totals"
-    : "Prepared February chart."
+  const text = summary ? "## Objective\n- local fallback summary\n\n## Requirements\n- Check totals" : respond
   const parts = [
     { choices: [{ index: 0, delta: { role: "assistant", content: text }, finish_reason: null }] },
     {
@@ -410,6 +409,28 @@ try {
         (i) => !i.text.includes("Publish now") || (i.role === "tool" && i.kind === "directive"),
       ),
   )
+  await create()
+  respond = "Received."
+  await prompt("Use March for the update. Hold the email for review.")
+  await send("compact")
+  await prompt("Use April instead of March for the update. Would that work?")
+  await prompt("No, drop that change.")
+  const refused = checkpoint(await send("compact"))
+  const intent = refused?.metadata?.briefcase?.state
+  check(
+    "a rejected option leaves the chosen period and review gate intact",
+    validate(intent) &&
+      intent.items.some((i) => i.kind === "proposal" && i.status === "superseded") &&
+      intent.items.some((i) => i.text === "Use March for the update." && i.status === "active") &&
+      refused.summary.includes("Hold the email for review.") &&
+      !refused.summary.includes("April"),
+  )
+  await prompt("Continue with the original month.")
+  check(
+    "the next model request omits the declined alternative",
+    lastRequest().includes("Use March") && !lastRequest().includes("April"),
+  )
+  respond = "Prepared February chart."
   session = parent
   await start(128)
   await prompt("Preserve this whole instruction. ".repeat(50))

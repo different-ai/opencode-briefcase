@@ -1,3 +1,4 @@
+import { resolveOptions } from "./options.js"
 import { linkDraft, reconcileDrafts } from "./wording.js"
 import { estimateWeighted } from "./budget.js"
 export { estimateWeighted }
@@ -219,8 +220,10 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     for (const item of parts) if (item.role === "user") reconcile(plan, { ...item }, options.grouped === true)
     prompts.set(t.id, parts)
   }
+  resolveOptions(items, turns, prompts)
   for (const item of plan)
-    focus.learn(item, item.kind === "correction" ? replacement(item)?.current : undefined)
+    if (item.kind !== "proposal")
+      focus.learn(item, item.kind === "correction" ? replacement(item)?.current : undefined)
   // Keep distinct versions, including A -> B -> A. A fresh read can restore rows
   // that the last checkpoint lost, so replace that copy rather than skipping it.
   const reads = new Map<string, { fingerprint?: string; source: string; fromPrior: boolean }>()
