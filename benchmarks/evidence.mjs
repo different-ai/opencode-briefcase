@@ -9,8 +9,13 @@ import { verify as verifyFiles } from "./patch/score.mjs"
 import { verify as verifyLetters } from "./letters/score.mjs"
 import { compareBuild } from "./replay.mjs"
 import { checkRun } from "./pressure/score.mjs"
+import { check as notices } from "./bulletins/score.mjs"
+
+export const published = ["work", "edit", "patch"]
+export const large = ["work"]
 
 const studies = {
+  bulletins: ["bulletins/results", "bulletins", "", 10, "4f0bbda9958559f78f250e599a014164bf0c7727"],
   work: ["work/results/test", "test", "", 24, "7d4ec641cae46b4b352a6910ecc389aeed5cac38"],
   edit: ["edit/results", "edits", "", 12, "5c136c8d8db18c23b1b28babf51a829009926a27"],
   inbox: ["inbox/results", "inbox", "-current", 8, "65374ed42384853aa1e7654fa8c3b106c16d285a"],
@@ -119,7 +124,10 @@ export function letterDesk(records, w) {
     }),
   )
 }
-export function audit(key, writers = ["qwen", "granite"], compare = false) {
+export function audit(key, writers, compare) {
+  return openStudy(key, writers, compare).report
+}
+export function openStudy(key, writers = ["qwen", "granite"], compare = false) {
   assert.ok(Object.hasOwn(studies, key), "Unknown experiment " + key)
   const [path, split, suffix, n, revision] = studies[key]
   assert.ok(writers.length === new Set(writers).size && writers.length > 0)
@@ -141,6 +149,7 @@ export function audit(key, writers = ["qwen", "granite"], compare = false) {
       assert.equal(r.version, "opencode v" + (key === "work" ? "2.6.7" : "2.7.0"))
       if (key === "lines") assert.equal(r.lineHints, false)
     }
+    if (key === "bulletins") return notices(records, w + "-local")
     if (key === "patch") return verifyFiles(records, w + "-local", "current")
     if (key === "pressure") return checkRun(records)
     return verify(load(split), records, key === "visits" ? [...arms, "lookup"] : arms)
@@ -167,7 +176,7 @@ export function audit(key, writers = ["qwen", "granite"], compare = false) {
               assert.equal(cp[f], old.checkpoints[j][f])
         }
   }
-  return {
+  const report = {
     key,
     revision,
     version: runs[0].full[0].version,
@@ -195,6 +204,7 @@ export function audit(key, writers = ["qwen", "granite"], compare = false) {
     byWriter: Object.fromEntries(writers.map((w, i) => [w, panel(runs[i])])),
     measured: panel(byArm((k) => runs.flatMap((x) => x[k]))),
   }
+  return { report, runs }
 }
 export function explain({ key, writers, version, revision, n, measured, replay }) {
   const desc = key === "patch" ? "exact file" : "complete handoff"
@@ -234,7 +244,7 @@ export function explain({ key, writers, version, revision, n, measured, replay }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const args = process.argv.slice(2)
   const keys = args.filter((s) => !s.startsWith("--"))
-  const ids = keys.length ? keys : ["work"]
+  const ids = keys.length ? keys : args.includes("--large") ? large : published
   assert.equal(new Set(ids).size, ids.length)
   for (const f of args.filter((s) => s.startsWith("--")))
     assert.ok(["--large", "--json", "--compare-build"].includes(f))

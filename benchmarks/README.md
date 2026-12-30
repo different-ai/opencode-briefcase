@@ -10,8 +10,11 @@ From a checkout with Node 22.12+ or 24+, install and build once. The audit itsel
 npm ci --ignore-scripts
 npm run build
 npm run evidence
+npm run review -- saved-work.html
 npm run --silent evidence -- work --json --compare-build > evidence.json
 ```
+
+Open `saved-work.html` to inspect a local copy of the results. Pick a study, writer and comparison. Select **Only Briefcase** or **Only Stock OpenCode** to see where one succeeded. Select the same outcome again to show every pair. Expand **Checks to revisit** to see what the rubric flagged. Change the comparison to clean brief or full history to check the same assignment. The [reader](review/build.mjs) uses verified records, includes empty files, treats model output as plain text and makes no requests. It creates a new file and refuses to overwrite a previous export.
 
 The optional `--compare-build` [replay](replay.mjs) feeds the public turns back through your built core and compares the displayed checkpoint text to the digests from the default Briefcase arm. A mismatch identifies the writer, assignment and checkpoint in JSON. Matching text can help you judge the relevance of an earlier study to a new build. It says nothing about an untested session hook, a model's response to the same input, unseen cases or a different runtime. Rebuild first when you change code.
 
