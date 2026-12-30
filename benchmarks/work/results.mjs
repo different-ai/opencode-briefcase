@@ -11,7 +11,7 @@ import { gradeCard } from "../edit/rubric.mjs"
 import { gradeShift } from "../lines/rubric.mjs"
 import { entry } from "../lines/assignments.mjs"
 import { gradeVisits } from "../visits/rubric.mjs"
-const grade = (t, answer, decision) =>
+export const grade = (t, answer, decision) =>
   (t.family === "shifts"
     ? gradeShift
     : t.family === "visits"

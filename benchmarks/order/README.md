@@ -25,3 +25,18 @@ done
 ```
 
 Run `node benchmarks/order/score.mjs report "$RESULTS"` at that same commit. The report also loads the [original submissions](../work/results/dev). It checks actual tool results, retained tails and summary digests, recomputes each intervention and applies the registered selection rule. No model is required for scoring. Keep the comparison anchored to the original source if a later build changes the selected excerpts.
+
+## Result
+
+Neither arrangement qualified. Keep the current display and omit both new arrangements from the inbox comparison. [Inspect all 36 new drafts](results). Each row pools six assignments with each of two local writers. Content counts checks out of 48 per writer. Inputs count tokens across the twelve first writing calls. Corrections count missed checks plus wrong routing choices.
+
+| View | Qwen | Granite | Presentation /24 | Correct queue /12 | Complete /12 | Corrections | Inputs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Selected build | 35 | 23 | 12 | 6 | 1 | 56 | 56,717 |
+| Repeat | 35 | 26 | 12 | 6 | 1 | 53 | 56,721 |
+| Chronological | 30 | 14 | 14 | 7 | 0 | 67 | 53,065 |
+| By role | 34 | 16 | 14 | 7 | 0 | 61 | 53,077 |
+
+Chronological order beat role order for content on three drafts, lost on five and tied on four. Each variant released one approved draft that still needed corrections. Nobody released a held draft, encountered a blocked request or used an optional file read. Two Granite chronological drafts echoed four temporary file paths inside invented tool results. The [public copies](results/granite-dialogue.jsonl) mask the directory prefixes. The [export check](../work/redaction.mjs) verified identical scores and review flags before and after masking.
+
+The repeat kept all 36 summary digests and all twelve queue choices. Eight saved bodies changed. First input counts varied by up to four tokens per pair in separate sessions. This is a warning about small apparent improvements from one run. The chronological and role variants have identical lines, but the selected build uses different headings and labels. The comparison with the selected build tests that whole change.

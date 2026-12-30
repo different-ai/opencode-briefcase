@@ -2,6 +2,10 @@
 
 The practical question is whether someone using OpenCode gets a better first draft with Briefcase. This study puts the saved document first. It separates missing work, delivery decisions and model limitations from the content of the document. All stakeholder messages and permissions are simulated. Half of the test assignments use facts from public records. No local model sees a scoring rubric.
 
+## Sharing saved work
+
+Keep request logs and raw session directories private. A writer can echo the absolute path of its temporary workspace even in an invented tool result. Inspect exports before sharing. On a collected file of standard work submissions, run `node benchmarks/work/redaction.mjs dev private.jsonl > reviewed.jsonl`, replacing `dev` with the actual split. This narrowly replaces a recognized temporary directory before a text filename with `[workspace]/`. It aborts if another known local path remains or any score or review flag changes. The list of unmatched numbers is recomputed because directory names may contain digits. `bodyDigest` covers the public copy and `unmaskedDigest` identifies the unchanged original if a replacement was necessary. This is a check for one specific leak, not a general privacy filter. Use synthetic tasks and inspect every export.
+
 ## Development protocol
 
 The six [development cases](dev.json) exercise a financial update, a passenger notice, research synthesis, a workbook and chart, a service email and an interrupted plan. These cases can be used for debugging and improving the product. They are excluded from any holdout result.
