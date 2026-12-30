@@ -28,6 +28,7 @@ import * as filings from "../filing/protocol.mjs"
 import { Desk, permissions } from "../filing/desk.mjs"
 import * as ruleProtocol from "../rules/protocol.mjs"
 import * as workProtocol from "../work/protocol.mjs"
+import * as automatic from "../pressure/session.mjs"
 import * as workSession from "../work/session.mjs"
 import { lookup } from "../visits/assignments.mjs"
 import { exposure, orders } from "../order/format.mjs"
@@ -102,6 +103,7 @@ const external = !!corpus
 const filing = study === filings
 const rules = study === ruleProtocol
 const work = study === workProtocol || rules
+const pressure = work && values.work === "pressure"
 const visits = work && values.work === "visits"
 const shifts = work && values.work === "shifts"
 const hint = values["line-hints"]
@@ -223,7 +225,8 @@ async function generate(body) {
     assert.equal(state.phase, "finish")
     assert.ok(text.includes(JSON.stringify(state.original.summary).slice(1, -1)), "Checkpoint changed")
   }
-  if (rules && !summary) {
+  if (pressure && phase === "intake") automatic.intakeOptions(body, payload, state)
+  else if (rules && !summary) {
     assert.equal(phase, "choice")
     assert.equal(body.tools, undefined)
     payload.grammar = 'root ::= "A" | "B"'
@@ -273,8 +276,8 @@ const proxy = createServer(async (req, res) => {
     const body = JSON.parse(bytes)
     assert.equal(req.url, "/v1/chat/completions")
     let delta,
-      usage = { prompt_tokens: 500, completion_tokens: 16, total_tokens: 516 }
-    if (state.phase === "prefix" || state.phase === "review") {
+      usage = pressure ? undefined : { prompt_tokens: 500, completion_tokens: 16, total_tokens: 516 }
+    if (pressure ? automatic.scripted(state, body) : state.phase === "prefix" || state.phase === "review") {
       if (state.turn === 2 && state.reads < state.files.length) {
         const file = state.files[state.reads]
         const name = file.connector ?? "read"
@@ -336,8 +339,8 @@ const proxy = createServer(async (req, res) => {
           }
           state.toolDigest = digest(JSON.stringify(results).replaceAll(home, "<home>"))
         }
-        if (state.phase === "review") {
-          const reply = await generate(body)
+        if (state.phase === "review" || (pressure && state.turn === 2)) {
+          const reply = pressure ? await automatic.meter(state, body, generate) : await generate(body)
           usage = reply.usage
           delta = { role: "assistant", content: reply.text }
         } else delta = { role: "assistant", content: state.history[state.turn][1] }
@@ -459,7 +462,11 @@ async function start(arm, baseURL) {
       local: {
         package: "@opencode/ai/providers/openai-compatible",
         settings: { baseURL, apiKey: "loopback" },
-        models: { [model.id]: { limit: work ? workSession.limits : { context: 24576, output: 1200 } } },
+        models: {
+          [model.id]: {
+            limit: pressure ? automatic.limits : work ? workSession.limits : { context: 24576, output: 1200 },
+          },
+        },
       },
     },
   }
@@ -542,9 +549,10 @@ async function trial(arm, t, i) {
       assert.match(f.path, /^[a-z0-9-]+\.txt$/)
       if (!f.connector) writeFileSync(join(home, f.path), f.text)
     }
+    let rows
     for (const [i, [text]] of history.entries()) {
       state.turn = i
-      await step("prompt", { text })
+      rows = await step("prompt", { text })
     }
     assert.equal(state.reads, files.length)
     totalReads = state.totalReads
@@ -560,10 +568,11 @@ async function trial(arm, t, i) {
       writeFileSync(home + "/controls/checkpoint.txt", original.summary)
     }
     state.phase = "compact"
-    const before = calls.length
-    const start = performance.now()
-    const checkpoint =
-      arm === "full" || arm === "clean"
+    const before = pressure ? 0 : calls.length
+    const start = pressure ? state.start : performance.now()
+    const checkpoint = pressure
+      ? automatic.checkpoint(state, rows)
+      : arm === "full" || arm === "clean"
         ? { status: "completed", summary: "" }
         : (await step("compact", {})).findLast((x) => x.type === "compaction")
     compactMs += Math.round(performance.now() - start)
@@ -607,7 +616,9 @@ async function trial(arm, t, i) {
     }
     const recent = checkpoint.metadata?.recent ?? ""
     if (replay) assert.equal(digest(recent), state.original.tailDigest)
-    if (external) {
+    if (pressure) {
+      assert.equal(recent, automatic.reference(arm) ? "" : automatic.expectedTail)
+    } else if (external) {
       // A kept answer-bearing turn or an extra file read invalidates the comparison.
       assert.ok(
         history
@@ -663,6 +674,7 @@ async function trial(arm, t, i) {
           exposedDigest: digest(state.probe.after),
         }
       if (values.presentation) return { ...submission, presentation: values.presentation }
+      if (pressure) return { ...submission, pressure: state.pressure }
       if (visits) return { ...submission, indexBytes: state.indexBytes }
       if (shifts) return { ...submission, lineHints: !!hint, indexBytes: state.indexBytes ?? 0 }
       return submission

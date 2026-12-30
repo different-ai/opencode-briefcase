@@ -55,3 +55,43 @@ test("clean reference strips the export, keeps both files and gives no completed
     assert.deepEqual(r.history.at(-1), s.history.at(-1))
   }
 })
+
+import { meter, checkpoint, verifyPressure, threshold, scripted } from "../benchmarks/pressure/session.mjs"
+import { receipt } from "../benchmarks/pressure/assignments.mjs"
+
+test("automatic study rejects early, manual, duplicate and under-threshold cuts", async () => {
+  const state = { phase: "prefix", arm: "opencode", turn: 2, calls: [] }
+  const summary = {
+    messages: [{ content: "You MUST use this format for your response (you may omit sections" }],
+  }
+  assert.throws(() => scripted(state, summary))
+  const counted = {
+    phase: "intake",
+    input: threshold - 2,
+    output: 2,
+    ms: 21,
+    cached: 81,
+    build: "stub",
+    model: "trial",
+    stop: "stop",
+  }
+  const decode = async () => {
+    state.calls.push(counted)
+    return { text: receipt }
+  }
+  await meter(state, {}, decode)
+  assert.equal(scripted(state, summary), false)
+  assert.equal(state.phase, "compact")
+  assert.deepEqual(state.calls, [])
+  const cut = { type: "compaction", status: "completed", reason: "auto" }
+  assert.throws(() => checkpoint(state, [cut, cut]))
+  assert.throws(() => checkpoint(state, [{ ...cut, reason: "manual" }]))
+  assert.throws(() => checkpoint(state, []))
+  assert.equal(checkpoint(state, [cut]), cut)
+  const record = { arm: state.arm, pressure: state.pressure, calls: [{ model: "trial", build: "stub" }] }
+  verifyPressure(record)
+  counted.input--
+  assert.throws(() => verifyPressure(record))
+  await assert.rejects(meter(state, {}, decode))
+  assert.throws(() => checkpoint({ arm: "full" }, [cut]))
+})

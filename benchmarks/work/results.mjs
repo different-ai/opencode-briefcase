@@ -6,6 +6,7 @@ import { arms, fingerprint, phases, reference, files } from "./protocol.mjs"
 import { track, validateTrace } from "./trace.mjs"
 import { inspect } from "./inspection.mjs"
 import { grade as gradeWork } from "./rubric.mjs"
+import { verifyPressure } from "../pressure/session.mjs"
 import { gradeCard } from "../edit/rubric.mjs"
 import { gradeShift } from "../lines/rubric.mjs"
 import { entry } from "../lines/assignments.mjs"
@@ -101,6 +102,7 @@ export function collect(tasks, dir, revision, model, methods = arms, presentatio
         blocked,
         answer,
         ...(r.guidance === true ? { guidance: true } : {}),
+        ...(t.family === "pressure" ? { pressure: r.pressure } : {}),
         ...(t.family === "shifts"
           ? { evidence: r.evidence, indexBytes: r.indexBytes, lineHints: r.lineHints }
           : {}),
@@ -144,6 +146,7 @@ function validate(t, r) {
           files(t).some((s) => s.path === read) || (indexed && ["lookup", "other-key"].includes(read)),
       ),
   )
+  if (t.family === "pressure") verifyPressure(r)
   if (t.family === "shifts") {
     natural(r.indexBytes)
     assert.equal(typeof r.lineHints, "boolean")
