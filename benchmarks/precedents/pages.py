@@ -13,6 +13,10 @@ from openpyxl.formula.tokenizer import TokenizerError
 from openpyxl.utils import get_column_letter, range_boundaries
 
 SOURCES = {
+    "small": "a5a2ea3417f4a3a023b130524a5b725de45dfe77fbfe4f7fb59dd885bc6febb6",
+    "ecology": "2ee1413bf5fb81537867d01de96c94e37be8f00d6d95da47f56656fedd1415a2",
+    "condition": "1553050c29c348b37d907730b61ce12c8ff3ee837c68f519cd80e5fb4b13d877",
+    "carbon": "1be0c73dde64b219944b5b0df3b80934e07ef4b960ce5891c861247b9900bd65",
     "uk": "b519d1ef6218564d22816f79343482a99826556621b8398b102780a6f9af264c",
     "us": "43afb91d79b2ae765b3a447549d9e1021a144a407cec5eb804be9fcf69a668a7",
     "calc": "47bd1b100597d0972049425c3686a6edf50f6b7518de2551749363fef34fe8f9",
