@@ -59,7 +59,7 @@ node examples/report.mjs
 npm run benchmark -- --scenario investor-update --baseline briefcase --cycles 5 --show
 ```
 
-You can also [use the TypeScript core](examples/report.mjs) without OpenCode.
+You can [inspect missing and conflicting source lines](docs/opencode-integration.md#inspect-retained-line-numbers) or [use the TypeScript core](examples/report.mjs) without OpenCode.
 
 ```js
 import { compact } from "opencode-briefcase/core"

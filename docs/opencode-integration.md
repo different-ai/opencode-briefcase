@@ -24,6 +24,8 @@ The `plugins` array also accepts a plain absolute directory string. Merge into t
 - `compareCells` is experimental and off by default. When two reads of the same range have matching headers and one unambiguous changed cell named in the brief, it can add a literal side-by-side comparison. See [eligibility and limits](algorithm.md#comparing-a-revised-cell).
 - `reinforce` adds a constant reminder to ordinary model requests. It restates no user-specific claims. Off by default.
 - The [development comparison](selection.md) keeps the default of one labeled clause per line. Setting `grouped: true` opts into the experimental alternative. This marks prior files named in narrow supersession statements for review and groups clauses by message when at least three paths are present. With both `grouped` and `reinforce` enabled, the fixed writing reminder appears only after a grouped checkpoint. Neither option is required.
+- `lookup` optionally keeps a [bounded historical export](record-lookup.md) from one named tool and registers `briefcase_lookup`. Only configure fields safe to retain in session metadata. This makes older exported values recoverable after the source leaves the prompt. It costs extra metadata and a tool description. The default creates no lookup tool.
+- `presentation` changes how selected items are shown. Experimental `separate` distinguishes draft and prior sources, `concise` also collapses narrow acknowledgements and flags incomplete excerpts, and `checked` also tries an explicitly labeled [arithmetic check](../src/core/arithmetic.ts). Do not combine with `grouped`. If a view exceeds the target, Briefcase keeps the regular rendering. See the [trial criteria](../benchmarks/work/experiments.md).
 - [Line hints](record-lookup.md#finding-a-live-file-row-instead) are off by default. Set `lineHints` to a working-directory file such as `roster.csv` for the experimental position index. A matching request can add a suggested read location and a mistaken lookup can trigger a warning. This changes the system prefix on those requests.
 - `debug` emits content-free fallback reasons via console warnings. No telemetry or provider logs.
 
@@ -77,6 +79,32 @@ Consider a report that originally covered February. In the [runtime test](../tes
 | `review` | Present the saved brief as historical. Check newer material before relying on it. |
 
 Both valid statuses include the array `index` and a list of `reasons`. The reason `recent` means the retained text starts outside verified coverage. `unverified-history` means an earlier retained block was carried forward. `prior-summary` means a model-written checkpoint was imported. `later-messages` indicates activity after the checkpoint, including a pending operation. Idle markers without errors do not count. This is a conservative check against a supplied session slice. It cannot detect an incomplete client fetch, provide tamper resistance, grant approval or replace a live read before an action. If a project depends on a correction buried in flattened history, restate it as a direct user message.
+
+## Inspect retained line numbers
+
+An ordinary checkpoint can contain a file heading and only a handful of lines. For an accepted checkpoint, inspect the gaps locally without logging the document.
+
+```js
+import { checkpointStatus, readCoverage } from "opencode-briefcase/core"
+
+const result = checkpointStatus(context)
+if (result.status === "covered" || result.status === "review") {
+  const state = context[result.index].metadata.briefcase.state
+  const report = readCoverage(state)
+  if (report.status === "ok") {
+    for (const read of report.reads) {
+      // Link state.items[read.index] to this entry in a private session view.
+      console.log(read.index, read.retained, read.missing, read.differing)
+    }
+  }
+}
+```
+
+The [version 1 report](../src/core/coverage.ts) has a zero-based item index and inclusive pairs of line numbers. It recognizes retained v2 read headings with a digest. A missing number is a gap inside the range the tool reported. A differing number has two distinct retained strings at the same literal path and line, even across overlapping reads. Text may have moved. Neither observation decides which value to use. `unplaced` counts entries without an in-range label and `range` is null for invalid boundaries. A failed validation returns `invalid` with no rows.
+
+No document is opened. Counts exclude sources whose headings disappeared and unnumbered connector results. Identical labels can hide clipping or edits within an excerpt. A tool can imitate line numbers. Always verify the relevant row in the original file, especially before comparing versions. The helper adds nothing to model prompts or session storage.
+
+[Reproduce the example](../examples/inspect-reads.mjs) with `node examples/inspect-reads.mjs cascade-grid` after building. It checks all 72 reconstructed summaries against the local writer's recorded digests. Among 167 read headings in the 24 final states, 70 had gaps and 46 had a line with different text. Both observations can apply to one heading. They measure which line labels survived. They do not identify 70 errors.
 
 ## Compatibility
 

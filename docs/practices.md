@@ -129,6 +129,12 @@ The same paper may arrive as paragraphs, one flattened text field or structured 
 
 [Anthropic’s session design](https://www.anthropic.com/research/managed-agents) separates a durable record from the working window. OpenCode’s [session plugin surface](https://github.com/anomalyco/opencode/blob/v2.7.0/packages/plugin/src/promise/session.ts#L242-L263) gives a plugin a slice of context. A client should retain access to the underlying document through its normal permission system. A full transcript index would have a different privacy and deletion model.
 
+### Make evidence inspectable
+
+[Attribute or Abstain](https://aclanthology.org/2024.emnlp-main.463/) found that evidence quality predicted answer quality more reliably for single facts than for multi-fact responses. The [Attribution Gradients study](https://arxiv.org/html/2510.00361v1) examined 20 readers revising answers in an interface that let them drill into citations. The authors observed more engagement with sources. Neither study tested this plugin.
+
+[Inspecting retained lines](opencode-integration.md#inspect-retained-line-numbers) gives a reviewer one starting point. In our 24 assignments, some read headings named over a hundred lines when only five labels survived. Show the actual intervals, allow access to the underlying file and flag overlapping versions. Missing text can be irrelevant. A visible cite can still be used incorrectly. Measuring human review time and errors would require a separate study with readers.
+
 ### Measure the trigger as well as the summary
 
 A forced compaction measures a fixed boundary. Normal sessions often prepare summaries earlier, then carry a more recent tail. [The automatic comparison](../benchmarks/pressure/design.md) lets the local model meter a full request before the built-in trigger. Audit the reason and retained text on the accepted message. An earlier acknowledgement in the tail is harmless to this comparison. A repeated correction or whole source packet would change the question being tested.
