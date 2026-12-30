@@ -45,6 +45,7 @@ export class Focus {
   private words?: RegExp | null
   private files = new Set<string>()
   private cells = new Set<number>()
+  private cellFiles = new Set<string>()
   private exclusive = false
   private comparison = false
   private historical = false
@@ -71,7 +72,8 @@ export class Focus {
         ))
     )
       this.exclusive = true
-    if (i.kind !== "prohibition") formulaCells(selected ?? i.text, this.cells)
+    if (i.kind !== "prohibition" && formulaCells(selected ?? i.text, this.cells))
+      for (const path of filenames(selected ?? i.text)) this.cellFiles.add(path)
     this.words = undefined
     for (const date of dates(selected ?? i.text)) this.dates.add(date)
     for (const literal of decimals(selected ?? i.text)) this.decimals.add(literal)
@@ -84,8 +86,15 @@ export class Focus {
   scores(rows: readonly (Item | string)[], rawTool = false) {
     const scores = new Float64Array(rows.length)
     if (!this.keys.size && !this.dates.size && !this.clocks.size && !this.decimals.size) return scores
-    if (this.cells.size === 1 && this.files.size === 1 && (rawTool || typeof rows[0] !== "string"))
-      scoreCells(rows, scores, this.cells.values().next().value!, (header) => this.named(header))
+    if (this.cells.size === 1 && (rawTool || typeof rows[0] !== "string")) {
+      // A file in the formula request has a narrower scope than a document
+      // mentioned in an unrelated turn. Ambiguous targets get no bonus.
+      const sources = this.cellFiles.size ? this.cellFiles : this.files
+      if (sources.size === 1)
+        scoreCells(rows, scores, this.cells.values().next().value!, (header) =>
+          filenames(header).some((s) => sources.has(s)),
+        )
+    }
     // Query terms are exclusively letters, digits, "_" and "-". Match them
     // directly for small queries. Larger queries keep the simple token scan.
     if (this.words === undefined) {

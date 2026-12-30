@@ -134,3 +134,20 @@ test("error and blank checks keep both alternatives without choosing a calculate
   const hidden = look(user(query), data('=IFERROR(INDIRECT("A161"),A146)'))
   assert.ok(!saved(hidden).includes("147: A146\t545"))
 })
+
+test("a desk interruption about another document preserves the explicit formula source", () => {
+  const first = look(
+    user(query),
+    data("=$A$161+A146"),
+    { id: "queue", role: "user", text: "Check roster.txt for the next editor." },
+    {
+      id: "editor",
+      role: "tool",
+      text: "Read file roster.txt, lines 1-2\n1: Shift\tEditor\n2: morning\tDev",
+    },
+  )
+  const kept = saved(first)
+  assert.ok(kept.includes("162: A161\t560") && kept.includes("147: A146\t545"))
+  const combined = look(user("Check the formula in B5 in costs.tsv and in roster.txt."), data("=$A$161+A146"))
+  assert.ok(!saved(combined).includes("162: A161\t560"))
+})

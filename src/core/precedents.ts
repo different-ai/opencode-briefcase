@@ -15,10 +15,14 @@ export function formulaCells(text: string, targets: Set<number>) {
   if (!/formula|precedents/i.test(text)) return
   const query =
     /\b(?:formula (?:in|for|at)|precedents (?:of|for)) (?:cell )?(\$?[A-Z]{1,3}\$?[1-9]\d{0,6})(?![\w$!:])/gi
+  let found = false
   for (const m of text.matchAll(query)) {
     const index = cell(m[1]!)
-    if (index !== undefined) targets.add(index)
+    if (index === undefined) continue
+    found = true
+    targets.add(index)
   }
+  return found
 }
 
 const functions = new Set(
