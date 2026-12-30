@@ -106,8 +106,15 @@ Our [five-handoff diagnostic](../benchmarks/rules/README.md) borrows all 15 inde
 ### Leave enough time and room to finish
 
 [Bud ContextCompact 2.0](https://arxiv.org/abs/2610.25516) reports that one coding-task improvement disappeared under a tighter time limit. The authors also observe cases in which the session still fit, yet the remaining space was too small for the agent to finish a turn. Measure time spent compacting separately from the first drafting request and from total time to the submitted work. Count the second read and the decision after the draft. Long summaries can displace working space and short summaries can require expensive source reads. A model with a large window and a short assignment may benefit from leaving the history alone.
+
 ### Point back to a file when the question changes
 
 [Memex](https://arxiv.org/abs/2603.04257) retains underlying interactions separately from the working summary. A local file offers a cheaper opportunity to test part of that idea. For one configured table, remember a line number for each recognized key. Suggest the location only for a direct later question, and let the writer use OpenCode's normal read permission. The source can move. An offset should never substitute for checking the key.
 
 [When Evidence Changes](https://arxiv.org/abs/2610.03902) compares rebuilding memory with reading current evidence and highlights how much the answer depends on record length, reuse and which documents get reopened. [Task-conditioned utility](https://arxiv.org/abs/2611.03930) varies the evidence available to a fixed reader and keeps a cost ledger. Our [file study](../benchmarks/lines/design.md) holds every checkpoint fixed and varies the location hint. It records current row delivery, writing accuracy, the cost of reading again and errors after the record moves.
+
+### Check the final state, including work the writer says it finished
+
+[WorkMem](https://arxiv.org/abs/2612.20547) separates historical records from requirements that can change without invalidating all the prior work. Its project study involves only two participants. It suggests an important check for a project handoff. When one deadline changes, does the next plan still list the right owner, dependencies and unresolved questions? A broad memory graph is outside the session-scoped design here.
+
+[HANDBOOK.md](https://arxiv.org/abs/2607.25398) includes missed checks, prohibited actions and false reports of compliance. Confirm what was actually routed even if the draft says it will wait. [FrontierCowork](https://arxiv.org/abs/2611.41685) tests continuing existing work, discovering requirements and crossing resource boundaries. Its [verification practice](prior-art.md) is a reason to preserve both the delivered bytes and a reproducible check on their behavior. A readable chart file can still show the wrong financial series. In our study, the model provides data and the harness attaches a fixed chart. This is a limited test of what to plot.

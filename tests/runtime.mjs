@@ -576,8 +576,21 @@ try {
     "the actual read tool returns the current row",
     lastRequest().includes("RN-8089,Desk 352") && !lastRequest().includes("RN-8089,Desk 189"),
   )
+  const mismatch = "returned row identifier does not match"
+  check("a changed value on the right row gets no mismatched-key warning", !lastRequest().includes(mismatch))
   await prompt(desk)
   check("no hint is replayed after a new read", !lastRequest().includes("offset 91"))
+  await create()
+  scheduled = { name: "read", arguments: JSON.stringify({ path: "ledger.txt" }) }
+  await prompt("Prepare the plan from ledger.txt. Hold for my review.")
+  await send("compact")
+  writeFileSync(home + "/ledger.txt", ["Roster", ...roster].join("\n"))
+  scheduled = { name: "read", arguments: JSON.stringify({ path: "ledger.txt", offset: 91, limit: 1 }) }
+  await prompt(desk)
+  check(
+    "a shifted table triggers a warning after the live read",
+    lastRequest().includes("RN-8088,Desk 188") && lastRequest().includes(mismatch),
+  )
   if (/2\.(?:4\.6|6\.7|7\.0)$/.test(version)) {
     // Hold both a background hook after it has a result and an ordinary model
     // request. Synchronize on actual receipt, not expected scheduling delays.

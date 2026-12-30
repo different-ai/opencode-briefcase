@@ -222,3 +222,75 @@ test("a forged, stale, hidden or copied locator cannot add a system hint", async
     assert.doesNotMatch(await h.ask(structuredClone(snapshot), query, change), /offset/)
   assert.equal(await (await setup("roster.csv", "/elsewhere")).ask(snapshot), "")
 })
+
+function readOne(keyAtLocation, change = () => {}) {
+  return ({ history, e }) => {
+    const text =
+      "Read file roster.csv, lines 91-91\n91: " +
+      keyAtLocation +
+      ",Desk 705\n[Output truncated. Continue reading with offset: 92]"
+    history.push({
+      type: "assistant",
+      id: "actor",
+      content: [
+        {
+          type: "tool",
+          id: "single",
+          name: "read",
+          state: { status: "completed", content: [{ type: "text", text }] },
+        },
+      ],
+    })
+    e.messages.push(
+      {
+        role: "assistant",
+        id: "actor",
+        content: [
+          {
+            type: "tool-call",
+            id: "single",
+            name: "read",
+            input: { path: "roster.csv", offset: 91, limit: 1 },
+          },
+        ],
+      },
+      {
+        role: "tool",
+        content: [{ type: "tool-result", id: "single", name: "read", result: { type: "text", value: text } }],
+      },
+    )
+    change({ history, e })
+  }
+}
+test("a stale one-line read gets a fixed warning only for the visible, verified result", async () => {
+  const h = await setup()
+  const cp = await h.cut()
+  assert.equal(await h.ask(cp, query, readOne("RN-8089")), "")
+  const warning = await h.ask(cp, query, readOne("RN-8088"))
+  assert.match(warning, /identifier does not match/i)
+  assert.doesNotMatch(warning, /RN-|Desk|705|roster|offset 91/)
+  for (const change of [
+    ({ e }) => {
+      e.messages[2].content[0].input.path = "another.csv"
+    },
+    ({ e }) => {
+      e.messages[2].content[0].input.offset = 81
+    },
+    ({ e }) => {
+      e.messages[3].content[0].result.value += "!"
+    },
+    ({ e }) => {
+      e.messages[3].content[0].id = "other"
+    },
+    ({ history }) => {
+      history[2].content[0].state.status = "error"
+    },
+    ({ history }) => {
+      history.splice(1, 0, { type: "location-switched" })
+    },
+    ({ history }) => {
+      history.push(structuredClone(history[2]))
+    },
+  ])
+    assert.equal(await h.ask(cp, query, readOne("RN-8088", change)), "")
+})

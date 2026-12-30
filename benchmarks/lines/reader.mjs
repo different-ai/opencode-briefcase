@@ -25,6 +25,13 @@ export class ShiftReader extends ReadBudget {
       const offset = notes.match(/use read with offset (\d+) and limit 1 on the table named in the request\./)
       this.hint = offset ? Number(offset[1]) : null
     }
+    if (
+      messages.some(
+        (m) =>
+          m.role === "system" && JSON.stringify(m.content).includes("returned row identifier does not match"),
+      )
+    )
+      this.warned = true
     if (!this.record) return
     for (const m of messages) {
       if (m.role !== "tool") continue
@@ -33,6 +40,14 @@ export class ShiftReader extends ReadBudget {
     }
   }
   receipt() {
-    return { ...super.receipt(), evidence: { hint: this.hint, ranges: this.ranges, row: [...this.row] } }
+    return {
+      ...super.receipt(),
+      evidence: {
+        hint: this.hint,
+        ranges: this.ranges,
+        row: [...this.row],
+        ...(this.warned ? { warned: true } : {}),
+      },
+    }
   }
 }

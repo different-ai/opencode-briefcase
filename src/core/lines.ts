@@ -115,3 +115,15 @@ export function locate(state: State, file: string, index: Lines, question: strin
   if (!line || state.items.some((i) => i.source === index.source && i.text.startsWith(line + ": "))) return
   return line
 }
+
+// Only a single returned line can be checked this way. No text from it is
+// included in the response to the model, even on a mismatch.
+export function moved(state: State, file: string, index: Lines, n: number, text: string) {
+  const digest = header(state, file, index.source)?.readDigest
+  if (!digest || text.length > 8192) return false
+  const [description, row] = text.split("\n", 2)
+  const gutter = n + ": "
+  if (description !== "Read file " + file + ", lines " + n + "-" + n || !row?.startsWith(gutter)) return false
+  const key = firstKey(row.slice(gutter.length))
+  return !!key && !index.slots.startsWith(slot(digest, key), (n - 2) * width)
+}

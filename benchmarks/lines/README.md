@@ -42,3 +42,11 @@ done
 ```
 
 Run `node benchmarks/lines/score.mjs report "$OUT"` to recompute the paired results. The collector rejects different saved bytes or mismatched sources. The report also compares hashes of every Briefcase checkpoint with and without the hint. The key `versusHint.wins` counts wins by the opt-in treatment. No study requires a remote model.
+
+## What happens if the previous row number is stale?
+
+A scripted OpenCode 2.7.0 test confirmed all 30 matching checkpoints. Two requested intervals had survived. Of the six offsets suggested, four led to the exact observation. Both changed exports returned the preceding record. The two missing starts received no hint. Scripting the read establishes the risk without measuring a writer's behavior.
+
+The [first design](design.md) uses the unmodified [position hint](https://github.com/different-ai/opencode-briefcase/tree/116c8f0). Keep that group unchanged. A separate follow-up repeats the ten notes on each small model using the same option with a check on the returned key. If a verified one-line read at the suggested location gives a different recognized key, the next request contains a warning. In the scripted run the warning appeared on both shifted exports and none of the other eight assignments.
+
+To reproduce, use revision `116c8f0` for the seven main conditions and a checkout with the warning for the sensitivity run. Use the `hint` block again with a new folder called `$WRITER-guard` and collect with the actual new revision, saving to `$WRITER-guard.jsonl`. Keep all six JSONL files together. Run `node benchmarks/lines/mismatch.mjs "$OUT"`. Check whether the first read stayed the same, whether the warning arrived, whether the correct row reached the writer and whether the saved note improved. These repeated assignments are a diagnostic, not new independent observations.

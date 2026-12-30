@@ -1,5 +1,5 @@
 import { coveredByCheckpoint } from "../core/checkpoint.js"
-import { lineFile, lines, locate, reuseLines } from "../core/lines.js"
+import { lineFile, lines, locate, moved, reuseLines } from "../core/lines.js"
 import type { SessionContext } from "@opencode/plugin/promise/session"
 import type { Plugin } from "@opencode/plugin"
 import { hash, type State, validate } from "../core/state.js"
@@ -20,6 +20,20 @@ function binding(ctx: Plugin.Context, session: string, state: State) {
   return hash(JSON.stringify([project.id, workspaceID, directory, session, state.checksum]))
 }
 
+function matchesFile(
+  ctx: Plugin.Context,
+  file: string,
+  input: unknown,
+): input is { path: string; offset?: number; limit?: number } {
+  return (
+    !!input &&
+    typeof input === "object" &&
+    "path" in input &&
+    typeof input.path === "string" &&
+    [file, "./" + file, ctx.location.directory + "/" + file].includes(input.path)
+  )
+}
+
 // This instance exists for one proposed compaction. A discarded result cannot
 // install a lookup table. Carry only a verified, unmodified previous projection.
 export class Projection {
@@ -38,21 +52,14 @@ export class Projection {
     else this.prior = checkpoint
   }
   call(id: string, original: History[number] | undefined, input: unknown) {
-    if ("file" in this.spec) {
-      if (
-        !input ||
-        typeof input !== "object" ||
-        !("path" in input) ||
-        typeof input.path !== "string" ||
-        ![this.spec.file, "./" + this.spec.file, this.ctx.location.directory + "/" + this.spec.file].includes(
-          input.path,
-        ) ||
+    if (
+      "file" in this.spec &&
+      (!matchesFile(this.ctx, this.spec.file, input) ||
         "limit" in input ||
-        ("offset" in input && input.offset !== 1)
-      ) {
-        this.disabled = true
-        return
-      }
+        ("offset" in input && input.offset !== 1))
+    ) {
+      this.disabled = true
+      return
     }
     if (this.callID || !id || original?.type !== "assistant") {
       this.disabled = true
@@ -124,7 +131,9 @@ export class Projection {
 // under the normal permissions and must verify the source, which can change.
 export async function lineHint(ctx: Plugin.Context, event: SessionContext, file: string) {
   const first = event.messages[0]
-  const request = event.messages.at(-1)
+  const last = event.messages.at(-1)
+  const returned = last?.role === "tool"
+  const request = returned ? event.messages.at(-3) : last
   if (
     !lineFile(file) ||
     !event.tools?.read ||
@@ -157,14 +166,13 @@ export async function lineHint(ctx: Plugin.Context, event: SessionContext, file:
   )
     return
   const after = history.slice(at + 1)
-  if (
-    after.some(
-      (m) =>
-        m.type === "location-switched" ||
-        (m.type === "assistant" && m.content.some((p) => p.type === "tool")),
-    )
+  if (after.some((m) => m.type === "location-switched")) return
+  const tools = after.flatMap((m) =>
+    m.type === "assistant"
+      ? m.content.filter((p) => p.type === "tool").map((part) => ({ id: m.id, part }))
+      : [],
   )
-    return
+  if (tools.length !== Number(returned)) return
   const user = after.findLast((m) => m.type === "user")
   if (
     !user?.text ||
@@ -178,12 +186,47 @@ export async function lineHint(ctx: Plugin.Context, event: SessionContext, file:
   const index = reuseLines(state, file, binding(ctx, event.sessionID, state), checkpoint.lines)
   if (!index) return
   const n = locate(state, file, index, user.text)
-  if (n)
-    return (
-      "A matching row was omitted from the earlier file read in this checkpoint. If the user wants a fresh check and access is permitted, use read with offset " +
-      n +
-      " and limit 1 on the table named in the request. Lines may have moved. Verify the identifier and columns before using any value."
+  if (!n) return
+  if (returned) {
+    const call = event.messages.at(-2)
+    const typed = tools[0]
+    const result = last.content[0]
+    if (
+      !typed ||
+      typed.id !== call?.id ||
+      after.findIndex((m) => m.id === typed.id) <= after.indexOf(user) ||
+      typed.part.name !== "read" ||
+      typed.part.state.status !== "completed" ||
+      last.content.length !== 1 ||
+      result?.type !== "tool-result" ||
+      result.name !== "read" ||
+      result.id !== typed.part.id ||
+      result.result.type !== "text" ||
+      call?.role !== "assistant"
     )
+      return
+    const original = typed.part.state.content
+    const action = call.content.find(
+      (p) => p.type === "tool-call" && p.id === typed.part.id && p.name === "read",
+    )
+    if (
+      original.length !== 1 ||
+      original[0].type !== "text" ||
+      original[0].text !== result.result.value ||
+      action?.type !== "tool-call"
+    )
+      return
+    const input = action.input
+    if (!matchesFile(ctx, file, input) || input.offset !== n || input.limit !== 1) return
+    if (moved(state, file, index, n, original[0].text))
+      return "The returned row identifier does not match the requested record. Do not use that row. If permitted, check nearby lines for the exact key or report that you could not verify the value."
+    return
+  }
+  return (
+    "A matching row was omitted from the earlier file read in this checkpoint. If the user wants a fresh check and access is permitted, use read with offset " +
+    n +
+    " and limit 1 on the table named in the request. Lines may have moved. Verify the identifier and columns before using any value."
+  )
 }
 
 const missing = "No verified historical match. Check the authorized source or ask for clarification."
