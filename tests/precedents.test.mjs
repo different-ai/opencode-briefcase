@@ -118,3 +118,19 @@ test("a later ordinary request cannot recover a lost formula input by inference"
   const later = compact([{ ...user(query), id: "later" }], { targetTokens: 480, previous: before.state })
   assert.ok(later.ok && !saved(later).includes("162: A161\t560"))
 })
+
+test("error and blank checks keep both alternatives without choosing a calculated result", () => {
+  for (const formula of [
+    "=_xlfn.IFNA(A161,A146)",
+    '=IFERROR(IF(OR(ISBLANK(A161),ISNA(A146)),"",A146),0)',
+    '=IF(ISERR(A161),A146,"not calculated")',
+    '=IF(AND(ISNUMBER(A161),ISTEXT(A146)),A161,"")',
+  ]) {
+    const r = look(user(query), data(formula))
+    const kept = saved(r)
+    assert.ok(kept.includes("162: A161\t560") && kept.includes("147: A146\t545"), formula)
+    assert.ok(kept.includes("102: B5\t" + formula))
+  }
+  const hidden = look(user(query), data('=IFERROR(INDIRECT("A161"),A146)'))
+  assert.ok(!saved(hidden).includes("147: A146\t545"))
+})

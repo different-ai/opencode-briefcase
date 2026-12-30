@@ -21,20 +21,27 @@ export function formulaCells(text: string, targets: Set<number>) {
   }
 }
 
+const functions = new Set(
+  (
+    "SUM IF AVERAGE COUNT COUNTA ROUND MIN MAX AND OR ABS LEFT RIGHT MID LEN TRIM VALUE TEXT " +
+    "CONCATENATE CONCAT NUMBERVALUE IFNA IFERROR ISBLANK ISERR ISERROR ISNA ISNUMBER ISTEXT"
+  ).split(" "),
+)
+
 // Stop at any unknown token. A name, link or quoted cell-like string must
 // not supply a reference. Formulas are untrusted material, like other rows.
 function inputs(formula: string) {
   if (!formula.startsWith("=") || formula.length > 512) return
   const token =
-    /"(?:[^"]|"")*"|(?:SUM|IF|AVERAGE|COUNT|COUNTA|ROUND|MIN|MAX|AND|OR|ABS|LEFT|RIGHT|MID|LEN|TRIM|VALUE|TEXT|CONCATENATE|(?:_xlfn\.)?(?:CONCAT|NUMBERVALUE))\(|(?:\d+(?:\.\d*)?|\.\d+)(?:E[+-]?\d+)?|[() &+*%/<>=,^-]|(\$?[A-Z]{1,3}\$?[1-9]\d{0,6})(?::(\$?[A-Z]{1,3}\$?[1-9]\d{0,6}))?(?![\w.$:(])/iy
+    /"(?:[^"]|"")*"|(?:_xlfn\.)?([A-Z]+)\(|(?:\d+(?:\.\d*)?|\.\d+)(?:E[+-]?\d+)?|[() &+*%/<>=,^-]|(\$?[A-Z]{1,3}\$?[1-9]\d{0,6})(?::(\$?[A-Z]{1,3}\$?[1-9]\d{0,6}))?(?![\w.$:(])/iy
   const ids = new Set<number>()
   token.lastIndex = 1
   while (token.lastIndex < formula.length) {
     const m = token.exec(formula)
-    if (!m) return
-    if (!m[1]) continue
-    const first = cell(m[1]),
-      last = m[2] ? cell(m[2]) : first
+    if (!m || (m[1] && !functions.has(m[1].toUpperCase()))) return
+    if (!m[2]) continue
+    const first = cell(m[2]),
+      last = m[3] ? cell(m[3]) : first
     if (first === undefined || last === undefined || last < first) return
     const columns = (last % width) - (first % width) + 1
     const rows = Math.floor(last / width) - Math.floor(first / width) + 1
