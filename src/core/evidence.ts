@@ -14,6 +14,13 @@ const dates = (s: string) =>
   s.match(
     /(?<![\p{L}\d_./])(?:\d{1,2}([./])\d{1,2}\1\d{4}|\d{4}([./])\d{1,2}\2\d{1,2})(?![\p{L}\d_]|[./]\d)/gu,
   ) ?? []
+// A day can have hundreds of readings. Treat an exact clock value as
+// one searchable literal, including any seconds, fractions and UTC offset.
+// The time is a relevance clue only. No timezone or hour conversion.
+const clocks = (s: string) =>
+  s.match(
+    /(?:(?<![\p{L}\d_:+.-])|(?<=\dT))(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)?(?![\p{L}\d_:+-]|\.\d)/gu,
+  ) ?? []
 const terms = (text: string) => text.toLowerCase().match(/[\p{L}\d_-]{3,}/gu) ?? []
 const filenames = (text: string) =>
   text
@@ -24,6 +31,7 @@ const filenames = (text: string) =>
 export class Focus {
   private keys = new Set<string>()
   private dates = new Set<string>()
+  private clocks = new Set<string>()
   private words?: RegExp | null
   private files = new Set<string>()
   private exclusive = false
@@ -54,6 +62,7 @@ export class Focus {
       this.exclusive = true
     this.words = undefined
     for (const date of dates(selected ?? i.text)) this.dates.add(date)
+    for (const time of clocks(selected ?? i.text)) this.clocks.add(time)
     for (const term of terms(selected ?? i.text)) if (!stop.has(term)) this.keys.add(term)
     if (i.kind !== "prohibition") for (const path of filenames(selected ?? i.text)) this.files.add(path)
   }
@@ -61,7 +70,7 @@ export class Focus {
   // A shared column or date must not drown out a rare branch name.
   scores(rows: readonly (Item | string)[]) {
     const scores = new Float64Array(rows.length)
-    if (!this.keys.size && !this.dates.size) return scores
+    if (!this.keys.size && !this.dates.size && !this.clocks.size) return scores
     // Query terms are exclusively letters, digits, "_" and "-". Match them
     // directly for small queries. Larger queries keep the simple token scan.
     if (this.words === undefined) {
@@ -72,26 +81,23 @@ export class Focus {
           : null
     }
     const matches = new Map<string, number[]>()
+    function record(term: string, index: number) {
+      const prior = matches.get(term)
+      if (!prior) matches.set(term, [index])
+      else if (prior[prior.length - 1] !== index) prior.push(index)
+      else return false
+      return true
+    }
     for (let index = 0; index < rows.length; index++) {
       const row = rows[index]!
       const text = typeof row === "string" ? row : row.text
-      // Keep dotted and slash-separated literals out of the generated
-      // word expression. Match each requested date at most once per row.
-      if (this.dates.size)
-        for (const date of dates(text)) {
-          if (!this.dates.has(date)) continue
-          const prior = matches.get(date)
-          if (!prior) matches.set(date, [index])
-          else if (prior[prior.length - 1] !== index) prior.push(index)
-        }
+      // Keep punctuated literals out of the generated word expression.
+      if (this.dates.size) for (const date of dates(text)) if (this.dates.has(date)) record(date, index)
+      if (this.clocks.size) for (const time of clocks(text)) if (this.clocks.has(time)) record(time, index)
       let hits = 0
       const tokens = this.words ? (text.toLowerCase().match(this.words) ?? []) : terms(text)
       for (const word of tokens) {
-        if (!this.keys.has(word)) continue
-        const found = matches.get(word)
-        if (!found) matches.set(word, [index])
-        else if (found[found.length - 1] !== index) found.push(index)
-        else continue
+        if (!this.keys.has(word) || !record(word, index)) continue
         if (++hits === 8) break
       }
     }
