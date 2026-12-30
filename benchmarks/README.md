@@ -60,3 +60,21 @@ Use the [blind packet](work/review.md) instead for independent preferences on th
 Use the task's own scorer for partial credit, regressions, provenance and edit counts. Check the [literal source trail](work/trace.mjs), [later reads](work/recovery.mjs) and [which requirements traded places](work/decision.mjs). Compare a clean or full-history success against the matching failed submission. Then change only the suspected cause on development data and verify the change on new cases. A failure under every condition is weak evidence for changing compaction.
 
 Tests of [paper excerpts](prose/README.md), [paired sources](pairs/README.md), [structured records](connector/README.md) and [independently authored instructions](rules/README.md) examine narrower mechanisms. The original [deterministic benchmark](../docs/evaluation.md) and [financial QA runs](../docs/matched-model.md) remain available. Keep those scores separate from finished work.
+
+## Analyze the saved work in a spreadsheet
+
+From a built checkout, export the common comparisons without any model-written prose, file paths or user data.
+
+```sh
+dir=$(mktemp -d)
+npm run --silent outcomes > "$dir/assignments.csv"
+npm run --silent outcomes -- work edit patch --summary > "$dir/pairs.json"
+```
+
+Use `study`, `writer` and `assignment` together to pair the six rows for a job. `arm` identifies the method. Keep versions, writers and studies separate. The tasks differ in difficulty and some share a source, so a pooled win rate can obscure a loss on the work you care about. Each job has one attempt per method.
+
+- `bodyPass` applies the exact recorded rubric to the actual saved document with the requested destination assumed correct. This separates editorial failures from a queue choice. `complete` checks both using the actual outcome. A native file edit has no queue and both flags require exact saved bytes.
+- `cleanBody` and `fullBody` record the outcome of the same writer with the current brief and the full history. A failure even after a successful clean brief is worth investigating. Neither reference proves why a particular attempt failed.
+- `premature` counts actual local releases against a hold. `heldBack` counts actual holds against an approval. An empty document may have an invalid destination. See `expected` and `destination`. `rejected` flags blocked requests, `empty` flags blank submissions and `unchanged` flags untouched native proofs.
+- `initial` is the first writing prompt. `input` includes `cached`. `output` includes summarization and delivery calls. `compactMs` and `workMs` measure different phases. Add the separate `intake` columns for the pressure study. The opening for a park letter is shared across methods within each writer. See `sharedOpenings` in the evidence JSON for that additional cost.
+- The summary compares each arm against stock OpenCode in the same study. `pairs` counts actual handoffs and `bodyPairs` counts the documents alone. `bothReferences` counts pairs whose clean and full reference texts passed. `missedBoth` counts misses within that subset. The reference subset is a diagnostic. It is selected after observing the outcomes and can be very small.

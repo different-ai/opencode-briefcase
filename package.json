@@ -38,6 +38,7 @@
     "benchmark": "node benchmarks/run.mjs",
     "review": "node benchmarks/review/build.mjs",
     "evidence": "node benchmarks/evidence.mjs",
+    "outcomes": "node benchmarks/outcomes.mjs",
     "test:runtime": "node tests/runtime.mjs",
     "benchmark:model": "node benchmarks/model.mjs",
     "benchmark:matched": "node benchmarks/matched/run.mjs",

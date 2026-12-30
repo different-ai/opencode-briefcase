@@ -15,6 +15,8 @@ export const published = ["work", "edit", "patch"]
 export const large = ["work"]
 
 const studies = {
+  tracing: ["tracing/results", "tracing", "-current", 8, "0addf5b6e0f7a698f7740078ed9cee16604c7fb5"],
+  months: ["months/results", "months", "-current", 12, "282e16579a304544c43b7ca06da49b3160fc1f75"],
   bulletins: ["bulletins/results", "bulletins", "", 10, "4f0bbda9958559f78f250e599a014164bf0c7727"],
   work: ["work/results/test", "test", "", 24, "7d4ec641cae46b4b352a6910ecc389aeed5cac38"],
   edit: ["edit/results", "edits", "", 12, "5c136c8d8db18c23b1b28babf51a829009926a27"],
@@ -204,7 +206,7 @@ export function openStudy(key, writers = ["qwen", "granite"], compare = false) {
     byWriter: Object.fromEntries(writers.map((w, i) => [w, panel(runs[i])])),
     measured: panel(byArm((k) => runs.flatMap((x) => x[k]))),
   }
-  return { report, runs }
+  return { report, runs, split }
 }
 export function explain({ key, writers, version, revision, n, measured, replay }) {
   const desc = key === "patch" ? "exact file" : "complete handoff"
