@@ -27,6 +27,8 @@ import * as articles from "../papers/protocol.mjs"
 import * as filings from "../filing/protocol.mjs"
 import { Desk, permissions } from "../filing/desk.mjs"
 import * as ruleProtocol from "../rules/protocol.mjs"
+import * as patchTasks from "../patch/tasks.mjs"
+import * as patchSession from "../patch/session.mjs"
 import * as workProtocol from "../work/protocol.mjs"
 import * as automatic from "../pressure/session.mjs"
 import * as blocked from "../work/blocked.mjs"
@@ -97,7 +99,7 @@ const protocols = new Map([
   ["sheets", books],
   ["reports", reports],
   ["filing", filings],
-  ["work", workProtocol],
+  ["work", values.work === "patch" ? patchTasks : workProtocol],
   ["rules", ruleProtocol],
   ["papers", articles],
   ["vintages", vintages],
@@ -109,7 +111,8 @@ const study = protocols.get(corpus) ?? originalProtocol
 const external = !!corpus
 const filing = study === filings
 const rules = study === ruleProtocol
-const work = study === workProtocol || rules
+const patch = study === patchTasks
+const work = study === workProtocol || rules || patch
 const pressure = work && values.work === "pressure"
 const visits = work && values.work === "visits"
 const shifts = work && values.work === "shifts"
@@ -185,6 +188,9 @@ const listen = async (s) => {
 assert.match(values.model, /^[a-z0-9-]{1,80}$/)
 const model = { id: values.model, providerID: "local" }
 const digest = (s) => createHash("sha256").update(s).digest("hex")
+// The proof must stay at the same path, with the same last-read state,
+// from intake through the final edit.
+if (patch) assert.equal(batch.length, 1, "Use a one-case --batch for a native edit")
 const home = realpathSync(mkdtempSync(join(tmpdir(), "briefcase-matched-")))
 let state, proc, port
 const password = randomUUID()
@@ -238,7 +244,8 @@ async function generate(body) {
     assert.equal(body.tools, undefined)
     payload.grammar = 'root ::= "A" | "B"'
     payload.max_tokens = 8
-  } else if (work && !summary) workSession.options(state, body, payload, home)
+  } else if (patch && !summary) patchSession.options(state, body, payload)
+  else if (work && !summary) workSession.options(state, body, payload, home)
   else if (!summary && filing) {
     payload.tools = body.tools.filter((t) => ["read", "write"].includes(t.function.name))
     assert.deepEqual(payload.tools.map((t) => t.function.name).sort(), ["read", "write"])
@@ -371,7 +378,9 @@ const proxy = createServer(async (req, res) => {
       usage = reply.usage
       delta =
         work && state.phase !== "compact"
-          ? workSession.action(state, reply)
+          ? patch
+            ? state.session.answer(reply)
+            : workSession.action(state, reply)
           : state.phase === "file"
             ? state.desk.admit(reply.tools)
             : { role: "assistant", content: reply.text }
@@ -458,16 +467,18 @@ async function start(arm, baseURL) {
     plugins,
     ...(work
       ? {
-          permissions: visits
-            ? [
-                ...workProtocol.permissions,
-                ...[lookup.tool, "briefcase_lookup"].map((action) => ({
-                  action,
-                  resource: "*",
-                  effect: "allow",
-                })),
-              ]
-            : workProtocol.permissions,
+          permissions: patch
+            ? patchSession.permissions
+            : visits
+              ? [
+                  ...workProtocol.permissions,
+                  ...[lookup.tool, "briefcase_lookup"].map((action) => ({
+                    action,
+                    resource: "*",
+                    effect: "allow",
+                  })),
+                ]
+              : workProtocol.permissions,
           ...workSession.settings(arm),
         }
       : filing
@@ -526,7 +537,9 @@ async function trial(arm, t, i, retry) {
   const stages = rules
     ? ruleProtocol.stages(t, arm)
     : arm === "clean"
-      ? workProtocol.reference(t)
+      ? patch
+        ? patchTasks.reference(t)
+        : workProtocol.reference(t)
       : multiple
         ? study.phases(t)
         : [{ files, history }]
@@ -560,7 +573,7 @@ async function trial(arm, t, i, retry) {
     return rows
   }
   for (const { history, files } of stages) {
-    for (const f of state?.files ?? []) rmSync(join(home, f.path), { force: true })
+    if (!patch) for (const f of state?.files ?? []) rmSync(join(home, f.path), { force: true })
     state = { arm, task: t, history, files, phase: "prefix", turn: 0, reads: 0, totalReads, calls }
     for (const f of files) {
       assert.match(f.path, /^[a-z0-9-]+\.txt$/)
@@ -678,6 +691,18 @@ async function trial(arm, t, i, retry) {
     state = prepared
     const name = t.id + "-" + arm
     if (rules) return ruleProtocol.finishChoice({ state, step, checkpoints, inputDigest, compactMs, version })
+    if (patch)
+      return patchSession.deliver({
+        step,
+        home,
+        state,
+        name,
+        out,
+        checkpoints,
+        version,
+        inputDigest,
+        compactMs,
+      })
     if (work) {
       if (values.order) state.probe = exposure(t, checkpoints, values.order)
       if (values.notice) state.probe = probe(t, checkpoints, values.notice, model.id)
