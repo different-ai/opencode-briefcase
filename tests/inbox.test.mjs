@@ -49,3 +49,16 @@ test("a proposed reply must stand on its own and follow the mixed request", () =
       assert.equal(grade(t, changed, t.action).passed[i], false, t.id + "/" + i)
   }
 })
+
+import { agreement } from "../benchmarks/inbox/score.mjs"
+
+test("mail comparison counts disagreements separately and rejects a changed assignment", () => {
+  const bit = (id, pass) => ({ id, calls: [{ model: "w" }], score: { passed: Array(8).fill(pass) } })
+  const a = [true, true, false, false].map((p, i) => bit(i, p))
+  const b = [true, false, true, false].map((p, i) => bit(i, p))
+  assert.deepEqual(agreement(a, b), { wins: 1, losses: 1, both: 1, neither: 1 })
+  assert.throws(() => agreement(a, b.slice(1)))
+  assert.throws(() => agreement(a, b.toReversed()))
+  b[1].calls[0].model = "other"
+  assert.throws(() => agreement(a, b))
+})
