@@ -29,7 +29,10 @@ export function validateTrace(t, r) {
   for (const [i, claim] of r.trace.entries()) {
     assert.equal(claim.term, expected[i].term)
     assert.equal(claim.used, expected[i].used)
-    assert.match(claim.seen, reference ? /^$/ : t.family === "visits" ? /^[01]$/ : /^[01]{3}$/)
+    assert.match(
+      claim.seen,
+      reference ? /^$/ : ["visits", "pressure"].includes(t.family) ? /^[01]$/ : /^[01]{3}$/,
+    )
   }
 }
 export function traceTotals(rows) {
