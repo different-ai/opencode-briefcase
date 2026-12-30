@@ -7,7 +7,7 @@ import { resolve, join } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 import { once } from "node:events"
 import assert from "node:assert/strict"
-import { validate } from "opencode-briefcase/core"
+import { validate, checkpointStatus } from "opencode-briefcase/core"
 const binary = resolve(process.argv[2] || "opencode")
 const version = execFileSync(binary, ["--version"], { encoding: "utf8" }).trim()
 if (!/v?2\./.test(version)) throw Error("Pass a path to an OpenCode v2 binary")
@@ -23,10 +23,42 @@ let usage = 800
 let calls = 0
 let scheduled
 let serial = 0
+let gates
+function barrier() {
+  const arrived = Promise.withResolvers()
+  const resume = Promise.withResolvers()
+  return {
+    async hold(info) {
+      arrived.resolve(info)
+      await resume.promise
+    },
+    release: () => resume.resolve(),
+    async wait() {
+      const signal = AbortSignal.timeout(10000)
+      return Promise.race([
+        arrived.promise,
+        new Promise((_, reject) =>
+          signal.addEventListener("abort", () => reject(new Error("Expected a pending operation")), {
+            once: true,
+          }),
+        ),
+      ])
+    },
+  }
+}
 const mock = createServer(async (req, res) => {
   let b = ""
   for await (const c of req) b += c
   const body = JSON.parse(b || "{}")
+  if (gates && req.url === "/gate") {
+    await gates.checkpoint.hold(body)
+    res.end("ok")
+    return
+  }
+  if (gates && JSON.stringify(body.messages).includes("Check the map before continuing.")) {
+    await gates.request.hold()
+    if (res.destroyed) return
+  }
   requests.push(body)
   res.writeHead(200, { "Content-Type": "text/event-stream" })
   const summary = JSON.stringify(body.messages.at(-1)).includes("## Objective")
@@ -110,7 +142,9 @@ async function api(path, data) {
   })
   const t = await res.text()
   if (!res.ok) throw Error(res.status + " " + t.slice(0, 400))
-  return t ? JSON.parse(t).data : null
+  if (!t) return null
+  const response = JSON.parse(t)
+  return path.endsWith("/interrupt") ? response : response.data
 }
 async function stop() {
   if (!proc || proc.exitCode !== null || proc.signalCode) return
@@ -133,6 +167,9 @@ async function start(targetTokens = 1500, root = home, lookup) {
             package: root + "/node_modules/opencode-briefcase",
             options: { targetTokens, reinforce: true, debug: true, ...(lookup ? { lookup } : {}) },
           },
+          ...(gates
+            ? [{ package: home + "/gate", options: { endpoint: new URL("/gate", baseURL).href } }]
+            : []),
         ]
       : [],
     ...(lookup
@@ -502,6 +539,98 @@ try {
       revisionResult.includes("3226.0800") &&
       !revisionResult.includes("9083.0800"),
   )
+  if (/2\.(?:4\.6|6\.7|7\.0)$/.test(version)) {
+    // Hold both a background hook after it has a result and an ordinary model
+    // request. Synchronize on actual receipt, not expected scheduling delays.
+    mkdirSync(home + "/gate")
+    copyFileSync(new URL("./gate.mjs", import.meta.url), home + "/gate/index.js")
+    writeFileSync(
+      home + "/gate/package.json",
+      JSON.stringify({ name: "fixture-gate", type: "module", exports: { ".": "./index.js" } }),
+    )
+    gates = { checkpoint: barrier(), request: barrier() }
+    try {
+      await start()
+      await create()
+      await prompt("Use February for the report.")
+      usage = 40000
+      await prompt("Keep the figures private.")
+      const pending = await gates.checkpoint.wait()
+      check(
+        "background candidate is prepared but not accepted",
+        pending.hasFirst && pending.coverage && !checkpoint(await context()),
+      )
+      usage = 800
+      await api(session + "prompt", { text: "Check the map before continuing." })
+      await gates.request.wait()
+      const result = await api(session + "interrupt", {})
+      check("interrupted the session during background compaction", result?.interrupted === true)
+      gates.request.release()
+      gates.checkpoint.release()
+      await api("experimental/" + session + "wait", {})
+      check("no checkpoint appeared after the interruption", !checkpoint(await context()))
+      await prompt("Use May instead of February for the report.")
+      const after = await send("compact")
+      const manual = checkpoint(after)
+      // In 2.4.6 and 2.6.7 interrupting the writer does not cancel the
+      // compaction fiber. The 2.7.0 runtime has an explicit cancellation path.
+      if (/2\.7\.0$/.test(version))
+        check("the canceled candidate was discarded", manual?.metadata?.fixtureProposal > 1)
+      else
+        check("the older runtime reused its first pending summary", manual?.metadata?.fixtureProposal === 1)
+      const status = checkpointStatus(after)
+      const historical = manual?.metadata?.briefcase?.state.coverage === pending.coverage
+      check(
+        "a correction after interruption is covered or explicitly marked for review",
+        historical
+          ? status.status === "review" &&
+              status.reasons.includes("recent") &&
+              manual.metadata.recent?.includes("Use May instead of February for the report.")
+          : status.status === "covered" &&
+              manual?.summary.includes("Use May instead of February for the report."),
+      )
+      // A new background pass can use the same measured prefix. In that case
+      // check the warning and an actual restatement as a separate user turn.
+      if (historical) {
+        await prompt("Check the latest reporting period.")
+        check(
+          "the writer gets the late correction and a warning",
+          lastRequest().includes("recent context may update") &&
+            lastRequest().includes("Use May instead of February for the report."),
+        )
+        await prompt("Use May instead of February for the report.")
+      }
+      const current = historical ? await send("compact") : after
+      const resumed = checkpoint(current)
+      const state = resumed?.metadata?.briefcase?.state
+      if (historical) {
+        check(
+          "copied recent text stays unverified after restatement",
+          checkpointStatus(current).reasons?.includes("unverified-history"),
+        )
+        await prompt("Read back the final reporting period.")
+        check(
+          "older flattened history carries a warning after another compaction",
+          lastRequest().includes("contains unverified text"),
+        )
+      }
+      check(
+        "a fresh compaction after interruption covers the later correction",
+        validate(state) &&
+          state.coverage !== pending.coverage &&
+          state.items.some(
+            (i) => i.text === "Use May instead of February for the report." && i.status === "active",
+          ) &&
+          state.items.some((i) => i.text === "Use February for the report." && i.status === "superseded") &&
+          resumed.summary.includes("Keep the figures private."),
+      )
+    } finally {
+      gates.request.release()
+      gates.checkpoint.release()
+      gates = undefined
+      usage = 800
+    }
+  }
   // An optional older tarball provides a real upgrade test without requiring
   // network access or a checkout of repository history for the main suite.
   if (process.argv[3]) {

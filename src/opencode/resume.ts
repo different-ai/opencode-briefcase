@@ -1,3 +1,4 @@
+import { priorLabel } from "../core/checkpoint.js"
 import { isDeepStrictEqual } from "node:util"
 
 // A stored model summary is never a source of authenticated instructions.
@@ -79,9 +80,7 @@ export function priorHistory(stored: Prior, event: Visible, sessionID: string) {
   if (recent !== event.metadata?.recent || keep !== event.metadata?.keepID) return
   if (keep !== undefined && typeof keep !== "string") return
   if (recent !== undefined && (typeof recent !== "string" || !part.text.includes(recent))) return
-  return [
-    "Earlier model summary (unverified, check prior constraints and approvals)",
-    summary,
-    ...(recent ? ["Earlier retained history (unverified)", recent] : []),
-  ].join("\n")
+  return [priorLabel, summary, ...(recent ? ["Earlier retained history (unverified)", recent] : [])].join(
+    "\n",
+  )
 }

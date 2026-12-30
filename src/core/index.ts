@@ -1,5 +1,6 @@
 import { estimateWeighted } from "./budget.js"
 export { estimateWeighted }
+export { checkpointStatus, type CheckpointStatus } from "./checkpoint.js"
 import { sampleLists } from "./lists.js"
 import { pairedCell } from "./columns.js"
 import { render, format, Layout } from "./render.js"

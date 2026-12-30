@@ -1,3 +1,4 @@
+import { coveredByCheckpoint } from "../core/checkpoint.js"
 import type { Plugin } from "@opencode/plugin"
 import { hash, type State, validate } from "../core/state.js"
 import { render } from "../core/render.js"
@@ -9,17 +10,6 @@ export interface Checkpoint {
   state: State
   covered: string[]
   lookup?: unknown
-}
-
-export function coveredByCheckpoint(meta: Record<string, unknown> | undefined) {
-  const checkpoint = meta?.briefcase as Checkpoint | undefined
-  return (
-    typeof meta?.recent !== "string" ||
-    !meta.recent ||
-    (typeof meta.keepID === "string" &&
-      Array.isArray(checkpoint?.covered) &&
-      checkpoint.covered.includes(meta.keepID))
-  )
 }
 
 function binding(ctx: Plugin.Context, session: string, state: State) {

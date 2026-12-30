@@ -43,7 +43,7 @@ The [server hook documentation](https://opencode.ai/docs/build/plugins/server/) 
 | Surface | What happens |
 | --- | --- |
 | `session.hook("prompt")` | Fingerprint the incoming text before attachments and skills resolve. Merge with existing metadata. This is a consistency check, never proof of authority by itself. |
-| `session.hook("context")` | Leave ordinary messages and tool sequencing intact. Optionally append a static system reminder. An uncovered runtime tail triggers a caution even without that option. |
+| `session.hook("context")` | Leave ordinary messages and tool sequencing intact. Optionally append a static system reminder. An uncovered runtime tail or inherited unverified history triggers a caution even without that option. |
 | `session.hook("compaction")` | Match only the supplied prefix against typed records from `ctx.session.context`. Only exact visible text from a stored user record is eligible. Ignore synthetic prompts, reasoning, tools' inputs and neighboring skill text. Preserve an existing hook result. Supply summary and metadata only on success. |
 | Model selection and requests | Read `ctx.model.list` and provider configuration for current limits and native settings. No model switching by the plugin, request header overrides, HTTP interception or usage fabrication. OpenCode supports model request hooks and transient generation. No generation is required here, so no recursive calls. |
 | Storage and recovery | Use the completed compaction message as the only checkpoint. The SDK also exposes key/value storage, which would require separate scoping, reconciliation and cleanup. `session.context` returns active history. It cannot guarantee recovery of pre-compaction text. |
@@ -57,6 +57,25 @@ The [server hook documentation](https://opencode.ai/docs/build/plugins/server/) 
 OpenCode reconstructs the kept tail from [history](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/session/history.ts) and [flattens messages](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/session/recent-text.ts). A foreground hook can see the entire conversation including the kept messages. A background hook can see less. If the retained anchor falls outside the recorded IDs, the context hook warns that newer information can supersede the snapshot. At the next compaction, the adapter protects the visible tail as unverified text or defers if it cannot fit. A line beginning with a user label inside flattened tool output cannot safely be treated as a genuine prompt. A late March correction remains visible, while structured February metadata can still describe the older prefix. Clients must check that boundary. A typed accepted-tail API would enable stronger reconciliation.
 
 A fork may remap message IDs. Item source IDs from an inherited checkpoint refer to the original historical record. They are labels, not permission to access the parent. Reverts rely on the actual runtime slice. A switch can change budgets or make a native window unavailable. An unsupported prior checkpoint, redacted mismatch, malformed state, unknown user message or exception triggers ordinary runtime handling. Fallback can require a working provider.
+
+### Interruption and freshness
+
+Consider a report that originally covered February. In the [runtime test](../tests/runtime.mjs), an observer plugin numbers proposed results. It blocks the first result after Briefcase returns and also blocks the next ordinary request at the loopback provider. The test interrupts the writer through the session API. Both operations are still pending when it does so. No checkpoint has been accepted. The next user correction changes February to May. The test then requests manual compaction.
+
+- On [2.4.6](https://github.com/anomalyco/opencode/blob/v2.4.6/packages/core/src/session/compaction.ts#L314-L346) and [2.6.7](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/session/compaction.ts#L310-L344), the manual operation could still use proposal 1. Stopping the writer did not discard the pending background work.
+- On [2.7.0](https://github.com/anomalyco/opencode/blob/v2.7.0/packages/core/src/session/compaction.ts#L377-L451), OpenCode discarded the blocked proposal. It could prepare a new one using the same last measured response. This explains why a new proposal can still have identical coverage.
+- In the observed runs all three kept May in the runtime's recent text while the structured snapshot still said February. The combined context reached the writer with a caution. Restating the correction in a direct turn allowed a later checkpoint to mark February superseded and May active. Inherited flattened text still carries a warning. A warning cannot guarantee the model uses the correction.
+
+**For clients**, pass the entire active message array from OpenCode to `checkpointStatus` from `opencode-briefcase/core`. This [read-only helper](../src/core/checkpoint.ts) returns a versioned status with no conversation content. It does not query the server or reconstruct a lost instruction.
+
+| Status | How to display the checkpoint |
+| --- | --- |
+| `absent` | There is no completed checkpoint or the latest completed one belongs to another compactor. |
+| `invalid` | Do not present a structured view. A state, summary or input shape failed a consistency check. |
+| `covered` | The supplied slice has a matching checkpoint with no detected coverage warning. This says nothing about recall, correctness, omissions or authority. |
+| `review` | Present the saved brief as historical. Check newer material before relying on it. |
+
+Both valid statuses include the array `index` and a list of `reasons`. The reason `recent` means the retained text starts outside verified coverage. `unverified-history` means an earlier retained block was carried forward. `prior-summary` means a model-written checkpoint was imported. `later-messages` indicates activity after the checkpoint, including a pending operation. Idle markers without errors do not count. This is a conservative check against a supplied session slice. It cannot detect an incomplete client fetch, provide tamper resistance, grant approval or replace a live read before an action. If a project depends on a correction buried in flattened history, restate it as a direct user message.
 
 ## Compatibility
 
@@ -76,4 +95,4 @@ npm run test:runtime -- /absolute/path/to/opencode
 npm run test:runtime -- /absolute/path/to/opencode /path/to/opencode-briefcase-0.1.0-rc.1.tgz
 ```
 
-Mocked callbacks separately exercise parallel sessions, discarded prefixes, retries, rejected reads and native deferral. Cancellation and concurrent sessions were not stress-tested against real providers. These checks complement OpenCode's own regression tests for [2.4.6](https://github.com/anomalyco/opencode/blob/v2.4.6/packages/core/test/session-compaction.test.ts) and [2.6.7](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/test/session-compaction.test.ts).
+Mocked callbacks separately exercise parallel sessions, discarded prefixes, retries, rejected reads and native deferral. The interruption test uses a real OpenCode server with a scripted loopback provider. No production provider was stress-tested. These checks complement OpenCode's own regression tests for [2.4.6](https://github.com/anomalyco/opencode/blob/v2.4.6/packages/core/test/session-compaction.test.ts) and [2.6.7](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/test/session-compaction.test.ts).
