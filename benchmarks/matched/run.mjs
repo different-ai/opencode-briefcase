@@ -60,6 +60,7 @@ const { values } = parseArgs({
     "copy-only": { type: "boolean" },
     "file-plan": { type: "string" },
     "plain-pair": { type: "boolean" },
+    "block-pair": { type: "boolean" },
     presentation: { type: "string" },
     "line-hints": { type: "boolean" },
     vintages: { type: "string" },
@@ -176,9 +177,12 @@ const batch = chosen.slice(startAt, stopAt)
 const copy = values["copy-only"]
 let plan = values["file-plan"]
 const pairedPlans = plan === "paired"
-const pairedViews = values["plain-pair"]
+const pairedViews = values["plain-pair"] || values["block-pair"]
+const comparisonView = values["block-pair"] ? "blocks" : "transcript"
+assert.ok(!values["plain-pair"] || !values["block-pair"])
 if (pairedViews) {
-  assert.ok(work && ["dev", "test", "inbox", "gallery"].includes(values.work) && values.arm === "briefcase")
+  const splits = values["block-pair"] ? ["edits", "inbox", "gallery"] : ["dev", "test", "inbox", "gallery"]
+  assert.ok(work && splits.includes(values.work) && values.arm === "briefcase")
   assert.ok(
     !plan &&
       !copy &&
@@ -962,8 +966,8 @@ try {
     })
   const conditions = pairedViews
     ? startAt % 4 === 0
-      ? ["ordinary", "transcript"]
-      : ["transcript", "ordinary"]
+      ? ["ordinary", comparisonView]
+      : [comparisonView, "ordinary"]
     : pairedPlans
       ? startAt % 4 === 0
         ? ["observe", "guide"]

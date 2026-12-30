@@ -15,8 +15,10 @@ const view = (k) => (k === "ordinary" ? undefined : k)
 const checkHash = (s) => assert.match(s, /^[0-9a-f]{64}$/)
 const writers = ["qwen", "granite"]
 
-function confirmed(split, rows, model, mode) {
-  assert.ok(["dev", "test", "inbox", "gallery"].includes(split) && modes.includes(mode))
+export function confirmed(split, rows, model, mode) {
+  assert.ok(
+    ["dev", "test", "inbox", "gallery", "edits"].includes(split) && [...modes, "blocks"].includes(mode),
+  )
   const data = verify(load(split), rows, methods, view(mode), "plain-" + mode)
   assert.equal(rows[0].calls[0].model, model)
   assert.equal(rows[0].version, "opencode v" + (["dev", "test"].includes(split) ? "2.6.7" : "2.7.0"))
@@ -29,7 +31,7 @@ function confirmed(split, rows, model, mode) {
   return data
 }
 
-function receipts(split, dir, revision, model, mode) {
+export function receipts(split, dir, revision, model, mode) {
   const rows = collect(load(split), dir, revision, model, methods, view(mode), "plain-" + mode)
   for (const r of rows) {
     const raw = JSON.parse(readFileSync(join(dir, r.id + "-briefcase.json"), "utf8"))

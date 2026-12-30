@@ -1,3 +1,4 @@
+import { sourceBlocks } from "./blocks.js"
 import { transcript } from "./transcript.js"
 import { units } from "./budget.js"
 import { arithmetic } from "./arithmetic.js"
@@ -156,7 +157,8 @@ export function format(state: State): {
   if (!validate(state)) throw new Error("Unsupported or damaged Briefcase checkpoint")
   if (state.version === 1) return { summary: legacy(state.items) }
   if (state.presentation === "transcript") return { summary: transcript(state.items) }
-  const display = state.presentation ? plan(state) : undefined
+  const blocks = state.presentation === "blocks" ? sourceBlocks(state.items) : undefined
+  const display = state.presentation && !blocks ? plan(state) : undefined
   const groups = new Map<Section, string[]>()
   const ids = new Map<string, string>()
   const prompts = new Map<string, number>()
@@ -167,7 +169,8 @@ export function format(state: State): {
     const lines = groups.get(key) ?? []
     if (i.source.length > 12 && !ids.has(i.source))
       ids.set(i.source, "@" + String(ids.size + 1).padStart(3, "0"))
-    if (display?.omit.has(i)) continue
+    const block = blocks?.get(i)
+    if (display?.omit.has(i) || block === "") continue
     const source = ids.get(i.source) ?? i.source
     if (state.grouped && key === "request") {
       const row = prompts.get(i.source)
@@ -175,7 +178,8 @@ export function format(state: State): {
         prompts.set(i.source, lines.length)
         lines.push(fragment(i, source, false))
       } else lines[row] += " " + fragment(i, source, true)
-    } else if (display?.continuation.has(i)) lines.push("  " + escape(i.text))
+    } else if (block) lines.push(serialize(i, source) + block)
+    else if (display?.continuation.has(i)) lines.push("  " + escape(i.text))
     else lines.push(serialize(i, source) + (display?.partial.has(i) ? " (partial)" : ""))
     groups.set(key, lines)
   }
