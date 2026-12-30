@@ -86,6 +86,7 @@ The comparison follows one idea from [ACON](https://arxiv.org/abs/2510.00615). E
 - Test the explanation. [What Eviction Destroys](https://arxiv.org/abs/2609.08279) restores missing evidence to isolate recoverable errors. Try restoring a source excerpt without an answer, or removing a competing old observation while holding the newest evidence fixed. Such a diagnostic intervention may use knowledge of the task and belongs outside the main comparison.
 - Check repeated instructions across every consecutive compaction. Report actual readers and writers separately from tests of string retention. A correction counter is a proxy for reviewer effort. It does not measure time saved.
 - Lock data and grading criteria before inference. Include negative results and read the actual files. [Prior art](prior-art.md) lists inspected implementations. The [original research notes](research.md) cover additional findings and limitations.
+
 ### Check behavior against someone else's instructions
 
 [The Compaction Cliff](https://arxiv.org/abs/2608.22752) studies how safety rules and episodic logs fare over repeated summaries. Its approach treats different types of information differently, including pinning rules ahead of optional matches during retrieval. It makes a useful prediction for our setting. A short instruction with little lexical overlap with the current document is easy to rank out and hard to recover. Pin the verified user statement before ranking files and test it again when the work changes.

@@ -76,6 +76,8 @@ For the new tasks the treatment and checks will be fixed before running any meth
 
 ## Editorial checks
 
+Use the [offline review kit](review.md) to read paired drafts with their supporting materials or collect masked judgments from independent readers.
+
 A requirement can match a document the reader could never use. An [additional screen](inspection.mjs) flags short non-answers, a verbatim source in place of a deliverable, tool markup and likely process notes. This is reported alongside the original content checks. A separate number check reports digit strings unseen in the current brief, its selected sources and explicitly registered calculations. Consider these leads for review. It can flag valid explanatory numbers and miss a value taken from the wrong cell.
 
 The [blinded review](editor.mjs) supplements the checklists with a different local model. It sees the current brief, relevant files and final copy without method, model, action, prior score, checks or reference answers. Give each of the two smaller models' submissions a correction category, then compare each Briefcase and stock pair twice in opposite orders. FIRST followed by FIRST indicates order sensitivity. Only agreement for the same underlying draft counts as a preference. The larger model's own submissions stay out of this exercise. Calibration uses 16 standalone ratings and ten pairs including two identical pairs. Treat preferences as exploratory only if at least 12 standalone labels match, at least six of eight flawed drafts lose both ways and both identical pairs tie both ways. If any condition fails, report the failed calibration and withhold the editorial interpretation.
