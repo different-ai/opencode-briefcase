@@ -1,0 +1,806 @@
+[
+  {
+    "budget": 800,
+    "shape": "flat",
+    "late": false,
+    "before": {
+      "n": 287,
+      "hit": 0,
+      "single": 0,
+      "empty": 286,
+      "failures": 0,
+      "supported": 0,
+      "highlights": 648,
+      "byPosition": [
+        [
+          0,
+          186
+        ],
+        [
+          0,
+          267
+        ],
+        [
+          0,
+          195
+        ]
+      ],
+      "bytes": 94622,
+      "estimated": 23758,
+      "ms": 673
+    },
+    "after": {
+      "n": 287,
+      "hit": 113,
+      "single": 112,
+      "empty": 1,
+      "failures": 0,
+      "supported": 166,
+      "highlights": 648,
+      "byPosition": [
+        [
+          36,
+          186
+        ],
+        [
+          58,
+          267
+        ],
+        [
+          72,
+          195
+        ]
+      ],
+      "bytes": 869585,
+      "estimated": 217501,
+      "ms": 4487
+    },
+    "paired": {
+      "wins": 113,
+      "losses": 0,
+      "both": 0,
+      "neither": 174
+    },
+    "unchanged": 1,
+    "inputs": "207db17254e42780cadaee8f8c034a2ff1a5eb362960b6dd535ba7f89a523b35",
+    "earlier": "77443ba3211a8c5b90551230f503ae24e010f8ace7f7e1f8c8575e3158ea3ae1",
+    "current": "6ff527314c682c2e4ee7873c9ed37eafc80a4381ed1c16dadf449cc3c5ff7efd"
+  },
+  {
+    "budget": 800,
+    "shape": "flat",
+    "late": true,
+    "before": {
+      "n": 287,
+      "hit": 0,
+      "single": 0,
+      "empty": 286,
+      "failures": 0,
+      "supported": 0,
+      "highlights": 648,
+      "byPosition": [
+        [
+          0,
+          186
+        ],
+        [
+          0,
+          267
+        ],
+        [
+          0,
+          195
+        ]
+      ],
+      "bytes": 94622,
+      "estimated": 23758,
+      "ms": 422
+    },
+    "after": {
+      "n": 287,
+      "hit": 66,
+      "single": 66,
+      "empty": 1,
+      "failures": 0,
+      "supported": 89,
+      "highlights": 648,
+      "byPosition": [
+        [
+          14,
+          186
+        ],
+        [
+          23,
+          267
+        ],
+        [
+          52,
+          195
+        ]
+      ],
+      "bytes": 843419,
+      "estimated": 210964,
+      "ms": 1821
+    },
+    "paired": {
+      "wins": 66,
+      "losses": 0,
+      "both": 0,
+      "neither": 221
+    },
+    "unchanged": 1,
+    "inputs": "207db17254e42780cadaee8f8c034a2ff1a5eb362960b6dd535ba7f89a523b35",
+    "earlier": "0947154b37ad68c8957e7fa03e19c9ce2fa704e9d0cd12a01de349316617d5fd",
+    "current": "d6da1b1f26a55a61dd0e5bd46aba44c212fd68b86a65617afe2f5ea79c5d620d"
+  },
+  {
+    "budget": 800,
+    "shape": "paragraphs",
+    "late": false,
+    "before": {
+      "n": 287,
+      "hit": 147,
+      "single": 146,
+      "empty": 0,
+      "failures": 0,
+      "supported": 219,
+      "highlights": 648,
+      "byPosition": [
+        [
+          58,
+          186
+        ],
+        [
+          74,
+          267
+        ],
+        [
+          87,
+          195
+        ]
+      ],
+      "bytes": 904770,
+      "estimated": 226297,
+      "ms": 1312
+    },
+    "after": {
+      "n": 287,
+      "hit": 147,
+      "single": 146,
+      "empty": 0,
+      "failures": 0,
+      "supported": 219,
+      "highlights": 648,
+      "byPosition": [
+        [
+          58,
+          186
+        ],
+        [
+          74,
+          267
+        ],
+        [
+          87,
+          195
+        ]
+      ],
+      "bytes": 904770,
+      "estimated": 226297,
+      "ms": 1124
+    },
+    "paired": {
+      "wins": 0,
+      "losses": 0,
+      "both": 147,
+      "neither": 140
+    },
+    "unchanged": 287,
+    "inputs": "207db17254e42780cadaee8f8c034a2ff1a5eb362960b6dd535ba7f89a523b35",
+    "earlier": "3322f7582923f38c32910ff0ca7e4dfc3780423e17386559d31328b3b150a190",
+    "current": "3322f7582923f38c32910ff0ca7e4dfc3780423e17386559d31328b3b150a190"
+  },
+  {
+    "budget": 800,
+    "shape": "paragraphs",
+    "late": true,
+    "before": {
+      "n": 287,
+      "hit": 70,
+      "single": 70,
+      "empty": 0,
+      "failures": 0,
+      "supported": 94,
+      "highlights": 648,
+      "byPosition": [
+        [
+          15,
+          186
+        ],
+        [
+          36,
+          267
+        ],
+        [
+          43,
+          195
+        ]
+      ],
+      "bytes": 852226,
+      "estimated": 213164,
+      "ms": 1236
+    },
+    "after": {
+      "n": 287,
+      "hit": 70,
+      "single": 70,
+      "empty": 0,
+      "failures": 0,
+      "supported": 94,
+      "highlights": 648,
+      "byPosition": [
+        [
+          15,
+          186
+        ],
+        [
+          36,
+          267
+        ],
+        [
+          43,
+          195
+        ]
+      ],
+      "bytes": 852226,
+      "estimated": 213164,
+      "ms": 826
+    },
+    "paired": {
+      "wins": 0,
+      "losses": 0,
+      "both": 70,
+      "neither": 217
+    },
+    "unchanged": 287,
+    "inputs": "207db17254e42780cadaee8f8c034a2ff1a5eb362960b6dd535ba7f89a523b35",
+    "earlier": "05e36971d1367f57782c4181fd88b3d36e0d8c6e25422bbb7b8d78bd12cbd573",
+    "current": "05e36971d1367f57782c4181fd88b3d36e0d8c6e25422bbb7b8d78bd12cbd573"
+  },
+  {
+    "budget": 2400,
+    "shape": "flat",
+    "late": false,
+    "before": {
+      "n": 287,
+      "hit": 0,
+      "single": 0,
+      "empty": 286,
+      "failures": 0,
+      "supported": 0,
+      "highlights": 648,
+      "byPosition": [
+        [
+          0,
+          186
+        ],
+        [
+          0,
+          267
+        ],
+        [
+          0,
+          195
+        ]
+      ],
+      "bytes": 94622,
+      "estimated": 23758,
+      "ms": 145
+    },
+    "after": {
+      "n": 287,
+      "hit": 208,
+      "single": 205,
+      "empty": 1,
+      "failures": 0,
+      "supported": 364,
+      "highlights": 648,
+      "byPosition": [
+        [
+          98,
+          186
+        ],
+        [
+          128,
+          267
+        ],
+        [
+          138,
+          195
+        ]
+      ],
+      "bytes": 2654105,
+      "estimated": 663632,
+      "ms": 900
+    },
+    "paired": {
+      "wins": 208,
+      "losses": 0,
+      "both": 0,
+      "neither": 79
+    },
+    "unchanged": 1,
+    "inputs": "207db17254e42780cadaee8f8c034a2ff1a5eb362960b6dd535ba7f89a523b35",
+    "earlier": "7526d7dc4eb265f05f3a1a586384e0c22284d3a61b4d81b3b81c645c082f0311",
+    "current": "97d7bd2b7395afee12afe74236d811539d4302a2adbe3f7edd38a6ba253d4f37"
+  },
+  {
+    "budget": 2400,
+    "shape": "flat",
+    "late": true,
+    "before": {
+      "n": 287,
+      "hit": 0,
+      "single": 0,
+      "empty": 286,
+      "failures": 0,
+      "supported": 0,
+      "highlights": 648,
+      "byPosition": [
+        [
+          0,
+          186
+        ],
+        [
+          0,
+          267
+        ],
+        [
+          0,
+          195
+        ]
+      ],
+      "bytes": 94622,
+      "estimated": 23758,
+      "ms": 221
+    },
+    "after": {
+      "n": 287,
+      "hit": 163,
+      "single": 158,
+      "empty": 1,
+      "failures": 0,
+      "supported": 265,
+      "highlights": 648,
+      "byPosition": [
+        [
+          49,
+          186
+        ],
+        [
+          85,
+          267
+        ],
+        [
+          131,
+          195
+        ]
+      ],
+      "bytes": 2623276,
+      "estimated": 655927,
+      "ms": 1250
+    },
+    "paired": {
+      "wins": 163,
+      "losses": 0,
+      "both": 0,
+      "neither": 124
+    },
+    "unchanged": 1,
+    "inputs": "207db17254e42780cadaee8f8c034a2ff1a5eb362960b6dd535ba7f89a523b35",
+    "earlier": "3bc383967921b51989b319878f655517202693a8cc297ec1584bdafb8ab495dc",
+    "current": "1d5351500dff2da13f438d5a5dbb94f53cb7f583414bbea7df0e4cb0d367fed9"
+  },
+  {
+    "budget": 2400,
+    "shape": "paragraphs",
+    "late": false,
+    "before": {
+      "n": 287,
+      "hit": 226,
+      "single": 225,
+      "empty": 0,
+      "failures": 0,
+      "supported": 406,
+      "highlights": 648,
+      "byPosition": [
+        [
+          111,
+          186
+        ],
+        [
+          151,
+          267
+        ],
+        [
+          144,
+          195
+        ]
+      ],
+      "bytes": 2710175,
+      "estimated": 677645,
+      "ms": 969
+    },
+    "after": {
+      "n": 287,
+      "hit": 226,
+      "single": 225,
+      "empty": 0,
+      "failures": 0,
+      "supported": 406,
+      "highlights": 648,
+      "byPosition": [
+        [
+          111,
+          186
+        ],
+        [
+          151,
+          267
+        ],
+        [
+          144,
+          195
+        ]
+      ],
+      "bytes": 2710175,
+      "estimated": 677645,
+      "ms": 1696
+    },
+    "paired": {
+      "wins": 0,
+      "losses": 0,
+      "both": 226,
+      "neither": 61
+    },
+    "unchanged": 287,
+    "inputs": "207db17254e42780cadaee8f8c034a2ff1a5eb362960b6dd535ba7f89a523b35",
+    "earlier": "dbb40dbc76bebfc3cb61a3a6b00c9ed04709c3e65dc32af836ead615a6caf2fc",
+    "current": "dbb40dbc76bebfc3cb61a3a6b00c9ed04709c3e65dc32af836ead615a6caf2fc"
+  },
+  {
+    "budget": 2400,
+    "shape": "paragraphs",
+    "late": true,
+    "before": {
+      "n": 287,
+      "hit": 184,
+      "single": 181,
+      "empty": 0,
+      "failures": 0,
+      "supported": 310,
+      "highlights": 648,
+      "byPosition": [
+        [
+          63,
+          186
+        ],
+        [
+          122,
+          267
+        ],
+        [
+          125,
+          195
+        ]
+      ],
+      "bytes": 2672861,
+      "estimated": 668319,
+      "ms": 1470
+    },
+    "after": {
+      "n": 287,
+      "hit": 184,
+      "single": 181,
+      "empty": 0,
+      "failures": 0,
+      "supported": 310,
+      "highlights": 648,
+      "byPosition": [
+        [
+          63,
+          186
+        ],
+        [
+          122,
+          267
+        ],
+        [
+          125,
+          195
+        ]
+      ],
+      "bytes": 2672861,
+      "estimated": 668319,
+      "ms": 2689
+    },
+    "paired": {
+      "wins": 0,
+      "losses": 0,
+      "both": 184,
+      "neither": 103
+    },
+    "unchanged": 287,
+    "inputs": "207db17254e42780cadaee8f8c034a2ff1a5eb362960b6dd535ba7f89a523b35",
+    "earlier": "217fab3b0a198bce8c89368c2e6ecbcb09c6a3c615972555b789518e18dae2bc",
+    "current": "217fab3b0a198bce8c89368c2e6ecbcb09c6a3c615972555b789518e18dae2bc"
+  },
+  {
+    "budget": 4800,
+    "shape": "flat",
+    "late": false,
+    "before": {
+      "n": 287,
+      "hit": 0,
+      "single": 0,
+      "empty": 286,
+      "failures": 0,
+      "supported": 0,
+      "highlights": 648,
+      "byPosition": [
+        [
+          0,
+          186
+        ],
+        [
+          0,
+          267
+        ],
+        [
+          0,
+          195
+        ]
+      ],
+      "bytes": 94622,
+      "estimated": 23758,
+      "ms": 188
+    },
+    "after": {
+      "n": 287,
+      "hit": 270,
+      "single": 260,
+      "empty": 1,
+      "failures": 0,
+      "supported": 558,
+      "highlights": 648,
+      "byPosition": [
+        [
+          141,
+          186
+        ],
+        [
+          230,
+          267
+        ],
+        [
+          187,
+          195
+        ]
+      ],
+      "bytes": 4888305,
+      "estimated": 1222193,
+      "ms": 949
+    },
+    "paired": {
+      "wins": 270,
+      "losses": 0,
+      "both": 0,
+      "neither": 17
+    },
+    "unchanged": 1,
+    "inputs": "207db17254e42780cadaee8f8c034a2ff1a5eb362960b6dd535ba7f89a523b35",
+    "earlier": "11b0bca4b73c8080b2f2dcc60e0379f9ebc0e78e58d3932abe4b61b35dba5ff7",
+    "current": "c17da4488eee8829056191f8b38369a715c3fced9efba4193b8b6e16c6e12087"
+  },
+  {
+    "budget": 4800,
+    "shape": "flat",
+    "late": true,
+    "before": {
+      "n": 287,
+      "hit": 0,
+      "single": 0,
+      "empty": 286,
+      "failures": 0,
+      "supported": 0,
+      "highlights": 648,
+      "byPosition": [
+        [
+          0,
+          186
+        ],
+        [
+          0,
+          267
+        ],
+        [
+          0,
+          195
+        ]
+      ],
+      "bytes": 94622,
+      "estimated": 23758,
+      "ms": 249
+    },
+    "after": {
+      "n": 287,
+      "hit": 250,
+      "single": 241,
+      "empty": 1,
+      "failures": 0,
+      "supported": 505,
+      "highlights": 648,
+      "byPosition": [
+        [
+          110,
+          186
+        ],
+        [
+          207,
+          267
+        ],
+        [
+          188,
+          195
+        ]
+      ],
+      "bytes": 4865224,
+      "estimated": 1216421,
+      "ms": 1367
+    },
+    "paired": {
+      "wins": 250,
+      "losses": 0,
+      "both": 0,
+      "neither": 37
+    },
+    "unchanged": 1,
+    "inputs": "207db17254e42780cadaee8f8c034a2ff1a5eb362960b6dd535ba7f89a523b35",
+    "earlier": "460980af5e1d740f79b63f8389466b17cbf43c018a0c198d16b6952f556baf9e",
+    "current": "c0bfd21adc85fe7c8235cae28bba3c3b6e1ef0ab286ce3503b19e923339b45a5"
+  },
+  {
+    "budget": 4800,
+    "shape": "paragraphs",
+    "late": false,
+    "before": {
+      "n": 287,
+      "hit": 270,
+      "single": 267,
+      "empty": 0,
+      "failures": 0,
+      "supported": 568,
+      "highlights": 648,
+      "byPosition": [
+        [
+          147,
+          186
+        ],
+        [
+          233,
+          267
+        ],
+        [
+          188,
+          195
+        ]
+      ],
+      "bytes": 4942540,
+      "estimated": 1235742,
+      "ms": 842
+    },
+    "after": {
+      "n": 287,
+      "hit": 270,
+      "single": 267,
+      "empty": 0,
+      "failures": 0,
+      "supported": 568,
+      "highlights": 648,
+      "byPosition": [
+        [
+          147,
+          186
+        ],
+        [
+          233,
+          267
+        ],
+        [
+          188,
+          195
+        ]
+      ],
+      "bytes": 4942540,
+      "estimated": 1235742,
+      "ms": 781
+    },
+    "paired": {
+      "wins": 0,
+      "losses": 0,
+      "both": 270,
+      "neither": 17
+    },
+    "unchanged": 287,
+    "inputs": "207db17254e42780cadaee8f8c034a2ff1a5eb362960b6dd535ba7f89a523b35",
+    "earlier": "1e6afe005eb6f947faed7540abf1874d1f6a2e4086ccd91e9ef0fc6e7764241f",
+    "current": "1e6afe005eb6f947faed7540abf1874d1f6a2e4086ccd91e9ef0fc6e7764241f"
+  },
+  {
+    "budget": 4800,
+    "shape": "paragraphs",
+    "late": true,
+    "before": {
+      "n": 287,
+      "hit": 260,
+      "single": 257,
+      "empty": 0,
+      "failures": 0,
+      "supported": 537,
+      "highlights": 648,
+      "byPosition": [
+        [
+          137,
+          186
+        ],
+        [
+          223,
+          267
+        ],
+        [
+          177,
+          195
+        ]
+      ],
+      "bytes": 4919293,
+      "estimated": 1229931,
+      "ms": 1311
+    },
+    "after": {
+      "n": 287,
+      "hit": 260,
+      "single": 257,
+      "empty": 0,
+      "failures": 0,
+      "supported": 537,
+      "highlights": 648,
+      "byPosition": [
+        [
+          137,
+          186
+        ],
+        [
+          223,
+          267
+        ],
+        [
+          177,
+          195
+        ]
+      ],
+      "bytes": 4919293,
+      "estimated": 1229931,
+      "ms": 1298
+    },
+    "paired": {
+      "wins": 0,
+      "losses": 0,
+      "both": 260,
+      "neither": 27
+    },
+    "unchanged": 287,
+    "inputs": "207db17254e42780cadaee8f8c034a2ff1a5eb362960b6dd535ba7f89a523b35",
+    "earlier": "2c40d137b8b90e1a611ea3b4dfc42c109f2ef18368ad0ce558de72377ce2338c",
+    "current": "2c40d137b8b90e1a611ea3b4dfc42c109f2ef18368ad0ce558de72377ce2338c"
+  }
+]
