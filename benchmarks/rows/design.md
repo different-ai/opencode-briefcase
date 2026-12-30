@@ -1,0 +1,19 @@
+# What happens when a checkpoint shows just the matching table row?
+
+In the [first proof experiment](../patch/results.md), both target rows survived all sixteen final Briefcase checkpoints. Four proofs were exactly right. The wrong populations included four exact matches in other rows or years on Granite. A match in a different cell is evidence of a competing value. It does not prove the writer copied that cell. The separate [progress experiment](../progress/design.md) addresses an action problem. This experiment addresses **choice among many numbers**.
+
+[An Inner Table Retriever](https://aclanthology.org/2023.acl-long.551/) and [Piece of Table](https://aclanthology.org/2026.acl-long.1460/) report that narrowing the part of a table a model must inspect can help question answering. They use different learned methods. We will test a simpler, deterministic operation on a checkpoint. A later user can ask for a different row, and the model is free to reread the whole file. These features could erase any benefit.
+
+## Intervention
+
+When there is one explicit user question naming a tabular file and one matching retained first-column key, show the heading, units or introduction, matching row with all columns and an explicit count of other retained rows hidden from this view. Preserve every originally selected row in state. Apply only to uniform numeric records with unique keys among the available excerpts. Leave ambiguous or aggregate requests alone. Never interpret a cell, calculate a value, join across files or claim that a partial table is complete. The matched string and question are the only signals. No grading data or knowledge of any answers may enter the selector.
+
+Skip this display on uncertain history or conflicting versions. Recompute the display on each accepted state. Activating it can reduce both distractors and useful context. It changes length, order and contents together. The default run remains unchanged.
+
+## Decision before any model sees this display
+
+Use the same eight [proofs](../patch/design.md), two Q4_K_M writers and tool permissions, OpenCode 2.7.0, three real cuts per arm, llama.cpp b13667, temperature zero and seed 17. These are development cases. Compare the current default with this display on fresh sessions in the same temporary path, reversing order each assignment. Require byte-identical initial writing payloads after replacing the checkpoint rendering, identical selected items for every cut, identical inputs and unchanged tool schema. Verify saved files even on failure. Compare with the earlier runs separately.
+
+Measure exact files as primary, numerical fields by position, both values correct, verified changes, unchanged files, editing claims on unchanged proofs, protected text, reads, rejections, prompt tokens, cache and elapsed time. Check availability of both exact target rows and their headings at the last cut. Do not give credit for simply preserving a row. A failed action is still a failure. Do not exclude blocked runs or choose among repeats.
+
+Advance only if exact files increase, neither writer loses exact files, correct numerical fields increase in total and neither field loses accuracy, both target rows remain available at all last cuts, no increase in unchanged files, claims of edits to unchanged files, collateral damage or driver rejections, equivalent input checks pass and aggregate input tokens decrease. If selected, lock a new independent panel of at least eight proof assignments, using different source tables, before running the same six controls and variant. Require more exact proofs than the default, no fewer than stock, more correct fields than the default, no loss of protected text, no increase in unsupported edit claims or rejected actions and lower input use than the default. Test aggregate and ambiguous questions separately as negative controls. Only then consider offering this view as opt-in. Otherwise remove it.

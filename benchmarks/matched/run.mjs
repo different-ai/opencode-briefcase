@@ -64,6 +64,7 @@ const { values } = parseArgs({
     "block-pair": { type: "boolean" },
     "cite-pair": { type: "boolean" },
     "edit-pair": { type: "boolean" },
+    "row-pair": { type: "boolean" },
     presentation: { type: "string" },
     "line-hints": { type: "boolean" },
     vintages: { type: "string" },
@@ -182,9 +183,18 @@ let editMode
 const copy = values["copy-only"]
 let plan = values["file-plan"]
 const pairedPlans = plan === "paired"
-const pairedViews = values["plain-pair"] || values["block-pair"] || values["cite-pair"]
-const comparisonView = values["cite-pair"] ? "cited" : values["block-pair"] ? "blocks" : "transcript"
-assert.ok([values["plain-pair"], values["block-pair"], values["cite-pair"]].filter(Boolean).length <= 1)
+const pairedViews = values["row-pair"] || values["plain-pair"] || values["block-pair"] || values["cite-pair"]
+const comparisonView = values["row-pair"]
+  ? "rows"
+  : values["cite-pair"]
+    ? "cited"
+    : values["block-pair"]
+      ? "blocks"
+      : "transcript"
+assert.ok(
+  [values["row-pair"], values["plain-pair"], values["block-pair"], values["cite-pair"]].filter(Boolean)
+    .length <= 1,
+)
 if (pairedEdits)
   assert.ok(
     patch &&
@@ -196,11 +206,13 @@ if (pairedEdits)
       !values.presentation,
   )
 if (pairedViews) {
-  const splits = values["cite-pair"]
-    ? ["edits"]
-    : values["block-pair"]
-      ? ["edits", "inbox", "gallery"]
-      : ["dev", "test", "inbox", "gallery"]
+  const splits = values["row-pair"]
+    ? ["patch"]
+    : values["cite-pair"]
+      ? ["edits"]
+      : values["block-pair"]
+        ? ["edits", "inbox", "gallery"]
+        : ["dev", "test", "inbox", "gallery"]
   assert.ok(work && splits.includes(values.work) && values.arm === "briefcase")
   assert.ok(
     !plan &&
@@ -328,7 +340,7 @@ async function generate(body) {
   if (summary && work) payload.max_tokens = workSession.limits.output
   if (summary && body.tools?.length) payload.tools = body.tools
   if (pairedEdits && phase === "patch") (state.progress ??= []).push(patchObservation(payload, editMode))
-  if (pairedViews && phase === "compose" && !state.firstRequest)
+  if (pairedViews && (phase === "compose" || phase === "patch") && !state.firstRequest)
     state.firstRequest = firstDigest(payload, state.accepted)
   if (plan && phase === "compose" && !state.firstRequest) {
     const other = payload.messages.filter((m) => m.role !== "system")
@@ -795,6 +807,7 @@ async function trial(arm, t, i, retry, out) {
     state = prepared
     const name = t.id + "-" + arm
     if (rules) return ruleProtocol.finishChoice({ state, step, checkpoints, inputDigest, compactMs, version })
+    if (patch && pairedViews) state.accepted = last.summary
     if (patch)
       return patchSession.deliver({
         step,
@@ -991,7 +1004,7 @@ try {
       ? ["repeat", "progress"]
       : ["progress", "repeat"]
     : pairedViews
-      ? startAt % 4 === 0
+      ? (patch ? startAt % 2 : startAt % 4) === 0
         ? ["ordinary", comparisonView]
         : [comparisonView, "ordinary"]
       : pairedPlans
@@ -1027,6 +1040,10 @@ try {
     }
     for (const { resume, dest, t } of pending) {
       const row = await resume()
+      if (patch && pairedViews) {
+        row.rowMode = mode
+        row.firstRequest = state.firstRequest
+      }
       if (pairedEdits) {
         assert.equal(state.progress.length, row.calls.length)
         assert.equal(state.progress[0].seen, false)
