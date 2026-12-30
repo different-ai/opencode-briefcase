@@ -15,3 +15,7 @@ For transfer, use independently maintained [Great Britain carbon intensity recor
 3. Repeat (2) with an identical new file read. The selection may use the question on this read.
 
 Score the exact numbered **start row**, column line, original file reference and ongoing review restriction together at the end. Report each condition and budget separately. Pair methods on the same rows. The sample and budget repetitions are correlated. A gain confined to previously known requests can justify improving ranking but cannot justify a claim of arbitrary later recovery. No model, generation, input billing or claims about the quality of final documents in this experiment.
+
+### Input correction before scoring
+
+The first transfer import stopped before any row was scored. The API omitted the forecast property in 17 consecutive half-hours, with actual estimates present. The loader now verifies exactly those missing positions and the input digest, requires all actuals and writes a blank forecast field for those rows. No interval was dropped, replaced or assigned an invented forecast. Both frozen builds use this same conversion.

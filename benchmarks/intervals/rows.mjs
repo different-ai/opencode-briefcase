@@ -9,7 +9,7 @@ import { compact } from "opencode-briefcase/core"
 const settings = {
   hourly: ["hourly.csv", 336, 11, "98160a15a152bd27527d1e439376e220d073dcf672d4a3025c1543bb06635d9b"],
   interval: ["interval.csv", 720, 11, "20a1baeaff87c0e414cd6412cbeb236218abb50cea13cfd92068fead5688568b"],
-  carbon: ["carbon.json", 672, 7],
+  carbon: ["carbon.json", 672, 7, "ce7f6d025d3dd177ce127cacdb49a89f5937301888880a0cfc26032a287657a6"],
 }
 export function carbon(text) {
   const { data } = JSON.parse(text)
@@ -18,9 +18,16 @@ export function carbon(text) {
   const stamp = (n) => new Date(start + half * n).toISOString().slice(0, 16) + "Z"
   const rows = data.filter((r) => r.from >= stamp(0) && r.from < stamp(672))
   assert.equal(rows.length, 672)
+  // The publisher omitted forecast fields in 17 intervals. Bind these to
+  // their source offsets, preserve every row and leave only those cells blank.
+  assert.deepEqual(
+    rows.flatMap((r, n) => (Object.hasOwn(r.intensity, "forecast") ? [] : [n])),
+    Array.from({ length: 17 }, (_, i) => 478 + i),
+  )
+  assert.ok(rows.every((r) => Number.isFinite(r.intensity.actual)))
   return [
     "Start date,Start UTC,End date,End UTC,Forecast gCO2/kWh,Actual gCO2/kWh",
-    ...rows.map(({ from, to, intensity: { actual, forecast } }, n) => {
+    ...rows.map(({ from, to, intensity: { actual, forecast = null } }, n) => {
       assert.equal(from, stamp(n))
       assert.equal(to, stamp(n + 1))
       for (const v of [actual, forecast]) assert.ok(v === null || Number.isFinite(v))
