@@ -9,7 +9,7 @@ const versions = {
   current: "35c71a4ca4ce300ebcbfdb66e514eb7b186ebcff",
   initial: "ffdb999308d64901f6a18dbac0e0e46f17155ca2",
 }
-const exact = (t) => t.draft.text.replace("POP_VALUE", t.pop).replace("RATE_VALUE", t.rate)
+export const exact = (t) => t.draft.text.replace("POP_VALUE", t.pop).replace("RATE_VALUE", t.rate)
 function value(text, lead, goal, rate = false) {
   const lines = text.split(/\r?\n/).filter((s) => s.startsWith(lead))
   if (lines.length !== 1) return false
