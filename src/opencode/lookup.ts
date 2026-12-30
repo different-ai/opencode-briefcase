@@ -1,4 +1,6 @@
 import { coveredByCheckpoint } from "../core/checkpoint.js"
+import { lineFile, lines, locate, reuseLines } from "../core/lines.js"
+import type { SessionContext } from "@opencode/plugin/promise/session"
 import type { Plugin } from "@opencode/plugin"
 import { hash, type State, validate } from "../core/state.js"
 import { render } from "../core/render.js"
@@ -10,6 +12,7 @@ export interface Checkpoint {
   state: State
   covered: string[]
   lookup?: unknown
+  lines?: unknown
 }
 
 function binding(ctx: Plugin.Context, session: string, state: State) {
@@ -28,13 +31,29 @@ export class Projection {
   constructor(
     private ctx: Plugin.Context,
     private session: string,
-    readonly spec: Lookup,
+    readonly spec: Lookup | { tool: "read"; file: string },
   ) {}
   previous(checkpoint: Checkpoint, covered: boolean) {
     if (!covered) this.disabled = true
     else this.prior = checkpoint
   }
-  call(id: string, original: History[number] | undefined) {
+  call(id: string, original: History[number] | undefined, input: unknown) {
+    if ("file" in this.spec) {
+      if (
+        !input ||
+        typeof input !== "object" ||
+        !("path" in input) ||
+        typeof input.path !== "string" ||
+        ![this.spec.file, "./" + this.spec.file, this.ctx.location.directory + "/" + this.spec.file].includes(
+          input.path,
+        ) ||
+        "limit" in input ||
+        ("offset" in input && input.offset !== 1)
+      ) {
+        this.disabled = true
+        return
+      }
+    }
     if (this.callID || !id || original?.type !== "assistant") {
       this.disabled = true
       return
@@ -76,10 +95,95 @@ export class Projection {
     )
     if (count !== (this.callID ? 1 : 0)) return
     const tag = binding(this.ctx, this.session, state)
-    if (this.result) return buildIndex(this.spec, tag, this.result.source, this.result.text)
-    if (!this.callID && this.prior)
-      return carry(this.spec, binding(this.ctx, this.session, this.prior.state), tag, this.prior.lookup)
+    const old = this.prior
+    const prior = old && binding(this.ctx, this.session, old.state)
+    if ("fields" in this.spec) {
+      const lookup = this.result
+        ? buildIndex(this.spec, tag, this.result.source, this.result.text)
+        : !this.callID && prior && carry(this.spec, prior, tag, old?.lookup)
+      if (lookup) return { lookup }
+      return
+    }
+    if (
+      state.items.some((i) => i.role === "tail") ||
+      active.some(
+        (m) => m.type === "assistant" && m.content.some((p) => p.type === "tool" && p.name !== "read"),
+      )
+    )
+      return
+    const file = this.spec.file
+    const index = this.result
+      ? lines(state, file, tag, this.result.source, this.result.text)
+      : !this.callID && old && prior && reuseLines(state, file, prior, old.lines, tag)
+    if (index) return { lines: index }
   }
+}
+
+// Never insert a key, path, row or value in the system message. Suggest a
+// location only while the actual OpenCode read tool is available. It still runs
+// under the normal permissions and must verify the source, which can change.
+export async function lineHint(ctx: Plugin.Context, event: SessionContext, file: string) {
+  const first = event.messages[0]
+  const request = event.messages.at(-1)
+  if (
+    !lineFile(file) ||
+    !event.tools?.read ||
+    !first?.id ||
+    request?.role !== "user" ||
+    !request.id ||
+    !request.metadata?.briefcasePrompt ||
+    !(first.metadata?.briefcase as Checkpoint | undefined)?.lines ||
+    !coveredByCheckpoint(first.metadata)
+  )
+    return
+  const history = await ctx.session.context({ sessionID: event.sessionID })
+  const at = history.findLastIndex((m) => m.type === "compaction")
+  const cut = history[at]
+  if (
+    cut?.type !== "compaction" ||
+    cut.status !== "completed" ||
+    cut.id !== first.id ||
+    !coveredByCheckpoint(cut.metadata)
+  )
+    return
+  const checkpoint = cut.metadata?.briefcase as Checkpoint | undefined
+  if (
+    !checkpoint?.lines ||
+    cut.native ||
+    !validate(checkpoint.state) ||
+    checkpoint.state.items.some((i) => i.role === "tail") ||
+    render(checkpoint.state) !== cut.summary ||
+    !first.content.some((p) => p.type === "text" && p.text.includes(cut.summary))
+  )
+    return
+  const after = history.slice(at + 1)
+  if (
+    after.some(
+      (m) =>
+        m.type === "location-switched" ||
+        (m.type === "assistant" && m.content.some((p) => p.type === "tool")),
+    )
+  )
+    return
+  const user = after.findLast((m) => m.type === "user")
+  if (
+    !user?.text ||
+    user.id !== request.id ||
+    user.metadata?.briefcasePrompt !== hash(user.text) ||
+    user.metadata.briefcasePrompt !== request.metadata.briefcasePrompt ||
+    !request.content.some((p) => p.type === "text" && p.text === user.text)
+  )
+    return
+  const state = checkpoint.state
+  const index = reuseLines(state, file, binding(ctx, event.sessionID, state), checkpoint.lines)
+  if (!index) return
+  const n = locate(state, file, index, user.text)
+  if (n)
+    return (
+      "A matching row was omitted from the earlier file read in this checkpoint. If the user wants a fresh check and access is permitted, use read with offset " +
+      n +
+      " and limit 1 on the table named in the request. Lines may have moved. Verify the identifier and columns before using any value."
+    )
 }
 
 const missing = "No verified historical match. Check the authorized source or ask for clarification."

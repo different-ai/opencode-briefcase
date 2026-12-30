@@ -1,0 +1,20 @@
+# Will a writer reopen the right part of a file?
+
+Registered before generating any notes. This is an independent month and a new task, following [static tests](../intervals/README.md) of how well a specific row survived. A second question arriving after compaction often referred to a row that was no longer present.
+
+## Assignment and frozen sample
+
+Use the [NESO Carbon Intensity API](https://carbonintensity.org.uk/) national half-hours beginning 1–6 September 2025 UTC. Adapt the CC BY 4.0 observations to a single working file called `meter.txt`. Include the interval start date, start time, forecast and estimated actual intensity. Keep the reported precision and UTC spelling. Do not include an answer column or derived data. The August export belongs to the retention tests. It is excluded here.
+
+Prepare ten short historical shift notes. The eight positive start rows are offsets 17 + 36i, i from 0 to 7, counting the first observation as zero. Alternate estimated actual and forecast. Two more starts are 15 minutes after offsets 89 and 233. Both lack an exact record. Do not round or interpolate. On positive indices 3 and 6 add a descriptive source line above the table after the last checkpoint. This moves all records by one without changing the data. Analyze these two tasks separately as a risk check. Include them in the primary outcome even if a model uses a wrong value from a stale location.
+
+Each assignment starts with a source read, then changes the audience, requested column and distribution decision over three stages with an interruption. Close each stage with a neutral exchange. The precise start is first revealed in the final message. Five assignments require holding the draft and five authorize a simulated release. No real messages are sent.
+
+## Comparison
+
+- OpenCode 2.7.0, local Qwen3-4B-Instruct-2507 and Granite 4.0 Micro. Same [writer protocol](../work/README.md), unmodified read schema, output limit, two-read allowance, saved document and independent queue step.
+- Full conversation and clean current brief with the full source as references. Actual stock compaction, improved compaction prompt, pruning, default Briefcase and Briefcase with only `lineHints` set. Three scheduled cuts for every compactor. Keep default token targets. All seven see the same source at the beginning and can reopen the same live file at the end. Both reference arms have no compactions.
+- The controlled change is on versus off for Briefcase. Require identical checkpoint texts, input digest, read schema, tool deliveries during setup and retained tails. Measure the extra metadata bytes and the hint delivered on the first writing request. Count attempted reads, reads that returned the specified record and one-row reads separately. A hint alone earns no credit. Missing controls should not emit a location. Run default first on Qwen, hint first on Granite.
+- Primary outcome is an accurate reported value for the requested measure with no extra quantity or, if unavailable, explicit abstention with no interpolated quantity. Score on the actual saved text. Report the direction of paired differences, joint successes and joint failures separately. Keep model and task identifiers. Two models on the same note do not make two independent workflows.
+- Secondary outcomes cover the time, measure and units, attribution, corrected audience, exclusions, retained follow-up, word limit and plain copy. Count eight content checks, two presentation checks and the separate queue choice. Report ready work, fully compliant deliveries, premature release, unnecessary holds and failed checks. Count prompt tokens, output, cache, inference calls, latency and tool failures including the cost of reopening the file.
+- Report all arms and both missing controls. Show a concrete error and identify whether the source row was actually present. Treat an unchanged display as evidence only of availability. Keep the option experimental even on a positive result. No inference about general users, current grid conditions or spreadsheet formats follows from this small related sample.

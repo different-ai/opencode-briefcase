@@ -154,7 +154,7 @@ async function stop() {
   await done
   clearTimeout(force)
 }
-async function start(targetTokens = 1500, root = home, lookup) {
+async function start(targetTokens = 1500, root = home, lookup, lineHints) {
   await stop()
   const reserve = createServer()
   port = await listen(reserve)
@@ -165,7 +165,13 @@ async function start(targetTokens = 1500, root = home, lookup) {
           ...(lookup ? [{ package: home + "/catalog" }] : []),
           {
             package: root + "/node_modules/opencode-briefcase",
-            options: { targetTokens, reinforce: true, debug: true, ...(lookup ? { lookup } : {}) },
+            options: {
+              targetTokens,
+              reinforce: true,
+              debug: true,
+              ...(lookup ? { lookup } : {}),
+              ...(lineHints ? { lineHints } : {}),
+            },
           },
           ...(gates
             ? [{ package: home + "/gate", options: { endpoint: new URL("/gate", baseURL).href } }]
@@ -539,6 +545,39 @@ try {
       revisionResult.includes("3226.0800") &&
       !revisionResult.includes("9083.0800"),
   )
+  await start(460, home, undefined, "ledger.txt")
+  await create()
+  const roster = [
+    "Key,Desk",
+    ...Array.from({ length: 160 }, (_, i) => "RN-" + (8000 + i) + ",Desk " + (100 + i)),
+  ]
+  writeFileSync(home + "/ledger.txt", roster.join("\n"))
+  scheduled = { name: "read", arguments: JSON.stringify({ path: "ledger.txt" }) }
+  calls = 1
+  await prompt("Prepare the plan from ledger.txt. Hold for my review.")
+  const indexed = checkpoint(await send("compact"))
+  check(
+    "a permitted file read has a line index outside the summary",
+    indexed?.metadata?.briefcase?.lines?.slots?.length === 160 * 24 && !indexed.summary.includes("RN-8089"),
+  )
+  await start(460, home, undefined, "ledger.txt")
+  roster[90] = "RN-8089,Desk 352"
+  writeFileSync(home + "/ledger.txt", roster.join("\n"))
+  const offsetBefore = requests.length
+  scheduled = { name: "read", arguments: JSON.stringify({ path: "ledger.txt", offset: 91, limit: 1 }) }
+  const desk = "Which desk for RN-8089 in ledger.txt?"
+  await prompt(desk)
+  const systemHint = JSON.stringify(requests[offsetBefore].messages)
+  check(
+    "a later exact request gets an offset after restart",
+    systemHint.includes("offset 91") && !systemHint.includes("Desk 189"),
+  )
+  check(
+    "the actual read tool returns the current row",
+    lastRequest().includes("RN-8089,Desk 352") && !lastRequest().includes("RN-8089,Desk 189"),
+  )
+  await prompt(desk)
+  check("no hint is replayed after a new read", !lastRequest().includes("offset 91"))
   if (/2\.(?:4\.6|6\.7|7\.0)$/.test(version)) {
     // Hold both a background hook after it has a result and an ordinary model
     // request. Synchronize on actual receipt, not expected scheduling delays.
