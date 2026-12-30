@@ -624,6 +624,32 @@ try {
     ["AG-72", "71,305 units", "Do not release this proof."].every((text) => lastRequest().includes(text)),
   )
   await create()
+  const sheetCosts = Array.from({ length: 240 }, (_, i) => "A" + (i + 1) + "\t" + (400 + i))
+  sheetCosts[100] = "B5\t=$A$161+A146"
+  writeFileSync(home + "/costs.tsv", ["Cell\tContent", ...sheetCosts].join("\n"))
+  const sheetVisible = await invoke("Check the formula in B5 in costs.tsv. Hold for review.", "read", {
+    path: "costs.tsv",
+  })
+  assert.ok(sheetVisible.includes("$A$161+A146") && sheetVisible.includes("A161"))
+  const sheetAudit = checkpoint(await send("compact"))
+  const sheetInputs = ["B5\t=$A$161+A146", "A161\t560", "A146\t545"]
+  const sheetEntries = sheetAudit?.metadata?.briefcase?.state?.items
+  const sheetOrigin = sheetEntries?.find((i) => i.readDigest && i.text.includes("costs.tsv"))?.source
+  check(
+    "a real worksheet export retains the formula and its two inputs from the same read",
+    !!sheetOrigin &&
+      sheetInputs.every((s) =>
+        sheetEntries.some((i) => i.role === "tool" && i.source === sheetOrigin && i.text.endsWith(s)),
+      ),
+  )
+  await prompt("Continue the review tomorrow.")
+  const resumeFormula = checkpoint(await send("compact"))
+  check(
+    "a second cut preserves the formula and the hold",
+    resumeFormula?.summary.includes("Hold for review.") &&
+      sheetInputs.every((s) => resumeFormula.summary.includes(JSON.stringify(s).slice(1, -1))),
+  )
+  await create()
   const inquiry = await import("../examples/two-files.mjs")
   for (const { path, question, lines } of inquiry.entries) {
     writeFileSync(home + "/" + path, lines.join("\n"))
