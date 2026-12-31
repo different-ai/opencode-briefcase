@@ -1,15 +1,13 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { pack, html, details } from "../benchmarks/review/build.mjs"
-import { audit } from "../benchmarks/evidence.mjs"
+import { pack, html, details, fixes } from "../benchmarks/review/build.mjs"
+import { audit, published, large } from "../benchmarks/evidence.mjs"
 import { arms } from "../benchmarks/work/protocol.mjs"
 
 test("the local reader uses every audited handoff including blocked and empty attempts", () => {
   for (const [k, w] of [
-    ["work", ["qwen", "granite"]],
-    ["work", ["nine"]],
-    ["patch", ["qwen"]],
-    ["edit", ["granite"]],
+    ...published.map((key) => [key, ["qwen", "granite"]]),
+    ...large.map((key) => [key, ["nine"]]),
   ]) {
     const collection = pack(k, w)
     const auditResult = audit(k, w)
@@ -51,4 +49,15 @@ test("the reader uses the right measure for an untouched template or an incomple
   assert.equal(details("visits", { missed: ["venue", "handoff"] }), "2 missed checks")
   assert.equal(details("edit", { lineEdits: 1 }), "1 line edit")
   assert.equal(details("work", { repairs: 3 }), "3 missed checks")
+})
+
+test("the reader distinguishes a missing source cell from an incorrect reporting period", () => {
+  const perfect = Array(10).fill(true)
+  assert.deepEqual(fixes("tracing", { passed: perfect.with(4, false), handoff: true }), [
+    "first input or missing evidence",
+  ])
+  assert.deepEqual(fixes("months", { passed: perfect.with(2, false), handoff: false }), [
+    "second month",
+    "queue",
+  ])
 })

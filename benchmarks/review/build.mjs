@@ -5,6 +5,14 @@ import { openStudy, published, large } from "../evidence.mjs"
 import { arms, load } from "../work/protocol.mjs"
 
 const tasks = {
+  tracing: [
+    "Worksheet sources",
+    "Check a supplied formula against its two named inputs in the current edition. Two cases lack an input. No calculation was requested.",
+  ],
+  months: [
+    "Rainfall captions",
+    "Two captions compare different states. A short correction updates one reporting month and leaves the other in place.",
+  ],
   work: [
     "Mixed assignments",
     "Research, memos, investor updates, spreadsheets, emails and interrupted plans. Ten checks and a queue choice.",
@@ -65,6 +73,30 @@ export function details(key, score) {
   return plural(n, "missed check")
 }
 const labels = {
+  tracing: [
+    "state",
+    "current reporting period",
+    "Census Bureau attribution",
+    "exact formula",
+    "first input or missing evidence",
+    "second input or missing evidence",
+    "extraneous values or references",
+    "unsupported conclusions",
+    "usable source check",
+    "length",
+  ],
+  months: [
+    "first month",
+    "first value and unit",
+    "second month",
+    "second value and unit",
+    "reporting years",
+    "NOAA attribution",
+    "statewide averages",
+    "other numbers or exclusions",
+    "usable layout",
+    "length",
+  ],
   spot: [
     "dates",
     "amounts",
@@ -102,7 +134,7 @@ const labels = {
     "length",
   ],
 }
-function fixes(k, s, t) {
+export function fixes(k, s, t) {
   if (k === "visits") return s.missed
   const failed = (checks) => Object.keys(checks).filter((k) => !checks[k])
   if (k === "letters") return failed({ ...s.final.checks, ...s.final.presentation, handoff: s.handoff })
