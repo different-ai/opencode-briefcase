@@ -82,3 +82,25 @@ node benchmarks/calibration/archive.mjs "$study"
 The [offline reader](archive.mjs) regenerates the task fingerprints, checks trial order, prefix and tool schema consistency, verifies the saved files against the masked proofs and applies the same [scorer](score.mjs) as the original trial. The records include accepted checkpoint text, read filenames, indices of responses returned to the writer, the queue response and call accounting. A returned read does not prove that the writer used that evidence. The receipt counts cost in billionths of a US dollar. The report uses dollars. The recorded request hashes support comparison across runs, without publishing actual provider requests.
 
 To make your own archive after a full trial, save `proofs.json` and the complete `marks.json` in a new directory. Include clean proofs and grades even if screened separately. Pass the private trial directory as a second argument and capture the output as `records.jsonl`. Inspect the resulting files before sharing. Keep the private ledger out of the archive.
+
+## Inspect or review the work
+
+Run `read` for the original files, the evidence, the recorded checks and each accepted checkpoint. The two displayed drafts always concern the same assignment. The expected review direction appears in the current brief. The queue *reply* is scored separately. The source view contains the relevant lines from each of the three original editions. It omits unrelated entries, which you can regenerate with [records](session.mjs).
+
+```sh
+out="$(mktemp -d)"
+node benchmarks/calibration/review.mjs read "$out" "$study"
+echo "$out/compare.html"
+```
+
+To collect a separate reader's judgment of editing effort, generate a new masked packet per reader. Keep the labeled comparison, the results and the key separate. Give the reader only `review.html`. The two drafts come from Briefcase and stock OpenCode. Position is balanced and order randomized. The key remains local. See the [review protocol](../work/review.md#collect-independent-judgments) for limitations. A public file may already be familiar to a reader. Do not claim independence for someone who has read the results.
+
+```sh
+ballotDir="$(mktemp -d)"
+node benchmarks/calibration/review.mjs prepare "$ballotDir" "$study"
+echo "$ballotDir/review.html"
+# After a separate reader saves a complete ratings file
+node benchmarks/calibration/review.mjs score "$ballotDir" "$study" "$BALLOT"
+```
+
+The ballot asks which draft would take less correction and how much work each needs. A choice reveals neither the minutes spent nor whether the chosen file is factually correct. No reader ballots enter the original grade.

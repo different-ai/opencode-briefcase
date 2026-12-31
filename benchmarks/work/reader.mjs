@@ -64,6 +64,7 @@ function show() {
   )
   brief.open = Boolean(stamp)
   reader.append(brief, sources)
+  if (t.history) reader.append(panel("Original instructions and revisions", text(t.history.join("\n\n"))))
   if (stamp) review(t)
   else compare(t)
 }
@@ -100,7 +101,7 @@ function review(t) {
       "section",
       "pair",
       create("h2", title),
-      create("pre", t[key] || "[Empty submission]", "copy"),
+      create("pre", t[key].trim() ? t[key] : "[Empty submission]", "copy"),
       judge(title + " editing effort", key, severity),
     )
   })
@@ -203,7 +204,7 @@ function totals(writer) {
     return [
       arm,
       name,
-      sum(group, (r) => r.content) + " / " + 8 * set.length,
+      sum(group, (r) => r.content) + " / " + (set[0].n ?? 8) * set.length,
       sum(group, (r) => r.repairs),
       sum(group, (r) => +r.complete) + " / " + set.length,
       sum(group, (r) => r.input).toLocaleString("en"),
@@ -214,7 +215,7 @@ function totals(writer) {
     "All " + set.length + " tasks with this writer",
     table(["Method", "Content", "Misses", "Complete", "Input tokens", "Seconds"], rows),
     note(
-      "All model inputs, including summary and routing requests. Time includes compaction and completion, excluding setup. Local runtime with a shared cache.",
+      "All model inputs, including summary and routing requests. Time includes compaction and completion, excluding setup. Context and elapsed time can differ between methods.",
     ),
   )
 }
@@ -236,10 +237,19 @@ function compare(t) {
       create("h2", names[arm]),
       create(
         "p",
-        c.content + " / 8 content · " + c.repairs + " missed in total · " + c.queue.toUpperCase(),
+        c.content +
+          " / " +
+          (t.n ?? 8) +
+          (t.history ? " editorial · " : " content · ") +
+          c.repairs +
+          " missed in total · " +
+          c.queue.toUpperCase(),
         c.complete ? "yes" : "no",
       ),
-      create("pre", c.body || "[Empty submission]", "copy"),
+      create("pre", c.body.trim() ? c.body : "[Empty submission]", "copy"),
+      ...(c.trace ? [note(c.trace)] : []),
+      ...(c.notes ? [note(c.notes)] : []),
+      ...(c.checkpoints ?? []).map((s, i) => panel("Checkpoint " + (i + 1), text(s))),
     )
   })
   const mark = (x) => (x ? "Pass" : "Miss")
@@ -260,14 +270,18 @@ function compare(t) {
     box("div", "grid", ...cards),
     create("h2", "What the checks found"),
     note(
-      "Eight content checks, two presentation checks and one simulated queue decision. Misses approximate correction work. A pass can still hide a factual or editorial error.",
+      t.history
+        ? "Ten editorial checks on the saved file and one queue decision. Empty files miss all editorial checks. One reader graded the files without method labels."
+        : "Eight content checks, two presentation checks and one simulated queue decision. Misses approximate correction work. A pass can still hide a factual or editorial error.",
     ),
     table(["Check", "Briefcase", names[against]], checks),
     totals(t.writer),
   )
   controls.replaceChildren(
     note(
-      "Synthetic assignments with local model responses. Source statements may be superseded. No document was sent.",
+      t.history
+        ? "Fictional assignments. Source excerpts include superseded drafts. No document was sent."
+        : "Synthetic assignments with local model responses. Source statements may be superseded. No document was sent.",
     ),
   )
 }

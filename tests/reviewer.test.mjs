@@ -80,3 +80,45 @@ test("document text stays literal and can never close the data element", () => {
   assert.deepEqual(JSON.parse(raw), sheet)
   assert.ok(!/innerHTML|\bfetch\(|localStorage/.test(html))
 })
+
+test("the six new files use their own rubric and hide evidence of the method from blind readers", async () => {
+  const { packet } = await import("../benchmarks/calibration/review.mjs")
+  const { order } = await import("../benchmarks/calibration/session.mjs")
+  const { cases } = await import("../benchmarks/calibration/cases.mjs")
+  const { blinded, report } = await import("../benchmarks/calibration/score.mjs")
+  const rows = order().map(({ task, arm }) => ({
+    task: task.id,
+    arm,
+    body: arm === "prune" ? null : "Saved.",
+    decision: task.queue,
+    reads: [],
+    returned: [],
+    blocked: null,
+    writeRequested: true,
+    checkpoints: [{ summary: "Checkpoint contents" }],
+    calls: [{ model: "nine-local", input: 3, output: 2, cached: 0, cost: 0, ms: 1 }],
+    compactMs: 2,
+    workMs: 5,
+  }))
+  const docs = blinded(rows)
+  const grades = Object.fromEntries(docs.map((d) => [d.code, { pass: "1111111110", notes: "Mask reason" }]))
+  const data = rows.map((r) => ({ ...r, code: docs.find((d) => d.task === r.task).code }))
+  const items = packet({ docs, data, result: report(rows, grades) })
+  assert.equal(items.length, 6)
+  const { sheet, key } = blind(items)
+  assert.equal(key.pairs.filter((p) => p.left === "briefcase").length, 3)
+  for (const [i, t] of items.entries()) {
+    assert.equal(t.copies.briefcase.body, "Saved.")
+    assert.equal(t.copies.prune.body, "")
+    assert.equal(t.copies.prune.repairs, 10)
+    assert.equal(t.copies.briefcase.content, 9)
+    assert.deepEqual(t.checks.slice(0, 8), cases[i].checks)
+    assert.equal(t.n, 10)
+    assert.ok(t.brief.includes(cases[i].tail))
+    assert.equal(t.sources.length, 3)
+    assert.deepEqual(t.copies.briefcase.checkpoints, ["Checkpoint contents"])
+  }
+  const json = JSON.stringify(sheet)
+  assert.doesNotMatch(json, /Mask reason|Checkpoint contents|nine-local|passed|notes":|toolSchema/)
+  assert.ok(render({ items }).includes("Mask reason"))
+})

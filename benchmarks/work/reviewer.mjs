@@ -129,7 +129,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [action, dir, ...args] = process.argv.slice(2)
   const ballot = action === "score" ? args.shift() : null
   const files = args
-  const parse = (f) => JSON.parse(readFileSync(f, "utf8"))
   const set = book(
     load("test"),
     files.map((f) =>
@@ -139,7 +138,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         .map((s) => JSON.parse(s)),
     ),
   )
+  writeReview(set, action, dir, ballot)
+}
+export function writeReview(set, action, dir, ballot) {
   if (action === "score") {
+    const parse = (f) => JSON.parse(readFileSync(f, "utf8"))
     console.log(JSON.stringify(openVotes(set, parse(join(dir, "key.json")), parse(ballot)), null, 2))
   } else {
     assert.ok(["read", "prepare"].includes(action))
