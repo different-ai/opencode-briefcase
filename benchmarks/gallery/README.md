@@ -1,5 +1,7 @@
 # Two different edits to the same brief
 
+[Saved files, choice pairs and editorial audit](results.md)
+
 Does the saved copy choose the requested painting **both times**, when the editor takes a suggestion back and when the editor accepts it? The [protocol](design.md) sets this question before running the writers. The [assignment builder](assignments.mjs) uses eight CC0 [collection records](catalogue.json). Each task has its own wording, a rejected or accepted change, a correction to the event logistics and a distribution decision. The score counts paired choices separately from document quality and approval compliance.
 
 ## Run locally
