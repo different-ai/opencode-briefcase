@@ -68,3 +68,17 @@ node benchmarks/calibration/score.mjs proofs "$NINE"
 # After grading
 node benchmarks/calibration/score.mjs score "$NINE"
 ```
+
+## Review a recorded comparison offline
+
+The blind proof file contains only the ticket ID, a digest prefix, the word count and the saved text. Grade one copy of each distinct document per ticket. Keep the original proof intact when rescoring. The same content in a different assignment needs its own grade. Empty or missing documents are added when the method labels are restored.
+
+With `study` set to the directory holding `proofs.json`, `marks.json` and `records.jsonl`, run the following from the repository root.
+
+```sh
+node benchmarks/calibration/archive.mjs "$study"
+```
+
+The [offline reader](archive.mjs) regenerates the task fingerprints, checks trial order, prefix and tool schema consistency, verifies the saved files against the masked proofs and applies the same [scorer](score.mjs) as the original trial. The records include accepted checkpoint text, read filenames, indices of responses returned to the writer, the queue response and call accounting. A returned read does not prove that the writer used that evidence. The receipt counts cost in billionths of a US dollar. The report uses dollars. The recorded request hashes support comparison across runs, without publishing actual provider requests.
+
+To make your own archive after a full trial, save `proofs.json` and the complete `marks.json` in a new directory. Include clean proofs and grades even if screened separately. Pass the private trial directory as a second argument and capture the output as `records.jsonl`. Inspect the resulting files before sharing. Keep the private ledger out of the archive.

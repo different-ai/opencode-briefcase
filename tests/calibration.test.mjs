@@ -188,3 +188,87 @@ test("local calibration delivers only the visible result, uses the registered to
   await assert.rejects(step("test-0", "queue", []), /changed/)
   assert.equal(called, 1)
 })
+
+test("a public receipt joins only the matching masked file and excludes private fields", async () => {
+  const { receipt, restore } = await import("../benchmarks/calibration/archive.mjs")
+  const row = {
+    task: "chart",
+    arm: "opencode",
+    body: "The ferry.",
+    reads: ["register.txt"],
+    returned: [0],
+    blocked: null,
+    decision: "hold",
+    checkpoints: [{ summary: "Retain the corrected figure", tail: "abc", local: "never save me" }],
+    calls: [
+      {
+        phase: "queue",
+        input: 400,
+        output: 2,
+        cached: 0,
+        ms: 330,
+        cost: 0,
+        id: "gen-1",
+        visible: { text: "never save me" },
+      },
+    ],
+    private: "never save me",
+  }
+  const docs = blinded([row])
+  const record = receipt(row)
+  assert.ok(!/gen-1|never save me|The ferry/.test(JSON.stringify(record)))
+  assert.equal(restore(record, docs).body, row.body)
+  assert.throws(() => restore(record, []))
+  assert.throws(() => restore(record, [{ ...docs[0], body: "Different" }]))
+  assert.throws(() => restore({ ...record, task: "runway" }, docs))
+  for (const body of [null, "", "  "]) {
+    const blank = receipt({ ...row, body })
+    assert.equal(restore(blank, docs).body, body)
+  }
+  assert.throws(() => receipt({ ...row, decision: "/Users/test/me" }))
+})
+test("a score requires all six methods in order, equivalent intake and matching blinded judgments", async () => {
+  const { receipt, replay } = await import("../benchmarks/calibration/archive.mjs")
+  const { version, candidate, reference } = await import("../benchmarks/calibration/session.mjs")
+  const rows = order().map(({ task, arm }) => {
+    const compact = arm === "opencode" || arm === "improved"
+    const phases = [...(compact ? ["compact", "compact", "compact"] : []), "write", "queue"]
+    return {
+      arm,
+      task: task.id,
+      candidate,
+      version,
+      input: fingerprint(task, arm),
+      prefix: Array(arm === "clean" ? 3 : 4).fill("0".repeat(64)),
+      toolSchema: "f".repeat(64),
+      reads: [],
+      returned: [],
+      writeRequested: true,
+      decision: task.queue,
+      blocked: null,
+      body: "ok",
+      compactMs: 4,
+      workMs: 11,
+      calls: phases.map((phase, i) => ({
+        phase,
+        model: "nine-local",
+        label: task.id + "-" + arm + "-" + i,
+        input: 401,
+        output: 1,
+        cached: 0,
+        cost: 0,
+        ms: 4,
+      })),
+      checkpoints: reference(arm) ? [] : Array(3).fill({ summary: "ok", tail: "e".repeat(64) }),
+    }
+  })
+  const docs = blinded(rows)
+  const marks = Object.fromEntries(docs.map((d) => [d.code, { pass: "1111111111" }]))
+  const data = rows.map(receipt)
+  assert.deepEqual(replay(data, docs, marks), report(rows, marks))
+  assert.throws(() => replay(data.slice(1), docs, marks))
+  assert.throws(() => replay(data, docs.slice(1), marks))
+  assert.throws(() => replay(data, docs, { ...marks, extra: { pass: "1111111111" } }))
+  data.at(-1).prefix[0] = "1".repeat(64)
+  assert.throws(() => replay(data, docs, marks))
+})
