@@ -63,8 +63,7 @@ export function outcomes(study, writers) {
   )
 }
 
-export function compare(rows, which, against = "opencode") {
-  assert.ok(arms.includes(which) && arms.includes(against))
+function matched(rows) {
   const group = new Map()
   for (const r of rows) {
     assert.equal(r.study, rows[0].study)
@@ -77,6 +76,54 @@ export function compare(rows, which, against = "opencode") {
   }
   const all = [...group.values()]
   assert.ok(all.length && all.every((r) => arms.every((a) => r[a])))
+  for (const row of all) {
+    for (const a of arms) {
+      assert.equal(row[a].cleanBody, row.clean.bodyPass)
+      assert.equal(row[a].fullBody, row.full.bodyPass)
+    }
+  }
+  return all
+}
+
+// Condition on each reference's observed document score, before routing.
+// All four disjoint groups must add up to the original matched denominator.
+export function byReference(rows) {
+  const all = matched(rows)
+  const band = (d) =>
+    d.clean.bodyPass ? (d.full.bodyPass ? "both" : "cleanOnly") : d.full.bodyPass ? "fullOnly" : "neither"
+  const variants = arms.filter((a) => a !== "clean" && a !== "full")
+  return fields(["both", "cleanOnly", "fullOnly", "neither"], (group) => {
+    const subset = all.filter((d) => band(d) === group)
+    const assignments = subset.map((d) => d.full.writer + "/" + d.full.assignment)
+    return {
+      n: subset.length,
+      assignments,
+      ...fields(variants, (arm) => {
+        const count = (f) => sum(subset, (d) => f(d[arm], d.opencode))
+        const pass = (r) => r.bodyPass === 1
+        return {
+          bodyPassed: count(pass),
+          complete: count((r) => r.complete),
+          queueOnly: count((r) => pass(r) && !r.complete),
+          empty: count((r) => !pass(r) && r.empty),
+          unchanged: count((r) => !pass(r) && !r.empty && r.unchanged),
+          needsEdit: count((r) => !pass(r) && !r.empty && !r.unchanged),
+          rejected: count((r) => r.rejected),
+          pairs: {
+            wins: count((a, b) => pass(a) && !pass(b)),
+            losses: count((a, b) => !pass(a) && pass(b)),
+            both: count((a, b) => pass(a) && pass(b)),
+            neither: count((a, b) => !pass(a) && !pass(b)),
+          },
+        }
+      }),
+    }
+  })
+}
+
+export function compare(rows, which, against = "opencode") {
+  assert.ok(arms.includes(which) && arms.includes(against))
+  const all = matched(rows)
   const count = (f) => sum(all, (d) => f(d[which], d[against], d))
   const pairs = (field) => ({
     wins: count((a, b) => a[field] && !b[field]),
@@ -122,7 +169,9 @@ export function csv(rows) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2)
   const summary = args.includes("--summary")
-  const keys = args.filter((v) => v !== "--summary")
+  const reference = args.includes("--reference")
+  assert.ok(!(reference && summary), "Choose one report")
+  const keys = args.filter((v) => v !== "--summary" && v !== "--reference")
   const chosen = keys.length ? keys : published
   assert.equal(new Set(chosen).size, chosen.length)
   const groups = chosen.flatMap((study) => {
@@ -131,13 +180,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       outcomes(study, writers),
     )
   })
-  if (summary)
+  if (summary || reference)
     console.log(
       JSON.stringify(
         groups.map((rows) => ({
           study: rows[0].study,
           writers: [...new Set(rows.map((r) => r.writer))],
-          ...fields(arms, (k) => compare(rows, k)),
+          ...(reference ? byReference(rows) : fields(arms, (k) => compare(rows, k))),
         })),
         null,
         2,

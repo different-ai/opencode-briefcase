@@ -46,3 +46,42 @@ test("the spreadsheet export has only bounded labels and measurements", () => {
   for (const label of ["-1+1", "=1", "@cell", "+cmd", "x,y", " 1", "a\nb"])
     assert.throws(() => csv([{ ...rows[0], assignment: label }]))
 })
+
+test("reference conditioning keeps difficult jobs and distinguishes failed writes from bad edits", async () => {
+  const { byReference } = await import("../benchmarks/outcomes.mjs")
+  const rows = outcomes("patch", ["qwen", "granite"])
+  const groups = byReference(rows)
+  assert.deepEqual(Object.keys(groups), ["both", "cleanOnly", "fullOnly", "neither"])
+  assert.equal(
+    Object.values(groups).reduce((n, x) => n + x.n, 0),
+    16,
+  )
+  const both = groups.both
+  assert.equal(both.n, 8)
+  assert.deepEqual(both.briefcase.pairs, { wins: 1, losses: 2, both: 3, neither: 2 })
+  assert.equal(both.briefcase.unchanged, 3)
+  assert.equal(both.briefcase.needsEdit, 1)
+  assert.equal(both.opencode.unchanged, 1)
+  assert.equal(both.opencode.needsEdit, 2)
+  assert.equal(both.briefcase.bodyPassed, 4)
+  assert.equal(both.opencode.bodyPassed, 5)
+  assert.throws(() => byReference(rows.slice(1)))
+  assert.throws(() => byReference(rows.map((r, i) => (i === 0 ? { ...r, cleanBody: 1 - r.cleanBody } : r))))
+})
+test("good documents with bad routing stay visible within every reference category", async () => {
+  const { byReference } = await import("../benchmarks/outcomes.mjs")
+  for (const k of ["work", "edit", "patch", "letters", "gallery"]) {
+    const rows = outcomes(k, ["qwen", "granite"])
+    for (const band of Object.values(byReference(rows))) {
+      for (const arm of ["opencode", "improved", "prune", "briefcase"]) {
+        const r = band[arm]
+        assert.equal(r.empty + r.unchanged + r.needsEdit + r.bodyPassed, band.n)
+        assert.equal(r.complete + r.queueOnly, r.bodyPassed)
+        assert.equal(
+          Object.values(r.pairs).reduce((x, y) => x + y),
+          band.n,
+        )
+      }
+    }
+  }
+})

@@ -59,6 +59,19 @@ echo "$out/review.html"
 
 Use the [blind packet](work/review.md) instead for independent preferences on the long-form drafts. The editing desk intentionally exposes the reference and method labels.
 
+## Separate a writer failure from a lost success
+
+```sh
+npm run --silent outcomes -- --reference
+npm run --silent outcomes -- patch --reference
+```
+
+This secondary analysis splits matched assignments by observed document success with **both references**, the **clean brief only**, **full history only** or **neither**. Each task and writer appears in exactly one group. Use the document checks before routing. Keep empty files and unchanged templates. For every method, `empty`, `unchanged`, `needsEdit` and `bodyPassed` add to that group's `n`. A passing document may still miss its queue. `rejected` is an overlapping tool diagnostic. Each `pairs` entry compares body success with stock, within the same group.
+
+For example, on the [first native editing panel](patch/results.md), eight of sixteen files were edited correctly under both references. Stock also passed five of those eight and Briefcase four. Within the same eight, Briefcase alone succeeded once and stock alone twice. Both succeeded three times and both failed twice. Three Briefcase templates were unchanged. The other missed file had been edited. Stock left one unchanged and two edited incorrectly.
+
+On the [mixed assignments](../docs/field-evaluation.md), only one of 48 writer and assignment pairs met every document check under both references. Three others passed with the clean brief alone. Both references missed the remaining 44, yet one of those 44 passed with Briefcase. Restricting the study to reference successes would discard that recovery. These are observed outcomes under one decode. They cannot establish intrinsic task difficulty or prove that a particular omission caused a failure. Always show the original denominator.
+
 ## Diagnose a failure
 
 Use the task's own scorer for partial credit, regressions, provenance and edit counts. Check the [literal source trail](work/trace.mjs), [later reads](work/recovery.mjs) and [which requirements traded places](work/decision.mjs). Compare a clean or full-history success against the matching failed submission. Then change only the suspected cause on development data and verify the change on new cases. A failure under every condition is weak evidence for changing compaction.
