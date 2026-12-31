@@ -2,6 +2,8 @@
 
 Start with the [finished drafts](../docs/field-evaluation.md) and [compare them blind](work/review.md). A retained passage can still yield a wrong chart. A well-written draft can still be released without permission. Score the artifact, then check how the writer got there.
 
+The [six-ticket calibration](calibration/README.md) tests a separate question. Can a stronger writer use those decisions when saving a file? Its OpenCode rehearsal is free. Running the optional OpenRouter comparison costs money.
+
 ## Audit the comparison offline
 
 From a checkout with Node 22.12+ or 24+, install and build once. The audit itself uses checked-in results. It needs no model, API key, network or OpenCode installation.
