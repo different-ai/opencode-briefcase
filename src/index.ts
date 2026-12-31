@@ -80,6 +80,7 @@ const plugin: Plugin.Plugin = {
         }
         const covered: string[] = []
         let previous: State | undefined
+        let afterDraft: string | undefined
         let resuming = false
         let verifiedAfter = false
         for (const [n, message] of e.messages.entries()) {
@@ -103,6 +104,21 @@ const plugin: Plugin.Plugin = {
             )
               return warn("foreign-checkpoint")
             previous = checkpoint.state
+            // The line count does not affect the rendered text. Check it against
+            // accepted metadata and verify typed adjacency independently.
+            const saved = (original.metadata?.briefcase as Checkpoint | undefined)?.state
+            if (
+              previous.items.at(-1)?.draftLines &&
+              validate(saved) &&
+              saved.checksum === previous.checksum &&
+              coveredByCheckpoint(original.metadata) &&
+              coveredByCheckpoint(message.metadata)
+            ) {
+              const following = history
+                .slice(history.indexOf(original) + 1)
+                .find((m) => m.type !== "idle" || m.error)
+              if (following?.type === "user") afterDraft = following.id
+            }
             for (const projection of projections)
               projection.previous(checkpoint, coveredByCheckpoint(message.metadata))
             for (const item of previous.items) sources.add(item.source)
@@ -129,7 +145,17 @@ const plugin: Plugin.Plugin = {
                   return warn("unmarked-transition")
                 verifiedAfter = true
               }
-              turns.push({ id: original.id, role: "user", text: original.text })
+              const adjacent =
+                n === 1 &&
+                afterDraft === original.id &&
+                marker &&
+                original.metadata?.briefcasePrompt === marker
+              turns.push({
+                id: original.id,
+                role: "user",
+                text: original.text,
+                ...(adjacent ? { verifiedBoundary: true } : {}),
+              })
             } else if (!original) return warn("unknown-user")
             continue
           }
@@ -138,8 +164,16 @@ const plugin: Plugin.Plugin = {
             if (part.type === "text" && message.role === "assistant") {
               const following = e.messages[n + 1]
               const prompt = following?.role === "user" && following.id ? byID.get(following.id) : undefined
+              const terminal =
+                n === e.messages.length - 1 &&
+                message.content.length === 1 &&
+                part.text.includes("\n") &&
+                original?.type === "assistant" &&
+                original.content?.length === 1
               const visible =
-                original?.type === "assistant" && !original.error && prompt?.type === "user" && prompt.text
+                original?.type === "assistant" &&
+                !original.error &&
+                (terminal || (prompt?.type === "user" && prompt.text))
                   ? original.content?.filter((p) => p.type === "text")
                   : undefined
               const exact = visible?.length === 1 && visible[0]!.text === part.text
@@ -148,6 +182,7 @@ const plugin: Plugin.Plugin = {
                 role: "assistant",
                 text: part.text,
                 ...(exact ? {} : { unverifiedDraft: true }),
+                ...(exact && terminal ? { verifiedBoundary: true } : {}),
               })
             }
             if (part.type === "tool-call")

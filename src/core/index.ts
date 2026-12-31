@@ -1,5 +1,5 @@
 import { resolveOptions } from "./options.js"
-import { linkDraft, reconcileDrafts } from "./wording.js"
+import { linkDraft, reconcileDrafts, markDraft, consumeDraft } from "./wording.js"
 import { additionalRows } from "./tables.js"
 import { estimateWeighted, units } from "./budget.js"
 export { estimateWeighted }
@@ -223,6 +223,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
     for (const item of parts) if (item.role === "user") reconcile(plan, { ...item }, options.grouped === true)
     prompts.set(t.id, parts)
   }
+  consumeDraft(items, turns[0], prompts)
   resolveOptions(items, turns, prompts)
   for (const item of plan)
     if (item.kind !== "proposal")
@@ -421,7 +422,13 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   }
   const { layout, selected } = result
   for (const i of selected) if (!i.id) i.id = itemId(i.source, i.role, i.text)
+  if (!carried.has(turns.at(-1)?.id ?? "")) markDraft(result.items, turns)
   let state = seal(coverage, result.items, 2, compareCells, grouped)
+  // An optional marker must not force a fallback at the serialized size limit.
+  if (result.items.at(-1)?.draftLines && !validate(state)) {
+    delete result.items.at(-1)!.draftLines
+    state = seal(coverage, result.items, 2, compareCells, grouped)
+  }
   if (!validate(state)) return fail("invalid-state")
   let summary = render(state)
   if (cost(summary) !== layout.visibleTokens || layout.tokens > budget) return fail("invalid-state")

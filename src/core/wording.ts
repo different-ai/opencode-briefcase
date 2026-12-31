@@ -1,4 +1,4 @@
-import type { Item } from "./state.js"
+import type { Item, Turn } from "./state.js"
 
 // These are literal references, not decisions or approval. Only a direct
 // prompt adjacent to an unambiguous draft can select an excerpt.
@@ -108,9 +108,63 @@ export function reconcileDrafts(items: Item[]) {
   return { linked: references.size, unresolved: active.size - references.size }
 }
 
+// A boundary marker is useful only when every nonempty line of a short
+// verified reply already fit. It cannot reserve space for an unseen draft.
+export function markDraft(items: Item[], turns: readonly Turn[]) {
+  const t = turns.at(-1)
+  if (
+    !t?.verifiedBoundary ||
+    t.role !== "assistant" ||
+    turns.at(-2)?.role === "assistant" ||
+    t.unverifiedDraft ||
+    t.text.length > 8192 ||
+    /\x60{3}|~{3}/.test(t.text)
+  )
+    return
+  const lines = t.text.split(/\r?\n/).filter((line) => line.trim().length > 0)
+  const n = lines.length
+  if (n < 2 || n > 40 || n > items.length) return
+  if (
+    items
+      .slice(-n)
+      .every(
+        (i, j) =>
+          i.source === t.id &&
+          i.role === "assistant" &&
+          i.status === "active" &&
+          i.text === lines[j] &&
+          !i.requestedBy,
+      )
+  )
+    items.at(-1)!.draftLines = n
+}
+
+export function consumeDraft(items: Item[], first: Turn | undefined, prompts: Map<string, Item[]>) {
+  const last = items.at(-1)
+  if (!last?.draftLines) return
+  const part = items.slice(-last.draftLines)
+  delete last.draftLines
+  if (first?.role === "user" && first.verifiedBoundary && !items.some((i) => i.source === first.id)) {
+    linkDraft(part.map((i) => i.text).join("\n"), part, prompts.get(first.id)!)
+  }
+}
+
 export function validDraftLinks(items: Item[]) {
   const pending = new Map<string, Item>()
   for (const i of items) {
+    if (i.draftLines !== undefined) {
+      const n = i.draftLines
+      if (i !== items.at(-1) || !Number.isSafeInteger(n) || n < 2 || n > 40 || n > items.length) return false
+      if (items.some((r, j) => (r.source === i.source) !== j >= items.length - n)) return false
+      const part = items.slice(-n)
+      if (
+        !part.every(
+          (r) => r.role === "assistant" && r.status === "active" && !r.requestedBy && !/[\r\n]/.test(r.text),
+        )
+      )
+        return false
+      if (part.map((r) => r.text).join("\n").length > 8192) return false
+    }
     if (i.requestedBy !== undefined) {
       if (i.role !== "assistant" || typeof i.requestedBy !== "string" || pending.has(i.requestedBy))
         return false

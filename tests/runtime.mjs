@@ -842,6 +842,39 @@ try {
       usage = 800
     }
   }
+  // Read the first draft, compact manually and only THEN ask to keep its subject.
+  await start()
+  await create()
+  const subject = "Subject: Evening opening at the library"
+  respond = subject + "\nJoin us in the reading room."
+  await prompt("Draft a notice. Do not distribute.")
+  const firstDraft = checkpoint(await send("compact"))
+  check(
+    "the final intact assistant text carries a line count without reserving it as a requirement",
+    firstDraft?.metadata?.briefcase?.state.items.at(-1)?.draftLines === 2 &&
+      !firstDraft.metadata.briefcase.state.items.some((i) => i.requestedBy),
+  )
+  await start()
+  respond = "I noted the instruction."
+  await prompt("Keep your subject line verbatim.")
+  const edit = checkpoint(await send("compact"))
+  const kept = edit?.metadata?.briefcase?.state.items.find((i) => i.requestedBy)
+  check(
+    "a direct post-checkpoint instruction links the prior subject across a server restart",
+    kept?.role === "assistant" &&
+      kept.text === subject &&
+      edit.summary.includes(subject) &&
+      edit.summary.includes("Do not distribute.") &&
+      edit.metadata.briefcase.diagnostics.linkedLines === 1,
+  )
+  await prompt("Discard the subject line.")
+  const removed = checkpoint(await send("compact"))
+  check(
+    "a later withdrawal ends the cross-checkpoint link",
+    removed?.metadata?.briefcase?.state.items.some(
+      (i) => i.text === subject && i.status === "review" && !i.requestedBy,
+    ),
+  )
   // An optional older tarball provides a real upgrade test without requiring
   // network access or a checkout of repository history for the main suite.
   if (process.argv[3]) {

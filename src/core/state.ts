@@ -9,6 +9,8 @@ export interface Turn {
   role: Role
   /** Set on a transformed or non-adjacent assistant reply. It cannot be selected verbatim. */
   unverifiedDraft?: true
+  /** Host verified a final reply or the first original user turn immediately after that accepted cut. */
+  verifiedBoundary?: true
   text: string
 }
 const kinds = {
@@ -48,6 +50,8 @@ export interface Item {
   changedBy?: string
   /** Exact draft excerpt requested by this user item. Always assistant text. */
   requestedBy?: string
+  /** On the last selected item only. All nonempty lines of the final draft survived, in order. */
+  draftLines?: number
   /** The following user response selects a proposed edit. No permission is implied. */
   answeredBy?: string
   /** Only an immediately adjacent user refusal can retire this option. */
@@ -133,7 +137,8 @@ export function validate(input: unknown): input is State {
             i.kind === "background" ||
             i.kind === "directive" ||
             i.readDigest !== undefined ||
-            i.requestedBy !== undefined)) ||
+            i.requestedBy !== undefined ||
+            i.draftLines !== undefined)) ||
         !(kinds[i.role] as readonly string[]).includes(i.kind) ||
         typeof i.text !== "string" ||
         !i.text ||

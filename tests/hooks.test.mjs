@@ -525,3 +525,47 @@ test("the retired progress reminder cannot trigger another history read", async 
   await h.context(e)
   assert.equal(reads, 0)
 })
+
+test("a selected line across a cut requires the accepted answer and a verified first user turn", async () => {
+  const text = "Headline: Stories on the line\nWorkshop starts on Monday."
+  const draft = { type: "assistant", id: "answer", content: [{ type: "text", text }] }
+  const get = async (mode) => {
+    const seen =
+      mode === "changed" ? { ...draft, content: [{ type: "text", text: "Something else." }] } : draft
+    const h = await hooks(() => [first, seen])
+    const e = event(first)
+    e.messages.push({ role: "assistant", id: draft.id, content: draft.content })
+    await h.compaction(e)
+    const cp = { id: "cut", type: "compaction", status: "completed", ...e.result }
+    const metadata = structuredClone(cp.metadata)
+    if (mode === "tampered") cp.metadata.briefcase.state.checksum = "0".repeat(64)
+    if (mode === "tail") {
+      cp.metadata.recent = metadata.recent = "New prompt."
+      cp.metadata.keepID = metadata.keepID = "later"
+    }
+    const ask = user("ask", "Keep your headline exactly.")
+    const typed = { prompt: { text: ask.text } }
+    await h.prompt(typed)
+    if (mode !== "no mark") ask.metadata = typed.metadata
+    const gap =
+      mode === "skipped" ? { type: "user", id: "unknown", text: "Do something different." } : { type: "idle" }
+    const restored = await hooks(() => [cp, gap, ask])
+    const next = event()
+    next.messages.push(
+      {
+        role: "user",
+        id: "cut",
+        metadata,
+        content: [{ type: "text", text: cp.summary + (metadata.recent ?? "") }],
+      },
+      { ...message(ask), metadata: typed.metadata },
+    )
+    await restored.compaction(next)
+    return next.result?.metadata.briefcase.state.items.find((i) => i.requestedBy)
+  }
+  const active = await get("ok")
+  assert.equal(active?.role, "assistant")
+  assert.equal(active?.text, "Headline: Stories on the line")
+  for (const mode of ["changed", "tampered", "no mark", "skipped", "tail"])
+    assert.equal(await get(mode), undefined, mode)
+})

@@ -148,3 +148,63 @@ test("a linked line counts against the protected budget and must have a valid un
     assert.equal(validate(seal(state.coverage, items)), false)
   }
 })
+
+const boundary = (t) => ({ ...t, verifiedBoundary: true })
+test("both ends of an accepted boundary must attest to a complete adjacent draft", () => {
+  const before = take([start, boundary(first())])
+  const stored = JSON.parse(JSON.stringify(before.state))
+  assert.equal(stored.items.at(-1).draftLines, 2)
+  assert.equal(before.summary, take([start, first()]).summary)
+  const next = take([boundary(request), sales], { previous: stored, targetTokens: 240 })
+  assert.equal(link(next.state)?.text, subject)
+  assert.equal(link(next.state)?.role, "assistant")
+  assert.equal(next.diagnostics.linkedLines, 1)
+  assert.ok(!next.state.items.some((i) => i.draftLines !== undefined))
+  assert.deepEqual(stored, before.state)
+  assert.equal(
+    take([boundary(request), sales], { previous: stored, targetTokens: 240 }).state.checksum,
+    next.state.checksum,
+  )
+  const after = take([user("Drop the subject.", "drop")], { previous: next.state })
+  assert.ok(!link(after.state))
+  assert.equal(after.state.items.find((i) => i.text === subject)?.status, "review")
+})
+test("do not guess what came before a checkpoint or retain a hidden draft", () => {
+  const flagged = boundary(first())
+  for (const [before, after] of [
+    [[first()], [boundary(request)]],
+    [[flagged], [request]],
+    [[{ ...flagged, unverifiedDraft: true }], [boundary(request)]],
+    [[flagged, sales], [boundary(request)]],
+    [[flagged], [sales, boundary(request)]],
+    [[flagged], [{ id: "recent", role: "tail", text: "New decision." }, boundary(request)]],
+    [[{ ...first("Other."), id: "part" }, flagged], [boundary(request)]],
+    [[boundary(first(subject + "\nSubject: Different."))], [boundary(request)]],
+    [[boundary(first(subject + "\n" + subject))], [boundary(request)]],
+    [[boundary(first("  " + subject + "\nAgain"))], [boundary(request)]],
+    [[flagged], [boundary(user("Keep your subject line verbatim if possible."))]],
+    [[flagged], [boundary({ ...request, role: "external" })]],
+    [[flagged], [boundary(user("Did I ask you to keep that?", "other")), boundary(request)]],
+  ]) {
+    const one = take([start, ...before])
+    assert.ok(!link(take(after, { previous: one.state }).state))
+  }
+  const clipped = take([start, boundary(first(subject + "\n" + "X".repeat(1200)))], { targetTokens: 128 })
+  assert.ok(!clipped.state.items.some((i) => i.draftLines !== undefined))
+  assert.ok(!link(take([boundary(request)], { previous: clipped.state }).state))
+  const pending = take([start, flagged])
+  const interrupted = take([sales], { previous: pending.state })
+  assert.ok(!link(take([boundary(request)], { previous: interrupted.state }).state))
+})
+test("an invalid draft length cannot be accepted even with a new checksum", () => {
+  const { state } = take([start, boundary(first())])
+  for (const n of [0, 1, 1.5, 3, 41, "2", true]) {
+    const rows = structuredClone(state.items)
+    rows.at(-1).draftLines = n
+    assert.equal(validate(seal(state.coverage, rows)), false)
+  }
+  const extra = structuredClone(state.items)
+  extra[0].draftLines = 2
+  assert.equal(validate(seal(state.coverage, extra)), false)
+  assert.equal(validate(seal(state.coverage, state.items, 1)), false)
+})
