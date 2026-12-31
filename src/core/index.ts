@@ -424,7 +424,7 @@ export function compact(turns: readonly Turn[], options: Options = {}): Result {
   let state = seal(coverage, result.items, 2, compareCells, grouped)
   if (!validate(state)) return fail("invalid-state")
   let summary = render(state)
-  if (cost(summary) !== layout.tokens || layout.tokens > budget) return fail("invalid-state")
+  if (cost(summary) !== layout.visibleTokens || layout.tokens > budget) return fail("invalid-state")
   if (options.presentation === "checked") diagnostics.calculatedRows = 0
   if (options.presentation === "table" && !options.grouped) {
     const trial = seal(coverage, result.items, 2, compareCells, undefined, "table")

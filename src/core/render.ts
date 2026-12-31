@@ -98,6 +98,7 @@ function serialize(i: Item, source: string) {
 const title = (name: Section) => "\n### " + headings[name]
 export class Layout {
   private sections = new Set<Section>()
+  private separateOptions = false
   private charged: number
   private prompts = new Set<string>()
   private grouped: boolean
@@ -132,11 +133,18 @@ export class Layout {
         )
       if (charged > budget * 8) return false
     }
+    if (section(i) === "options" && !i.answeredBy) this.separateOptions = true
     // Active user statements are always admitted individually, in input order.
     if (this.grouped && section(i) === "request") this.prompts.add(i.source)
     for (const group of added) this.sections.add(group)
     this.charged = charged
     return true
+  }
+  // Reordering two quotes should never change which evidence fits.
+  // Reserve the ordinary heading but report only the visible bytes.
+  get visibleTokens() {
+    if (!this.sections.has("options") || this.separateOptions) return this.tokens
+    return Math.ceil((this.charged - units(title("options"), this.weighted)) / 8)
   }
   get tokens() {
     return Math.ceil(this.charged / 8)
@@ -162,7 +170,7 @@ export function format(state: State): {
   const ids = new Map<string, string>()
   const prompts = new Map<string, number>()
   for (const i of state.items) {
-    const group = section(i)
+    const group = i.answeredBy ? "request" : section(i)
     const key =
       group === "evidence" && i.role === "tool" && display?.earlier.has(i.source) ? "earlier" : group
     const lines = groups.get(key) ?? []
@@ -175,7 +183,7 @@ export function format(state: State): {
       if (t.lines.keys().next().value === i)
         lines.push("- [" + source + "] Selected rows in column order " + t.columns)
       lines.push(t.lines.get(i)!)
-    } else if (state.grouped && key === "request") {
+    } else if (state.grouped && key === "request" && !i.answeredBy) {
       const row = prompts.get(i.source)
       if (row === undefined) {
         prompts.set(i.source, lines.length)

@@ -45,6 +45,18 @@ function refused(text: string) {
     /^# (?:doesn't|does not|won't|will not) work for me$/.test(form)
   )
 }
+// Only a whole, unqualified answer to a single user-originated option.
+// Preserve its label as a proposal. Never infer that an action is allowed.
+function selectsEdit(s: string) {
+  if (s.length > 100) return false
+  const reply = s
+    .toLowerCase()
+    .replace(/^yes,? /, "")
+    .replace(/[.!]$/, "")
+  return /^(?:(?:please )?(?:make|apply|use|adopt|accept)|i (?:accept|choose|prefer)) (?:that|this|the proposed) (?:change|revision|suggestion|edit|alternative|adjustment)$/.test(
+    reply,
+  )
+}
 const receipt = (s: string) =>
   /^(?:received|noted|understood|ok(?:ay)?|i will wait for your decision)\.?$/i.test(s.trim())
 
@@ -65,6 +77,8 @@ export function resolveOptions(items: Item[], turns: readonly Turn[], prompts: M
         pending.status = "superseded"
         pending.changedBy = user.id
         user.kind = "rejection"
+      } else if (user?.kind === "prompt" && pending.source !== user.source && selectsEdit(user.text)) {
+        pending.answeredBy = user.id
       }
     }
     pending = user?.kind === "proposal" ? user : undefined
@@ -75,7 +89,31 @@ export function resolveOptions(items: Item[], turns: readonly Turn[], prompts: M
 export function validOptions(items: Item[]) {
   let pending = false
   let decision: Item | undefined
+  let question: Item | undefined
   for (const i of items) {
+    if (question) {
+      if (i.role === "user") {
+        if (
+          question.answeredBy !== i.id ||
+          i.source === question.source ||
+          i.kind !== "prompt" ||
+          i.status !== "active" ||
+          !selectsEdit(i.text)
+        )
+          return false
+        question = undefined
+      } else if (i.role !== "assistant" || !receipt(i.text)) return false
+    }
+    if (i.answeredBy !== undefined) {
+      if (
+        i.role !== "user" ||
+        i.kind !== "proposal" ||
+        i.status !== "active" ||
+        i.awaitingDecision !== undefined
+      )
+        return false
+      question = i
+    }
     if (pending && (i.role !== "assistant" || !receipt(i.text))) return false
     if (decision && i.role === "user") {
       if (decision.changedBy !== i.id || decision.source === i.source || i.kind !== "rejection") return false
@@ -92,5 +130,5 @@ export function validOptions(items: Item[]) {
     if (i.status === "superseded" && i.changedBy) decision = i
     else if (i.status !== "active" || i.changedBy !== undefined) return false
   }
-  return !decision
+  return !decision && !question
 }

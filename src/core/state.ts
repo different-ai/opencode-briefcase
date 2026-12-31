@@ -48,6 +48,8 @@ export interface Item {
   changedBy?: string
   /** Exact draft excerpt requested by this user item. Always assistant text. */
   requestedBy?: string
+  /** The following user response selects a proposed edit. No permission is implied. */
+  answeredBy?: string
   /** Only an immediately adjacent user refusal can retire this option. */
   awaitingDecision?: true
 }
