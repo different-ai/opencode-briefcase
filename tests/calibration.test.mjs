@@ -164,3 +164,27 @@ test("per-ticket masks keep blank files and routing mistakes in the denominator"
   assert.equal(summary.briefcase.paired.opencode.wins.length, 1)
   assert.equal(summary.prune.paired.clean.lostSuccesses.length, 6)
 })
+test("local calibration delivers only the visible result, uses the registered tool limits and reuses a step", async (t) => {
+  const { local } = await import("../benchmarks/calibration/nine.mjs")
+  const dir = temporary(t)
+  let called = 0
+  const step = local(dir, async (url, options) => {
+    assert.equal(url, "http://127.0.0.1:48651/v1/chat/completions")
+    assert.equal(options.redirect, "error")
+    assert.equal(options.headers.authorization, undefined)
+    const body = JSON.parse(options.body)
+    assert.equal(body.model, "nine-local")
+    assert.equal(body.temperature, 0)
+    assert.equal(body.max_tokens, 2048)
+    assert.equal(body.seed, 17)
+    called++
+    return Response.json({ ...reply("fixture", 0), model: "nine-local" })
+  })
+  const row = await step("test-0", "write", [])
+  assert.equal(row.cost, 0)
+  assert.equal(row.visible.text, "Saved")
+  assert.ok(!JSON.stringify(row).includes("never save me"))
+  assert.deepEqual(await step("test-0", "write", []), row)
+  await assert.rejects(step("test-0", "queue", []), /changed/)
+  assert.equal(called, 1)
+})

@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url"
 import { candidate, digest, order, version } from "./session.mjs"
 import { collect, screen } from "./score.mjs"
 import { router, receipts, reconcile, usd } from "./router.mjs"
+import { local } from "./nine.mjs"
 import { trial, rehearse } from "./trial.mjs"
 
 const { values } = parseArgs({
@@ -28,8 +29,9 @@ const { values } = parseArgs({
   },
 })
 const mode = values.run
-assert.ok(["clean", "rest", "rehearsal", "reconcile"].includes(mode))
-const live = mode !== "rehearsal"
+assert.ok(["clean", "rest", "rehearsal", "nine", "reconcile"].includes(mode))
+const nine = mode === "nine"
+const live = !nine && mode !== "rehearsal"
 assert.equal(
   values["paid-ceiling-usd"],
   live ? "25" : undefined,
@@ -61,6 +63,7 @@ try {
     candidate,
     version,
     live,
+    ...(nine ? { local: "nine-local" } : {}),
     archive: digest(readFileSync(archive)),
     runtime: digest(readFileSync(binary)),
   }
@@ -79,11 +82,11 @@ try {
   if (mode === "reconcile") {
     console.log(await reconcile(ledger, token))
   } else {
-    const generate = live ? router(ledger, token) : rehearse
+    const generate = live ? router(ledger, token) : nine ? local(ledger) : rehearse
     for (const { arm, task } of order(live ? mode : undefined)) {
       const result = join(out, task.id + "-" + arm + ".json")
       if (existsSync(result)) continue
-      const row = await trial({ binary, archive, arm, task, generate })
+      const row = await trial({ binary, archive, arm, task, generate, nine })
       save(result, row)
       const costs = receipts(ledger).reduce((s, r) => s + r.cost, 0)
       console.log(new Date().toISOString(), task.id, arm, "recorded. Total USD", usd(costs))

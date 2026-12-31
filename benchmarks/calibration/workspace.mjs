@@ -11,7 +11,6 @@ import { destination, filenames } from "./session.mjs"
 
 // This project never inherits the key, open files, environment or cwd of
 // the evaluator. Both the provider bridge and runtime have random passwords.
-const model = { providerID: "calibration", id: "deepseek-v4-pro-0813" }
 const listen = async (s) => {
   s.listen(0, "127.0.0.1")
   await once(s, "listening")
@@ -22,7 +21,7 @@ const rules = [
   ...filenames.map((resource) => ({ action: "read", resource, effect: "allow" })),
   { action: "edit", resource: destination, effect: "allow" },
 ]
-function configure(home, arm, port, apiKey, archive) {
+function configure(home, arm, port, apiKey, archive, model, context) {
   const plugins = []
   if (arm === "briefcase") {
     execFileSync(
@@ -51,7 +50,7 @@ function configure(home, arm, port, apiKey, archive) {
       calibration: {
         package: "@opencode/ai/providers/openai-compatible",
         settings,
-        models: { [model.id]: { limit: { context: 1048576, output: 4096 } } },
+        models: { [model.id]: { limit: { context, output: 4096 } } },
       },
     },
   }
@@ -71,7 +70,8 @@ const synthetic = (value, home, privateValues) => {
   return JSON.parse(body)
 }
 
-export async function isolated({ binary, archive, arm }, respond, run) {
+export async function isolated({ binary, archive, arm, nine }, respond, run) {
+  const model = { providerID: "calibration", id: nine ? "nine-local" : "deepseek-v4-pro-0813" }
   const home = realpathSync(mkdtempSync(join(tmpdir(), "briefcase-ticket-")))
   const key = randomUUID(),
     password = randomUUID()
@@ -117,7 +117,7 @@ export async function isolated({ binary, archive, arm }, respond, run) {
     }
   })
   try {
-    configure(home, arm, await listen(proxy), key, archive)
+    configure(home, arm, await listen(proxy), key, archive, model, nine ? 40960 : 1048576)
     const s = createServer(),
       port = await listen(s)
     s.close()

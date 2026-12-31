@@ -90,7 +90,7 @@ export async function rehearse(label, phase, messages, tools) {
   }
 }
 
-export async function trial({ binary, archive, arm, task: t, generate }) {
+export async function trial({ binary, archive, arm, task: t, generate, nine }) {
   let phase,
     script,
     pending,
@@ -185,7 +185,7 @@ export async function trial({ binary, archive, arm, task: t, generate }) {
       },
     }
   }
-  return isolated({ binary, archive, arm }, respond, async (home, step) => {
+  return isolated({ binary, archive, arm, nine }, respond, async (home, step) => {
     const materials = records(t)
     for (const stage of stages(t, arm)) {
       phase = "history"

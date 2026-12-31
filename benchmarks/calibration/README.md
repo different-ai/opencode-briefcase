@@ -55,3 +55,16 @@ The [frozen driver](https://github.com/different-ai/opencode-briefcase/tree/f985
 | --- | --- |
 | Package | `9227bb48e2d8f07f234d1dbdfcfa64c0bc057a9960a932d370b4fed79f0afac3` |
 | OpenCode | `78c50eaf4820dfbd04fb4124aef1102abc80e794a6534ee14fec4a29e1f0c830` |
+
+## Separate local reference
+
+This reference was added after the [original registration](https://github.com/different-ai/opencode-briefcase/tree/f93b12f/benchmarks/calibration) and before seeing any model submission on these six tickets. It measures whether the same writer used for the [larger local replication](../../docs/larger-writer.md) can complete the stronger model's assignments. No change to product, assignments, permissions, scoring, paid stopping rule or provider budget. Report all six local controls even if the clean writer struggles. The paid screening rule limits spending and does not apply to an offline run.
+
+Use the [same pack](#run-a-free-rehearsal) and llama.cpp b13667 at `127.0.0.1:48651`, one slot, Qwen3.5 9B Q4_K_M with reasoning off, alias `nine-local` and 40,960 tokens of context. The runner requests temperature zero and seed 17. It never reads a credential or reaches a hosted model in this mode. It uses the writer's actual context limit and model alias. The matched controls, stock summaries and saved work all use that writer. Scores between writers are descriptive since the model, tokenizer and runtime window change. Grade all local proofs blind together. Set `NINE` to a new private directory and record the masks as `marks.json` inside it before scoring.
+
+```bash
+"${driver[@]}" --run nine --out "$NINE"
+node benchmarks/calibration/score.mjs proofs "$NINE"
+# After grading
+node benchmarks/calibration/score.mjs score "$NINE"
+```
