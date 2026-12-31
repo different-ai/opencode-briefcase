@@ -1,6 +1,6 @@
 # What to keep when work changes
 
-Updated 30 December 2026. These are design decisions and experiments, with an emphasis on evidence that could change a user's choice of compactor. A result in another model, application or study is evidence for trying something here. It cannot establish a Briefcase benefit.
+Updated 31 December 2026. These are design decisions and experiments, with an emphasis on evidence that could change a user's choice of compactor. A result in another model, application or study is evidence for trying something here. It cannot establish a Briefcase benefit.
 
 ## Start with the errors users would have to fix
 
@@ -198,3 +198,9 @@ Count exact changes to files separately from cases where a starting template alr
 ### Keep related comparisons together
 
 [Adding Error Bars to Evals](https://arxiv.org/abs/2411.00640) explains how pairing and correlated examples affect uncertainty. When one writer keeps a line and another drops it, keep both observations attached to the same assignment. Eight versions of a question on one file are still evidence about one file. In a small study the clearest accounting is often the number of paired wins, losses, double successes and double failures, with examples from each. Add experimental comparisons as distinct rows so readers can identify cases used for tuning.
+
+### Distinguish missing evidence from a competing value
+
+[Question Answering under Temporal Conflict](https://arxiv.org/abs/2506.07270) uses successive snapshots and dated reports. [Large Language Models in Resolving Contextual Knowledge Conflicts](https://arxiv.org/html/2609.03148v1) reports a preference for earlier evidence in its experiments. [When Text and Numbers Disagree](https://arxiv.org/html/2608.20116v1) finds that how recent the observation is can influence a model's choice even with explicit reliability labels. Order in the prompt, date of observation and authority are three different things. These experiments do not tell us which caused a mistake in a particular letter.
+
+A writer can need two periods to calculate a change or just one to revise a figure. Dropping every prior value would break the first task. Retaining both can put a distractor next to the answer in the second. In the [park letters](../benchmarks/letters/README.md), the [secondary audit](../benchmarks/letters/conflicts.mjs) records whether each final checkpoint includes the requested number, older numbers for the same unit and month, which appears first and which appears in the saved copy. Keep the registered handoff result. A number match alone does not establish which line was read. A further test could randomize the display order of the same evidence without changing the number of bytes, then compare the resulting files.
