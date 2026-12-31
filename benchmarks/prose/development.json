@@ -1,0 +1,692 @@
+{
+  "controls": {
+    "early": {
+      "n": 80,
+      "hit": 0,
+      "single": 0,
+      "empty": 80,
+      "failures": 0,
+      "supported": 0,
+      "highlights": 192,
+      "byPosition": [
+        [
+          0,
+          28
+        ],
+        [
+          0,
+          110
+        ],
+        [
+          0,
+          54
+        ]
+      ],
+      "bytes": 25853,
+      "estimated": 6495,
+      "ms": 241
+    },
+    "late": {
+      "n": 80,
+      "hit": 0,
+      "single": 0,
+      "empty": 80,
+      "failures": 0,
+      "supported": 0,
+      "highlights": 192,
+      "byPosition": [
+        [
+          0,
+          28
+        ],
+        [
+          0,
+          110
+        ],
+        [
+          0,
+          54
+        ]
+      ],
+      "bytes": 25853,
+      "estimated": 6495,
+      "ms": 120
+    }
+  },
+  "source": {
+    "early": {
+      "n": 80,
+      "hit": 72,
+      "single": 71,
+      "empty": 0,
+      "failures": 0,
+      "supported": 140,
+      "highlights": 192,
+      "byPosition": [
+        [
+          24,
+          28
+        ],
+        [
+          78,
+          110
+        ],
+        [
+          38,
+          54
+        ]
+      ],
+      "bytes": 758106,
+      "estimated": 189557,
+      "ms": 428
+    },
+    "late": {
+      "n": 80,
+      "hit": 56,
+      "single": 55,
+      "empty": 0,
+      "failures": 0,
+      "supported": 105,
+      "highlights": 192,
+      "byPosition": [
+        [
+          14,
+          28
+        ],
+        [
+          62,
+          110
+        ],
+        [
+          29,
+          54
+        ]
+      ],
+      "bytes": 742693,
+      "estimated": 185706,
+      "ms": 1184
+    }
+  },
+  "variants": [
+    {
+      "cap": 240,
+      "overlap": false,
+      "whitespace": false,
+      "early": {
+        "n": 80,
+        "hit": 67,
+        "single": 54,
+        "empty": 0,
+        "failures": 0,
+        "supported": 136,
+        "highlights": 192,
+        "byPosition": [
+          [
+            21,
+            28
+          ],
+          [
+            79,
+            110
+          ],
+          [
+            36,
+            54
+          ]
+        ],
+        "bytes": 760915,
+        "estimated": 190262,
+        "ms": 1014
+      },
+      "late": {
+        "n": 80,
+        "hit": 50,
+        "single": 40,
+        "empty": 0,
+        "failures": 0,
+        "supported": 98,
+        "highlights": 192,
+        "byPosition": [
+          [
+            16,
+            28
+          ],
+          [
+            55,
+            110
+          ],
+          [
+            27,
+            54
+          ]
+        ],
+        "bytes": 756899,
+        "estimated": 189253,
+        "ms": 1112
+      },
+      "newFailures": false
+    },
+    {
+      "cap": 240,
+      "overlap": true,
+      "whitespace": false,
+      "early": {
+        "n": 80,
+        "hit": 67,
+        "single": 56,
+        "empty": 0,
+        "failures": 0,
+        "supported": 132,
+        "highlights": 192,
+        "byPosition": [
+          [
+            22,
+            28
+          ],
+          [
+            77,
+            110
+          ],
+          [
+            33,
+            54
+          ]
+        ],
+        "bytes": 762152,
+        "estimated": 190570,
+        "ms": 717
+      },
+      "late": {
+        "n": 80,
+        "hit": 47,
+        "single": 37,
+        "empty": 0,
+        "failures": 0,
+        "supported": 90,
+        "highlights": 192,
+        "byPosition": [
+          [
+            15,
+            28
+          ],
+          [
+            53,
+            110
+          ],
+          [
+            22,
+            54
+          ]
+        ],
+        "bytes": 758515,
+        "estimated": 189662,
+        "ms": 1121
+      },
+      "newFailures": false
+    },
+    {
+      "cap": 520,
+      "overlap": false,
+      "whitespace": false,
+      "early": {
+        "n": 80,
+        "hit": 70,
+        "single": 65,
+        "empty": 0,
+        "failures": 0,
+        "supported": 138,
+        "highlights": 192,
+        "byPosition": [
+          [
+            21,
+            28
+          ],
+          [
+            83,
+            110
+          ],
+          [
+            34,
+            54
+          ]
+        ],
+        "bytes": 756079,
+        "estimated": 189048,
+        "ms": 769
+      },
+      "late": {
+        "n": 80,
+        "hit": 53,
+        "single": 52,
+        "empty": 0,
+        "failures": 0,
+        "supported": 100,
+        "highlights": 192,
+        "byPosition": [
+          [
+            9,
+            28
+          ],
+          [
+            62,
+            110
+          ],
+          [
+            29,
+            54
+          ]
+        ],
+        "bytes": 744885,
+        "estimated": 186253,
+        "ms": 829
+      },
+      "newFailures": false
+    },
+    {
+      "cap": 520,
+      "overlap": true,
+      "whitespace": false,
+      "early": {
+        "n": 80,
+        "hit": 68,
+        "single": 67,
+        "empty": 0,
+        "failures": 0,
+        "supported": 136,
+        "highlights": 192,
+        "byPosition": [
+          [
+            20,
+            28
+          ],
+          [
+            79,
+            110
+          ],
+          [
+            37,
+            54
+          ]
+        ],
+        "bytes": 758853,
+        "estimated": 189740,
+        "ms": 1274
+      },
+      "late": {
+        "n": 80,
+        "hit": 51,
+        "single": 51,
+        "empty": 0,
+        "failures": 0,
+        "supported": 90,
+        "highlights": 192,
+        "byPosition": [
+          [
+            11,
+            28
+          ],
+          [
+            49,
+            110
+          ],
+          [
+            30,
+            54
+          ]
+        ],
+        "bytes": 749666,
+        "estimated": 187445,
+        "ms": 1418
+      },
+      "newFailures": false
+    },
+    {
+      "cap": 960,
+      "overlap": false,
+      "whitespace": false,
+      "early": {
+        "n": 80,
+        "hit": 74,
+        "single": 74,
+        "empty": 0,
+        "failures": 0,
+        "supported": 137,
+        "highlights": 192,
+        "byPosition": [
+          [
+            21,
+            28
+          ],
+          [
+            79,
+            110
+          ],
+          [
+            37,
+            54
+          ]
+        ],
+        "bytes": 739627,
+        "estimated": 184935,
+        "ms": 1351
+      },
+      "late": {
+        "n": 80,
+        "hit": 53,
+        "single": 53,
+        "empty": 0,
+        "failures": 0,
+        "supported": 88,
+        "highlights": 192,
+        "byPosition": [
+          [
+            10,
+            28
+          ],
+          [
+            51,
+            110
+          ],
+          [
+            27,
+            54
+          ]
+        ],
+        "bytes": 736364,
+        "estimated": 184121,
+        "ms": 1378
+      },
+      "newFailures": false
+    },
+    {
+      "cap": 960,
+      "overlap": true,
+      "whitespace": false,
+      "early": {
+        "n": 80,
+        "hit": 69,
+        "single": 69,
+        "empty": 0,
+        "failures": 0,
+        "supported": 133,
+        "highlights": 192,
+        "byPosition": [
+          [
+            16,
+            28
+          ],
+          [
+            78,
+            110
+          ],
+          [
+            39,
+            54
+          ]
+        ],
+        "bytes": 743165,
+        "estimated": 185818,
+        "ms": 759
+      },
+      "late": {
+        "n": 80,
+        "hit": 45,
+        "single": 45,
+        "empty": 0,
+        "failures": 0,
+        "supported": 85,
+        "highlights": 192,
+        "byPosition": [
+          [
+            7,
+            28
+          ],
+          [
+            50,
+            110
+          ],
+          [
+            28,
+            54
+          ]
+        ],
+        "bytes": 737752,
+        "estimated": 184469,
+        "ms": 693
+      },
+      "newFailures": false
+    },
+    {
+      "cap": 1500,
+      "overlap": false,
+      "whitespace": false,
+      "early": {
+        "n": 80,
+        "hit": 69,
+        "single": 68,
+        "empty": 0,
+        "failures": 0,
+        "supported": 134,
+        "highlights": 192,
+        "byPosition": [
+          [
+            16,
+            28
+          ],
+          [
+            80,
+            110
+          ],
+          [
+            38,
+            54
+          ]
+        ],
+        "bytes": 722120,
+        "estimated": 180562,
+        "ms": 417
+      },
+      "late": {
+        "n": 80,
+        "hit": 50,
+        "single": 50,
+        "empty": 0,
+        "failures": 0,
+        "supported": 92,
+        "highlights": 192,
+        "byPosition": [
+          [
+            5,
+            28
+          ],
+          [
+            57,
+            110
+          ],
+          [
+            30,
+            54
+          ]
+        ],
+        "bytes": 719027,
+        "estimated": 179787,
+        "ms": 583
+      },
+      "newFailures": false
+    },
+    {
+      "cap": 1500,
+      "overlap": true,
+      "whitespace": false,
+      "early": {
+        "n": 80,
+        "hit": 70,
+        "single": 70,
+        "empty": 0,
+        "failures": 0,
+        "supported": 136,
+        "highlights": 192,
+        "byPosition": [
+          [
+            16,
+            28
+          ],
+          [
+            78,
+            110
+          ],
+          [
+            42,
+            54
+          ]
+        ],
+        "bytes": 721756,
+        "estimated": 180467,
+        "ms": 363
+      },
+      "late": {
+        "n": 80,
+        "hit": 45,
+        "single": 45,
+        "empty": 0,
+        "failures": 0,
+        "supported": 82,
+        "highlights": 192,
+        "byPosition": [
+          [
+            6,
+            28
+          ],
+          [
+            49,
+            110
+          ],
+          [
+            27,
+            54
+          ]
+        ],
+        "bytes": 717090,
+        "estimated": 179304,
+        "ms": 470
+      },
+      "newFailures": false
+    },
+    {
+      "cap": 520,
+      "overlap": false,
+      "whitespace": true,
+      "early": {
+        "n": 80,
+        "hit": 67,
+        "single": 55,
+        "empty": 0,
+        "failures": 0,
+        "supported": 127,
+        "highlights": 192,
+        "byPosition": [
+          [
+            17,
+            28
+          ],
+          [
+            74,
+            110
+          ],
+          [
+            36,
+            54
+          ]
+        ],
+        "bytes": 747843,
+        "estimated": 186991,
+        "ms": 509
+      },
+      "late": {
+        "n": 80,
+        "hit": 48,
+        "single": 43,
+        "empty": 0,
+        "failures": 0,
+        "supported": 89,
+        "highlights": 192,
+        "byPosition": [
+          [
+            6,
+            28
+          ],
+          [
+            51,
+            110
+          ],
+          [
+            32,
+            54
+          ]
+        ],
+        "bytes": 745609,
+        "estimated": 186428,
+        "ms": 575
+      },
+      "newFailures": false
+    }
+  ],
+  "selected": {
+    "cap": 960,
+    "overlap": false,
+    "whitespace": false,
+    "early": {
+      "n": 80,
+      "hit": 74,
+      "single": 74,
+      "empty": 0,
+      "failures": 0,
+      "supported": 137,
+      "highlights": 192,
+      "byPosition": [
+        [
+          21,
+          28
+        ],
+        [
+          79,
+          110
+        ],
+        [
+          37,
+          54
+        ]
+      ],
+      "bytes": 739627,
+      "estimated": 184935,
+      "ms": 1351
+    },
+    "late": {
+      "n": 80,
+      "hit": 53,
+      "single": 53,
+      "empty": 0,
+      "failures": 0,
+      "supported": 88,
+      "highlights": 192,
+      "byPosition": [
+        [
+          10,
+          28
+        ],
+        [
+          51,
+          110
+        ],
+        [
+          27,
+          54
+        ]
+      ],
+      "bytes": 736364,
+      "estimated": 184121,
+      "ms": 1378
+    },
+    "newFailures": false
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "node": "v24.11.1",
+  "arch": "arm64",
+  "platform": "darwin",
+  "measured": 11,
+  "summary": {
+    "short": {
+      "bytes": 543,
+      "tools": 1,
+      "results": {
+        "briefcase": {
+          "meta": {
+            "status": "ready",
+            "grounded": true,
+            "outputTokens": 253,
+            "duplicateTools": 0,
+            "medianMs": 0.255
+          },
+          "durations": [0.638, 0.302, 0.205, 0.268, 0.315, 0.195, 0.155, 0.157, 0.157, 0.693, 0.255]
+        },
+        "reference": {
+          "meta": {
+            "status": "ready",
+            "grounded": true,
+            "outputTokens": 287,
+            "duplicateTools": 0,
+            "medianMs": 0.176
+          },
+          "durations": [0.337, 0.25, 0.281, 0.928, 0.192, 0.163, 0.157, 0.142, 0.176, 0.144, 0.161]
+        }
+      }
+    },
+    "rereads": {
+      "bytes": 1869070,
+      "tools": 90,
+      "results": {
+        "briefcase": {
+          "meta": {
+            "status": "ready",
+            "grounded": true,
+            "outputTokens": 2400,
+            "duplicateTools": 84,
+            "medianMs": 5.792
+          },
+          "durations": [5.792, 5.498, 5.654, 7.158, 5.233, 6.754, 6.666, 5.516, 5.14, 6.107, 6.432]
+        },
+        "reference": {
+          "meta": {
+            "status": "ready",
+            "grounded": false,
+            "outputTokens": 2387,
+            "duplicateTools": 84,
+            "medianMs": 6.736
+          },
+          "durations": [6.673, 6.101, 9.535, 6.049, 6.293, 6.95, 9.142, 6.654, 8.944, 6.736, 8.877]
+        }
+      }
+    },
+    "unique": {
+      "bytes": 497276,
+      "tools": 120,
+      "results": {
+        "briefcase": {
+          "meta": {
+            "status": "ready",
+            "grounded": true,
+            "outputTokens": 2391,
+            "duplicateTools": 0,
+            "medianMs": 22.745
+          },
+          "durations": [
+            22.857, 23.721, 22.745, 22.197, 25.663, 23.013, 19.822, 23.508, 20.363, 18.865, 19.068
+          ]
+        },
+        "reference": {
+          "meta": {
+            "status": "ready",
+            "grounded": false,
+            "outputTokens": 2400,
+            "duplicateTools": 0,
+            "medianMs": 19.3
+          },
+          "durations": [22.224, 20.111, 20.008, 19.3, 21.063, 22.721, 17.078, 19.201, 19.146, 16.395, 16.841]
+        }
+      }
+    },
+    "large": {
+      "bytes": 2311179,
+      "tools": 300,
+      "results": {
+        "briefcase": {
+          "meta": {
+            "status": "ready",
+            "grounded": true,
+            "outputTokens": 2398,
+            "duplicateTools": 0,
+            "medianMs": 57.342
+          },
+          "durations": [
+            64.972, 65.142, 60.001, 69.025, 59.253, 52.516, 53.737, 56.806, 54.324, 57.342, 54.762
+          ]
+        },
+        "reference": {
+          "meta": {
+            "status": "ready",
+            "grounded": false,
+            "outputTokens": 2400,
+            "duplicateTools": 0,
+            "medianMs": 48.662
+          },
+          "durations": [
+            56.649, 50.067, 51.232, 58.322, 49.506, 48.662, 45.882, 44.628, 47.287, 48.556, 41.199
+          ]
+        }
+      }
+    }
+  }
+}

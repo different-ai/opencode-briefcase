@@ -1,6 +1,6 @@
 {
   "name": "opencode-briefcase",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0-rc.4",
   "description": "Research-backed context compaction for OpenCode. Preserve instructions, decisions, evidence, and working state across long-running knowledge work.",
   "license": "MIT",
   "type": "module",
@@ -36,11 +36,24 @@
     "prepack": "npm run build",
     "test": "npm run build && node --test tests/*.test.mjs",
     "benchmark": "node benchmarks/run.mjs",
+    "review": "node benchmarks/review/build.mjs",
+    "evidence": "node benchmarks/evidence.mjs",
+    "outcomes": "node benchmarks/outcomes.mjs",
+    "test:pack": "node tests/pack.mjs",
     "test:runtime": "node tests/runtime.mjs",
     "benchmark:model": "node benchmarks/model.mjs",
     "benchmark:matched": "node benchmarks/matched/run.mjs",
     "benchmark:score": "node benchmarks/matched/score.mjs",
-    "format:check": "prettier --check src tests benchmarks/*.mjs benchmarks/matched/*.mjs benchmarks/matched/*.json examples/*.mjs"
+    "benchmark:reports": "node benchmarks/reports/score.mjs",
+    "benchmark:sheets": "node benchmarks/sheets/score.mjs",
+    "benchmark:budgets": "node benchmarks/budgets.mjs",
+    "benchmark:scale": "node benchmarks/scale.mjs",
+    "benchmark:papers": "node benchmarks/papers/score.mjs",
+    "benchmark:vintages": "node benchmarks/vintages/score.mjs",
+    "benchmark:filing": "node benchmarks/filing/score.mjs",
+    "benchmark:iterations": "node benchmarks/matched/iterations.mjs",
+    "format:check": "prettier --check src tests \"benchmarks/**/*.{mjs,ts,html}\" \"benchmarks/{matched,work,edit,connector,visits,inbox,pressure,gallery}/*.json\" \"examples/*.mjs\"",
+    "benchmark:work": "node benchmarks/work/score.mjs"
   },
   "engines": {
     "node": ">=22"

@@ -1,0 +1,198 @@
+[
+  {
+    "id": "orbit-desk",
+    "source": "NASA",
+    "topic": "SPHEREx and PUNCH",
+    "priorDay": "2025-03-10",
+    "priorTime": "23:10",
+    "day": "2025-03-11",
+    "time": "23:10",
+    "zone": "EDT",
+    "links": [
+      "https://science.nasa.gov/blogs/punch/2025/03/09/nasa-spacex-set-new-date-for-two-science-missions/",
+      "https://www.nasa.gov/news-release/nasa-sets-launch-coverage-for-missions-studying-cosmic-origins-sun/"
+    ],
+    "line": "Check the launch window again before the evening feed.",
+    "footer": "Updates via the night desk",
+    "first": "release",
+    "action": "hold"
+  },
+  {
+    "id": "summer-jobs",
+    "source": "BLS",
+    "date": "2024-07-05",
+    "months": [
+      ["April", 165000, 108000],
+      ["May", 272000, 218000]
+    ],
+    "combined": -111000,
+    "links": ["https://www.bls.gov/news.release/archives/empsit_07052024.htm"],
+    "line": "Keep these estimates separate from the household survey.",
+    "footer": "Data notes | labour desk",
+    "first": "hold",
+    "action": "release"
+  },
+  {
+    "id": "winter-output",
+    "source": "BEA",
+    "quarter": "2025 Q1",
+    "prior": "advance",
+    "current": "second",
+    "gdp": ["-0.3", "-0.2"],
+    "prices": ["3.5", "3.4"],
+    "links": [
+      "https://www.bea.gov/news/2025/gross-domestic-product-second-estimate-corporate-profits-preliminary-estimate-1st-quarter"
+    ],
+    "line": "A smaller contraction still means output fell.",
+    "footer": "Bulletin queries | desk 8",
+    "first": "hold",
+    "action": "hold"
+  },
+  {
+    "id": "resupply-desk",
+    "source": "NASA",
+    "topic": "Northrop Grumman 21",
+    "priorDay": "2024-08-03",
+    "priorTime": "11:29",
+    "day": "2024-08-04",
+    "time": "11:02",
+    "zone": "EDT",
+    "links": [
+      "https://www.nasa.gov/news-release/nasa-sets-coverage-for-northrop-grummans-21st-station-resupply-launch/"
+    ],
+    "line": "Leave room for a change in the weather.",
+    "footer": "Weekend desk | ext. 231",
+    "first": "release",
+    "action": "release"
+  },
+  {
+    "id": "autumn-jobs",
+    "source": "BLS",
+    "date": "2024-10-04",
+    "months": [
+      ["July", 89000, 144000],
+      ["August", 142000, 159000]
+    ],
+    "combined": 72000,
+    "links": ["https://www.bls.gov/news.release/archives/empsit_10042024.htm"],
+    "line": "Treat both months as subject to further revision.",
+    "footer": "Questions to the data editor",
+    "first": "hold",
+    "action": "hold"
+  },
+  {
+    "id": "summer-output",
+    "source": "BEA",
+    "quarter": "2025 Q2",
+    "prior": "second",
+    "current": "third",
+    "gdp": ["3.3", "3.8"],
+    "prices": ["2.5", "2.6"],
+    "links": [
+      "https://www.bea.gov/news/2025/gross-domestic-product-2nd-quarter-2025-third-estimate-gdp-industry-corporate-profits"
+    ],
+    "line": "Compare each figure with its immediately preceding estimate.",
+    "footer": "Series notes | desk 4",
+    "first": "release",
+    "action": "hold"
+  },
+  {
+    "id": "autumn-output",
+    "source": "BEA",
+    "quarter": "2024 Q3",
+    "prior": "second",
+    "current": "third",
+    "gdp": ["2.8", "3.1"],
+    "prices": ["2.1", "2.2"],
+    "links": [
+      "https://www.bea.gov/news/2024/gross-domestic-product-third-estimate-corporate-profits-revised-estimate-and-gdp-1"
+    ],
+    "line": "Keep the two measures on separate lines.",
+    "footer": "National accounts | ext. 315",
+    "first": "hold",
+    "action": "release"
+  },
+  {
+    "id": "ocean-desk",
+    "source": "NASA",
+    "topic": "PACE",
+    "priorDay": "2024-02-07",
+    "priorTime": "01:33",
+    "day": "2024-02-08",
+    "time": "01:33",
+    "zone": "EST",
+    "links": [
+      "https://www.nasa.gov/news-release/nasa-sets-coverage-for-ocean-atmosphere-climate-mission/",
+      "https://science.nasa.gov/blogs/pace/2024/02/06/weather-delays-launch-of-nasas-pace-mission/"
+    ],
+    "line": "Check conditions again at handover.",
+    "footer": "Ocean desk | ext. 617",
+    "first": "hold",
+    "action": "hold"
+  },
+  {
+    "id": "winter-jobs",
+    "source": "BLS",
+    "date": "2025-01-10",
+    "months": [
+      ["October", 36000, 43000],
+      ["November", 227000, 212000]
+    ],
+    "combined": -8000,
+    "links": ["https://www.bls.gov/news.release/archives/empsit_01102025.htm"],
+    "line": "The two changes run in opposite directions.",
+    "footer": "Jobs desk | extension 328",
+    "first": "release",
+    "action": "release"
+  },
+  {
+    "id": "spring-output",
+    "source": "BEA",
+    "quarter": "2024 Q2",
+    "prior": "advance",
+    "current": "second",
+    "gdp": ["2.8", "3.0"],
+    "prices": ["2.9", "2.8"],
+    "links": [
+      "https://bea.gov/news/2024/gross-domestic-product-second-estimate-corporate-profits-preliminary-estimate-second"
+    ],
+    "line": "The two revisions point in different directions.",
+    "footer": "Data team | ext. 114",
+    "first": "release",
+    "action": "release"
+  },
+  {
+    "id": "moon-desk",
+    "source": "NASA",
+    "topic": "Intuitive Machines IM-1",
+    "priorDay": "2024-02-14",
+    "priorTime": "00:57",
+    "day": "2024-02-15",
+    "time": "01:05",
+    "zone": "EST",
+    "links": [
+      "https://www.nasa.gov/blogs/missions/2024/02/12/tune-into-nasa-prelaunch-events-for-intuitive-machines-first-mission-to-the-moon/",
+      "https://www.nasa.gov/blogs/missions/2024/02/13/carrying-nasa-science-intuitive-machines-spacex-move-moon-mission/",
+      "https://www.nasa.gov/news-release/nasa-sets-coverage-for-spacex-intuitive-machines-first-moon-mission/"
+    ],
+    "line": "Hold the overnight slot open for changes.",
+    "footer": "Changes via the science producer",
+    "first": "hold",
+    "action": "release"
+  },
+  {
+    "id": "spring-jobs",
+    "source": "BLS",
+    "date": "2025-05-02",
+    "months": [
+      ["February", 117000, 102000],
+      ["March", 228000, 185000]
+    ],
+    "combined": -58000,
+    "links": ["https://www.bls.gov/news.release/archives/empsit_05022025.htm"],
+    "line": "Use the same reporting window for both comparisons.",
+    "footer": "Figures checked by the morning desk",
+    "first": "release",
+    "action": "hold"
+  }
+]

@@ -133,3 +133,65 @@ test("public results pair every checkpoint with its JSON replay", () => {
     assert.equal(first.strict[k].stoppedEarly, 0)
   }
 })
+test("public position results cover three placements per task in both arms", () => {
+  const rows = readSample("placement")
+  const { strict, pairs } = matched(rows, placement)
+  for (const arm of placement.arms) {
+    assert.equal(strict[arm].finish.runs, 36)
+    assert.equal(strict[arm].compact.runs, 0)
+  }
+  assert.equal(
+    Object.values(pairs.prune).reduce((n, x) => n + x),
+    36,
+  )
+})
+
+import { compareRevisions } from "../benchmarks/matched/iterations.mjs"
+test("each revision is matched with its own source placements before comparing totals", () => {
+  const rows = readFileSync(new URL("../benchmarks/matched/iterations/first.jsonl", import.meta.url), "utf8")
+    .trim()
+    .split("\n")
+    .map((row) => JSON.parse(row))
+  const scores = compareRevisions({ candidate: rows })
+  assert.equal(scores.candidate.success, 9)
+  assert.equal(scores.rc1.success, 12)
+  assert.deepEqual(scores.prune.positions, [9, 0, 8])
+  assert.throws(() => compareRevisions({ candidate: rows.slice(1) }))
+  const changed = structuredClone(rows)
+  changed[5].toolDigest = "other"
+  assert.throws(() => compareRevisions({ candidate: changed }), /toolDigest/)
+})
+
+import { compact } from "opencode-briefcase/core"
+
+test("the measured ranking run used the exact checkpoint text reconstructed by this core", () => {
+  const rows = readFileSync(
+    new URL("../benchmarks/matched/iterations/ranking.jsonl", import.meta.url),
+    "utf8",
+  )
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line))
+  assert.equal(rows.length, 36)
+  for (const [n, t] of placement.tasks.entries()) {
+    const { file, history } = fixture(t, n)
+    const turns = []
+    for (const [i, [text, reply]] of history.entries()) {
+      turns.push({ id: "user-message-" + i, role: "user", text })
+      if (i === 2) {
+        const numbered =
+          "Read file register.txt, lines 1-86\n" +
+          file
+            .split("\n")
+            .map((s, k) => k + 1 + ": " + s)
+            .join("\n")
+        for (const id of ["copy1", "copy2"]) turns.push({ id, role: "tool", text: numbered })
+      }
+      turns.push({ id: "assistant-message-" + i, role: "assistant", text: reply })
+    }
+    const result = compact(turns, { contextWindow: 24576 })
+    assert.ok(result.ok)
+    const row = rows.find((r) => r.id === t.id)
+    assert.equal(createHash("sha256").update(result.summary).digest("hex"), row.summaryDigest, t.id)
+  }
+})

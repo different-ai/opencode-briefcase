@@ -1,0 +1,208 @@
+{
+  "node": "v24.11.1",
+  "arch": "arm64",
+  "platform": "darwin",
+  "measured": 11,
+  "summary": {
+    "short": {
+      "bytes": 543,
+      "tools": 1,
+      "results": {
+        "briefcase": {
+          "meta": {
+            "status": "ready",
+            "grounded": true,
+            "outputTokens": 253,
+            "duplicateTools": 0,
+            "medianMs": 0.182
+          },
+          "durations": [
+            0.565,
+            0.219,
+            0.178,
+            0.216,
+            0.154,
+            0.215,
+            0.154,
+            0.157,
+            0.155,
+            1.525,
+            0.182
+          ]
+        },
+        "reference": {
+          "meta": {
+            "status": "ready",
+            "grounded": true,
+            "outputTokens": 287,
+            "duplicateTools": 0,
+            "medianMs": 0.176
+          },
+          "durations": [
+            0.314,
+            0.228,
+            0.356,
+            0.178,
+            0.152,
+            0.227,
+            0.154,
+            0.133,
+            0.164,
+            0.147,
+            0.176
+          ]
+        }
+      }
+    },
+    "rereads": {
+      "bytes": 1869070,
+      "tools": 90,
+      "results": {
+        "briefcase": {
+          "meta": {
+            "status": "ready",
+            "grounded": true,
+            "outputTokens": 2400,
+            "duplicateTools": 84,
+            "medianMs": 4.663
+          },
+          "durations": [
+            5.332,
+            5.173,
+            4.663,
+            4.737,
+            4.703,
+            4.539,
+            4.575,
+            4.382,
+            4.45,
+            4.639,
+            4.81
+          ]
+        },
+        "reference": {
+          "meta": {
+            "status": "ready",
+            "grounded": false,
+            "outputTokens": 2387,
+            "duplicateTools": 84,
+            "medianMs": 5.83
+          },
+          "durations": [
+            6.319,
+            5.961,
+            5.961,
+            5.975,
+            5.755,
+            5.934,
+            5.731,
+            5.796,
+            5.83,
+            5.316,
+            5.727
+          ]
+        }
+      }
+    },
+    "unique": {
+      "bytes": 497276,
+      "tools": 120,
+      "results": {
+        "briefcase": {
+          "meta": {
+            "status": "ready",
+            "grounded": true,
+            "outputTokens": 2391,
+            "duplicateTools": 0,
+            "medianMs": 15.678
+          },
+          "durations": [
+            16.901,
+            17.804,
+            16.915,
+            15.222,
+            14.877,
+            15.586,
+            15.799,
+            15.678,
+            15.291,
+            15.784,
+            14.799
+          ]
+        },
+        "reference": {
+          "meta": {
+            "status": "ready",
+            "grounded": false,
+            "outputTokens": 2400,
+            "duplicateTools": 0,
+            "medianMs": 15.336
+          },
+          "durations": [
+            18.396,
+            16.436,
+            16.063,
+            15.336,
+            15.592,
+            14.575,
+            15.426,
+            14.443,
+            15.09,
+            14.701,
+            14.345
+          ]
+        }
+      }
+    },
+    "large": {
+      "bytes": 2311179,
+      "tools": 300,
+      "results": {
+        "briefcase": {
+          "meta": {
+            "status": "ready",
+            "grounded": true,
+            "outputTokens": 2398,
+            "duplicateTools": 0,
+            "medianMs": 51.89
+          },
+          "durations": [
+            52.953,
+            61.112,
+            49.496,
+            51.908,
+            51.519,
+            50.636,
+            50.689,
+            51.308,
+            53.308,
+            51.89,
+            52.254
+          ]
+        },
+        "reference": {
+          "meta": {
+            "status": "ready",
+            "grounded": false,
+            "outputTokens": 2400,
+            "duplicateTools": 0,
+            "medianMs": 43.555
+          },
+          "durations": [
+            44.154,
+            44.353,
+            44.118,
+            45.273,
+            41.748,
+            42.066,
+            46.456,
+            43.218,
+            42.371,
+            43.555,
+            42.497
+          ]
+        }
+      }
+    }
+  }
+}

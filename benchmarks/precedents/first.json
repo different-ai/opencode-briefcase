@@ -1,0 +1,5233 @@
+[
+  {
+    "name": "uk",
+    "digest": "b519d1ef6218564d22816f79343482a99826556621b8398b102780a6f9af264c",
+    "taskDigest": "b9dc4788f7a3ead065a7d144e957415951809fb985e9aa2c9ef34d5a6022b513",
+    "stats": {
+      "sheets": 124,
+      "visible": 66,
+      "pages": 260,
+      "formulas": 55954,
+      "unsupported": 51728,
+      "eligible": 3345,
+      "unavailable": 881
+    },
+    "n": 58,
+    "tests": {
+      "1200": {
+        "early": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 58,
+                "formula": 55,
+                "complete": 7,
+                "seen": 18,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 66460,
+                "ms": 538
+              },
+              "after": {
+                "n": 58,
+                "formula": 58,
+                "complete": 58,
+                "seen": 79,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 66564,
+                "ms": 449
+              },
+              "wins": 51,
+              "losses": 0,
+              "changes": 53
+            },
+            "3": {
+              "before": {
+                "n": 58,
+                "formula": 55,
+                "complete": 7,
+                "seen": 17,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 67024,
+                "ms": 219
+              },
+              "after": {
+                "n": 58,
+                "formula": 58,
+                "complete": 58,
+                "seen": 79,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 66989,
+                "ms": 360
+              },
+              "wins": 51,
+              "losses": 0,
+              "changes": 53
+            },
+            "5": {
+              "before": {
+                "n": 58,
+                "formula": 55,
+                "complete": 7,
+                "seen": 17,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 67462,
+                "ms": 239
+              },
+              "after": {
+                "n": 58,
+                "formula": 58,
+                "complete": 58,
+                "seen": 79,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 67598,
+                "ms": 312
+              },
+              "wins": 51,
+              "losses": 0,
+              "changes": 53
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 6,
+                "formula": 6,
+                "complete": 6,
+                "seen": 6,
+                "inputs": 6,
+                "protected": 6,
+                "failed": 0,
+                "tokens": 7115,
+                "ms": 31
+              },
+              "after": {
+                "n": 6,
+                "formula": 6,
+                "complete": 6,
+                "seen": 6,
+                "inputs": 6,
+                "protected": 6,
+                "failed": 0,
+                "tokens": 7129,
+                "ms": 48
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 2
+            },
+            "far": {
+              "before": {
+                "n": 40,
+                "formula": 37,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 40,
+                "protected": 40,
+                "failed": 0,
+                "tokens": 46144,
+                "ms": 142
+              },
+              "after": {
+                "n": 40,
+                "formula": 40,
+                "complete": 40,
+                "seen": 40,
+                "inputs": 40,
+                "protected": 40,
+                "failed": 0,
+                "tokens": 46284,
+                "ms": 199
+              },
+              "wins": 39,
+              "losses": 0,
+              "changes": 39
+            },
+            "many": {
+              "before": {
+                "n": 12,
+                "formula": 12,
+                "complete": 0,
+                "seen": 9,
+                "inputs": 33,
+                "protected": 12,
+                "failed": 0,
+                "tokens": 14203,
+                "ms": 66
+              },
+              "after": {
+                "n": 12,
+                "formula": 12,
+                "complete": 12,
+                "seen": 33,
+                "inputs": 33,
+                "protected": 12,
+                "failed": 0,
+                "tokens": 14185,
+                "ms": 64
+              },
+              "wins": 12,
+              "losses": 0,
+              "changes": 12
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 265
+        },
+        "late": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 58,
+                "formula": 5,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 66001,
+                "ms": 328
+              },
+              "after": {
+                "n": 58,
+                "formula": 5,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 66001,
+                "ms": 282
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 58,
+                "formula": 5,
+                "complete": 1,
+                "seen": 7,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 66965,
+                "ms": 183
+              },
+              "after": {
+                "n": 58,
+                "formula": 5,
+                "complete": 1,
+                "seen": 7,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 66965,
+                "ms": 136
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 58,
+                "formula": 5,
+                "complete": 1,
+                "seen": 7,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 67647,
+                "ms": 277
+              },
+              "after": {
+                "n": 58,
+                "formula": 5,
+                "complete": 1,
+                "seen": 7,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 67647,
+                "ms": 195
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 6,
+                "formula": 0,
+                "complete": 0,
+                "seen": 1,
+                "inputs": 6,
+                "protected": 6,
+                "failed": 0,
+                "tokens": 7095,
+                "ms": 7
+              },
+              "after": {
+                "n": 6,
+                "formula": 0,
+                "complete": 0,
+                "seen": 1,
+                "inputs": 6,
+                "protected": 6,
+                "failed": 0,
+                "tokens": 7095,
+                "ms": 14
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 40,
+                "formula": 2,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 40,
+                "protected": 40,
+                "failed": 0,
+                "tokens": 46328,
+                "ms": 237
+              },
+              "after": {
+                "n": 40,
+                "formula": 2,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 40,
+                "protected": 40,
+                "failed": 0,
+                "tokens": 46328,
+                "ms": 108
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 12,
+                "formula": 3,
+                "complete": 0,
+                "seen": 4,
+                "inputs": 33,
+                "protected": 12,
+                "failed": 0,
+                "tokens": 14224,
+                "ms": 33
+              },
+              "after": {
+                "n": 12,
+                "formula": 3,
+                "complete": 0,
+                "seen": 4,
+                "inputs": 33,
+                "protected": 12,
+                "failed": 0,
+                "tokens": 14224,
+                "ms": 74
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        },
+        "unrelated": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 58,
+                "formula": 5,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 66001,
+                "ms": 160
+              },
+              "after": {
+                "n": 58,
+                "formula": 5,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 66001,
+                "ms": 198
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 58,
+                "formula": 5,
+                "complete": 1,
+                "seen": 7,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 66674,
+                "ms": 127
+              },
+              "after": {
+                "n": 58,
+                "formula": 5,
+                "complete": 1,
+                "seen": 7,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 66674,
+                "ms": 128
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 58,
+                "formula": 5,
+                "complete": 1,
+                "seen": 7,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 67054,
+                "ms": 186
+              },
+              "after": {
+                "n": 58,
+                "formula": 5,
+                "complete": 1,
+                "seen": 7,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 67054,
+                "ms": 162
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 6,
+                "formula": 0,
+                "complete": 0,
+                "seen": 1,
+                "inputs": 6,
+                "protected": 6,
+                "failed": 0,
+                "tokens": 7107,
+                "ms": 13
+              },
+              "after": {
+                "n": 6,
+                "formula": 0,
+                "complete": 0,
+                "seen": 1,
+                "inputs": 6,
+                "protected": 6,
+                "failed": 0,
+                "tokens": 7107,
+                "ms": 11
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 40,
+                "formula": 2,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 40,
+                "protected": 40,
+                "failed": 0,
+                "tokens": 45776,
+                "ms": 124
+              },
+              "after": {
+                "n": 40,
+                "formula": 2,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 40,
+                "protected": 40,
+                "failed": 0,
+                "tokens": 45776,
+                "ms": 108
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 12,
+                "formula": 3,
+                "complete": 0,
+                "seen": 4,
+                "inputs": 33,
+                "protected": 12,
+                "failed": 0,
+                "tokens": 14171,
+                "ms": 49
+              },
+              "after": {
+                "n": 12,
+                "formula": 3,
+                "complete": 0,
+                "seen": 4,
+                "inputs": 33,
+                "protected": 12,
+                "failed": 0,
+                "tokens": 14171,
+                "ms": 43
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        }
+      },
+      "2400": {
+        "early": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 58,
+                "formula": 55,
+                "complete": 9,
+                "seen": 22,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 118471,
+                "ms": 202
+              },
+              "after": {
+                "n": 58,
+                "formula": 58,
+                "complete": 58,
+                "seen": 79,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 117529,
+                "ms": 240
+              },
+              "wins": 49,
+              "losses": 0,
+              "changes": 51
+            },
+            "3": {
+              "before": {
+                "n": 58,
+                "formula": 55,
+                "complete": 9,
+                "seen": 22,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 121183,
+                "ms": 147
+              },
+              "after": {
+                "n": 58,
+                "formula": 58,
+                "complete": 58,
+                "seen": 79,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 120134,
+                "ms": 181
+              },
+              "wins": 49,
+              "losses": 0,
+              "changes": 51
+            },
+            "5": {
+              "before": {
+                "n": 58,
+                "formula": 55,
+                "complete": 8,
+                "seen": 21,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 123655,
+                "ms": 200
+              },
+              "after": {
+                "n": 58,
+                "formula": 58,
+                "complete": 58,
+                "seen": 79,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 122899,
+                "ms": 200
+              },
+              "wins": 50,
+              "losses": 0,
+              "changes": 52
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 6,
+                "formula": 6,
+                "complete": 6,
+                "seen": 6,
+                "inputs": 6,
+                "protected": 6,
+                "failed": 0,
+                "tokens": 14228,
+                "ms": 14
+              },
+              "after": {
+                "n": 6,
+                "formula": 6,
+                "complete": 6,
+                "seen": 6,
+                "inputs": 6,
+                "protected": 6,
+                "failed": 0,
+                "tokens": 14242,
+                "ms": 31
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 2
+            },
+            "far": {
+              "before": {
+                "n": 40,
+                "formula": 37,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 40,
+                "protected": 40,
+                "failed": 0,
+                "tokens": 83272,
+                "ms": 151
+              },
+              "after": {
+                "n": 40,
+                "formula": 40,
+                "complete": 40,
+                "seen": 40,
+                "inputs": 40,
+                "protected": 40,
+                "failed": 0,
+                "tokens": 82668,
+                "ms": 125
+              },
+              "wins": 39,
+              "losses": 0,
+              "changes": 39
+            },
+            "many": {
+              "before": {
+                "n": 12,
+                "formula": 12,
+                "complete": 1,
+                "seen": 13,
+                "inputs": 33,
+                "protected": 12,
+                "failed": 0,
+                "tokens": 26155,
+                "ms": 36
+              },
+              "after": {
+                "n": 12,
+                "formula": 12,
+                "complete": 12,
+                "seen": 33,
+                "inputs": 33,
+                "protected": 12,
+                "failed": 0,
+                "tokens": 25989,
+                "ms": 44
+              },
+              "wins": 11,
+              "losses": 0,
+              "changes": 11
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 257
+        },
+        "late": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 58,
+                "formula": 9,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 118530,
+                "ms": 194
+              },
+              "after": {
+                "n": 58,
+                "formula": 9,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 118530,
+                "ms": 157
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 58,
+                "formula": 9,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 122162,
+                "ms": 159
+              },
+              "after": {
+                "n": 58,
+                "formula": 9,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 122162,
+                "ms": 140
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 58,
+                "formula": 9,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 124303,
+                "ms": 167
+              },
+              "after": {
+                "n": 58,
+                "formula": 9,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 124303,
+                "ms": 188
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 6,
+                "formula": 0,
+                "complete": 0,
+                "seen": 1,
+                "inputs": 6,
+                "protected": 6,
+                "failed": 0,
+                "tokens": 14077,
+                "ms": 15
+              },
+              "after": {
+                "n": 6,
+                "formula": 0,
+                "complete": 0,
+                "seen": 1,
+                "inputs": 6,
+                "protected": 6,
+                "failed": 0,
+                "tokens": 14077,
+                "ms": 46
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 40,
+                "formula": 6,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 40,
+                "protected": 40,
+                "failed": 0,
+                "tokens": 84004,
+                "ms": 121
+              },
+              "after": {
+                "n": 40,
+                "formula": 6,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 40,
+                "protected": 40,
+                "failed": 0,
+                "tokens": 84004,
+                "ms": 108
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 12,
+                "formula": 3,
+                "complete": 0,
+                "seen": 8,
+                "inputs": 33,
+                "protected": 12,
+                "failed": 0,
+                "tokens": 26222,
+                "ms": 30
+              },
+              "after": {
+                "n": 12,
+                "formula": 3,
+                "complete": 0,
+                "seen": 8,
+                "inputs": 33,
+                "protected": 12,
+                "failed": 0,
+                "tokens": 26222,
+                "ms": 34
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        },
+        "unrelated": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 58,
+                "formula": 9,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 118530,
+                "ms": 180
+              },
+              "after": {
+                "n": 58,
+                "formula": 9,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 118530,
+                "ms": 200
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 58,
+                "formula": 9,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 121073,
+                "ms": 163
+              },
+              "after": {
+                "n": 58,
+                "formula": 9,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 121073,
+                "ms": 195
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 58,
+                "formula": 9,
+                "complete": 1,
+                "seen": 9,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 123398,
+                "ms": 162
+              },
+              "after": {
+                "n": 58,
+                "formula": 9,
+                "complete": 1,
+                "seen": 9,
+                "inputs": 79,
+                "protected": 58,
+                "failed": 0,
+                "tokens": 123398,
+                "ms": 212
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 6,
+                "formula": 0,
+                "complete": 0,
+                "seen": 1,
+                "inputs": 6,
+                "protected": 6,
+                "failed": 0,
+                "tokens": 13967,
+                "ms": 10
+              },
+              "after": {
+                "n": 6,
+                "formula": 0,
+                "complete": 0,
+                "seen": 1,
+                "inputs": 6,
+                "protected": 6,
+                "failed": 0,
+                "tokens": 13967,
+                "ms": 14
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 40,
+                "formula": 6,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 40,
+                "protected": 40,
+                "failed": 0,
+                "tokens": 83488,
+                "ms": 127
+              },
+              "after": {
+                "n": 40,
+                "formula": 6,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 40,
+                "protected": 40,
+                "failed": 0,
+                "tokens": 83488,
+                "ms": 174
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 12,
+                "formula": 3,
+                "complete": 0,
+                "seen": 6,
+                "inputs": 33,
+                "protected": 12,
+                "failed": 0,
+                "tokens": 25943,
+                "ms": 25
+              },
+              "after": {
+                "n": 12,
+                "formula": 3,
+                "complete": 0,
+                "seen": 6,
+                "inputs": 33,
+                "protected": 12,
+                "failed": 0,
+                "tokens": 25943,
+                "ms": 23
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        }
+      }
+    }
+  },
+  {
+    "name": "funding",
+    "digest": "c14bb095c8c0eeed904afcb5184ee99833205c981a188206511fd466841aabf5",
+    "taskDigest": "fc8d2a137c4a03d0e9966449b7f2b38451695d11066a4bfd52ea2d2f6d3ca6b3",
+    "stats": {
+      "sheets": 5,
+      "visible": 4,
+      "pages": 54,
+      "formulas": 62,
+      "unsupported": 53,
+      "eligible": 9
+    },
+    "n": 2,
+    "tests": {
+      "1200": {
+        "early": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 2,
+                "formula": 2,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2378,
+                "ms": 9
+              },
+              "after": {
+                "n": 2,
+                "formula": 2,
+                "complete": 2,
+                "seen": 13,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2391,
+                "ms": 5
+              },
+              "wins": 2,
+              "losses": 0,
+              "changes": 2
+            },
+            "3": {
+              "before": {
+                "n": 2,
+                "formula": 2,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2374,
+                "ms": 3
+              },
+              "after": {
+                "n": 2,
+                "formula": 2,
+                "complete": 2,
+                "seen": 13,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2374,
+                "ms": 3
+              },
+              "wins": 2,
+              "losses": 0,
+              "changes": 2
+            },
+            "5": {
+              "before": {
+                "n": 2,
+                "formula": 2,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2381,
+                "ms": 3
+              },
+              "after": {
+                "n": 2,
+                "formula": 2,
+                "complete": 2,
+                "seen": 13,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2373,
+                "ms": 7
+              },
+              "wins": 2,
+              "losses": 0,
+              "changes": 2
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 2,
+                "formula": 2,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2381,
+                "ms": 3
+              },
+              "after": {
+                "n": 2,
+                "formula": 2,
+                "complete": 2,
+                "seen": 13,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2373,
+                "ms": 7
+              },
+              "wins": 2,
+              "losses": 0,
+              "changes": 2
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 10
+        },
+        "late": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2386,
+                "ms": 3
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2386,
+                "ms": 3
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 0,
+                "seen": 7,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2400,
+                "ms": 2
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2400,
+                "ms": 2
+              },
+              "wins": 1,
+              "losses": 0,
+              "changes": 1
+            },
+            "5": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 0,
+                "seen": 7,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2386,
+                "ms": 5
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2386,
+                "ms": 3
+              },
+              "wins": 1,
+              "losses": 0,
+              "changes": 1
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 0,
+                "seen": 7,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2386,
+                "ms": 5
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2386,
+                "ms": 3
+              },
+              "wins": 1,
+              "losses": 0,
+              "changes": 1
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 4
+        },
+        "unrelated": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2386,
+                "ms": 2
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2386,
+                "ms": 2
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 0,
+                "seen": 7,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2394,
+                "ms": 2
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 0,
+                "seen": 7,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2394,
+                "ms": 3
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2364,
+                "ms": 2
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2364,
+                "ms": 2
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2364,
+                "ms": 2
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2364,
+                "ms": 2
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        }
+      },
+      "2400": {
+        "early": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 2,
+                "formula": 2,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4702,
+                "ms": 3
+              },
+              "after": {
+                "n": 2,
+                "formula": 2,
+                "complete": 2,
+                "seen": 13,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4308,
+                "ms": 5
+              },
+              "wins": 2,
+              "losses": 0,
+              "changes": 2
+            },
+            "3": {
+              "before": {
+                "n": 2,
+                "formula": 2,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4754,
+                "ms": 3
+              },
+              "after": {
+                "n": 2,
+                "formula": 2,
+                "complete": 2,
+                "seen": 13,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4488,
+                "ms": 6
+              },
+              "wins": 2,
+              "losses": 0,
+              "changes": 2
+            },
+            "5": {
+              "before": {
+                "n": 2,
+                "formula": 2,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4779,
+                "ms": 4
+              },
+              "after": {
+                "n": 2,
+                "formula": 2,
+                "complete": 2,
+                "seen": 13,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4688,
+                "ms": 4
+              },
+              "wins": 2,
+              "losses": 0,
+              "changes": 2
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 2,
+                "formula": 2,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4779,
+                "ms": 4
+              },
+              "after": {
+                "n": 2,
+                "formula": 2,
+                "complete": 2,
+                "seen": 13,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4688,
+                "ms": 4
+              },
+              "wins": 2,
+              "losses": 0,
+              "changes": 2
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 10
+        },
+        "late": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4718,
+                "ms": 4
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4718,
+                "ms": 4
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4790,
+                "ms": 3
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4790,
+                "ms": 3
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4786,
+                "ms": 5
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4786,
+                "ms": 4
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4786,
+                "ms": 5
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4786,
+                "ms": 4
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        },
+        "unrelated": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4718,
+                "ms": 3
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4718,
+                "ms": 3
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4728,
+                "ms": 3
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4728,
+                "ms": 4
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4758,
+                "ms": 4
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4758,
+                "ms": 4
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4758,
+                "ms": 4
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 8,
+                "inputs": 13,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 4758,
+                "ms": 4
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        }
+      }
+    }
+  },
+  {
+    "name": "needs",
+    "digest": "0ba739d710cbc5ba9806f96453ac4c0f4913e19ff1b225e1f0cd95fb2f462624",
+    "taskDigest": "fcff06422d6b6eff366e31d47cc1e9ce3d7a544e722ec7c05fe363e00f55eb93",
+    "stats": {
+      "sheets": 9,
+      "visible": 7,
+      "pages": 71,
+      "formulas": 17236,
+      "unsupported": 12946,
+      "eligible": 2305,
+      "unavailable": 1985
+    },
+    "n": 15,
+    "tests": {
+      "1200": {
+        "early": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 15,
+                "formula": 15,
+                "complete": 5,
+                "seen": 13,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17061,
+                "ms": 36
+              },
+              "after": {
+                "n": 15,
+                "formula": 15,
+                "complete": 11,
+                "seen": 22,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17107,
+                "ms": 32
+              },
+              "wins": 6,
+              "losses": 0,
+              "changes": 9
+            },
+            "3": {
+              "before": {
+                "n": 15,
+                "formula": 15,
+                "complete": 5,
+                "seen": 13,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17555,
+                "ms": 37
+              },
+              "after": {
+                "n": 15,
+                "formula": 15,
+                "complete": 11,
+                "seen": 22,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17528,
+                "ms": 28
+              },
+              "wins": 6,
+              "losses": 0,
+              "changes": 9
+            },
+            "5": {
+              "before": {
+                "n": 15,
+                "formula": 15,
+                "complete": 5,
+                "seen": 12,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17729,
+                "ms": 25
+              },
+              "after": {
+                "n": 15,
+                "formula": 15,
+                "complete": 11,
+                "seen": 21,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17733,
+                "ms": 29
+              },
+              "wins": 6,
+              "losses": 0,
+              "changes": 9
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 5,
+                "formula": 5,
+                "complete": 2,
+                "seen": 2,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5918,
+                "ms": 7
+              },
+              "after": {
+                "n": 5,
+                "formula": 5,
+                "complete": 3,
+                "seen": 3,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5940,
+                "ms": 12
+              },
+              "wins": 1,
+              "losses": 0,
+              "changes": 2
+            },
+            "far": {
+              "before": {
+                "n": 2,
+                "formula": 2,
+                "complete": 1,
+                "seen": 1,
+                "inputs": 2,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2392,
+                "ms": 4
+              },
+              "after": {
+                "n": 2,
+                "formula": 2,
+                "complete": 2,
+                "seen": 2,
+                "inputs": 2,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2374,
+                "ms": 5
+              },
+              "wins": 1,
+              "losses": 0,
+              "changes": 2
+            },
+            "many": {
+              "before": {
+                "n": 8,
+                "formula": 8,
+                "complete": 2,
+                "seen": 9,
+                "inputs": 19,
+                "protected": 8,
+                "failed": 0,
+                "tokens": 9419,
+                "ms": 13
+              },
+              "after": {
+                "n": 8,
+                "formula": 8,
+                "complete": 6,
+                "seen": 16,
+                "inputs": 19,
+                "protected": 8,
+                "failed": 0,
+                "tokens": 9419,
+                "ms": 13
+              },
+              "wins": 4,
+              "losses": 0,
+              "changes": 5
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 45
+        },
+        "late": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 15,
+                "formula": 9,
+                "complete": 7,
+                "seen": 16,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 16800,
+                "ms": 24
+              },
+              "after": {
+                "n": 15,
+                "formula": 9,
+                "complete": 7,
+                "seen": 16,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 16800,
+                "ms": 30
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 15,
+                "formula": 9,
+                "complete": 7,
+                "seen": 16,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17625,
+                "ms": 24
+              },
+              "after": {
+                "n": 15,
+                "formula": 9,
+                "complete": 7,
+                "seen": 16,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17625,
+                "ms": 26
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 15,
+                "formula": 9,
+                "complete": 7,
+                "seen": 16,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17857,
+                "ms": 24
+              },
+              "after": {
+                "n": 15,
+                "formula": 9,
+                "complete": 7,
+                "seen": 16,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17857,
+                "ms": 32
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 5,
+                "formula": 2,
+                "complete": 1,
+                "seen": 1,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5959,
+                "ms": 7
+              },
+              "after": {
+                "n": 5,
+                "formula": 2,
+                "complete": 1,
+                "seen": 1,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5959,
+                "ms": 8
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 2,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2382,
+                "ms": 4
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 2,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2382,
+                "ms": 3
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 8,
+                "formula": 6,
+                "complete": 5,
+                "seen": 13,
+                "inputs": 19,
+                "protected": 8,
+                "failed": 0,
+                "tokens": 9516,
+                "ms": 13
+              },
+              "after": {
+                "n": 8,
+                "formula": 6,
+                "complete": 5,
+                "seen": 13,
+                "inputs": 19,
+                "protected": 8,
+                "failed": 0,
+                "tokens": 9516,
+                "ms": 21
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        },
+        "unrelated": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 15,
+                "formula": 9,
+                "complete": 7,
+                "seen": 16,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 16800,
+                "ms": 69
+              },
+              "after": {
+                "n": 15,
+                "formula": 9,
+                "complete": 7,
+                "seen": 16,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 16800,
+                "ms": 63
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 15,
+                "formula": 9,
+                "complete": 7,
+                "seen": 16,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17421,
+                "ms": 48
+              },
+              "after": {
+                "n": 15,
+                "formula": 9,
+                "complete": 7,
+                "seen": 16,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17421,
+                "ms": 50
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 15,
+                "formula": 8,
+                "complete": 7,
+                "seen": 16,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17791,
+                "ms": 49
+              },
+              "after": {
+                "n": 15,
+                "formula": 8,
+                "complete": 7,
+                "seen": 16,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17791,
+                "ms": 49
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 5,
+                "formula": 2,
+                "complete": 1,
+                "seen": 1,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5942,
+                "ms": 12
+              },
+              "after": {
+                "n": 5,
+                "formula": 2,
+                "complete": 1,
+                "seen": 1,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5942,
+                "ms": 10
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 2,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2378,
+                "ms": 7
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 2,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2378,
+                "ms": 4
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 8,
+                "formula": 5,
+                "complete": 5,
+                "seen": 13,
+                "inputs": 19,
+                "protected": 8,
+                "failed": 0,
+                "tokens": 9471,
+                "ms": 30
+              },
+              "after": {
+                "n": 8,
+                "formula": 5,
+                "complete": 5,
+                "seen": 13,
+                "inputs": 19,
+                "protected": 8,
+                "failed": 0,
+                "tokens": 9471,
+                "ms": 35
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        }
+      },
+      "2400": {
+        "early": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 15,
+                "formula": 15,
+                "complete": 6,
+                "seen": 14,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 18021,
+                "ms": 40
+              },
+              "after": {
+                "n": 15,
+                "formula": 15,
+                "complete": 11,
+                "seen": 22,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 18061,
+                "ms": 43
+              },
+              "wins": 5,
+              "losses": 0,
+              "changes": 8
+            },
+            "3": {
+              "before": {
+                "n": 15,
+                "formula": 15,
+                "complete": 6,
+                "seen": 14,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 19373,
+                "ms": 37
+              },
+              "after": {
+                "n": 15,
+                "formula": 15,
+                "complete": 11,
+                "seen": 22,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 19411,
+                "ms": 43
+              },
+              "wins": 5,
+              "losses": 0,
+              "changes": 8
+            },
+            "5": {
+              "before": {
+                "n": 15,
+                "formula": 15,
+                "complete": 6,
+                "seen": 14,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 20871,
+                "ms": 67
+              },
+              "after": {
+                "n": 15,
+                "formula": 15,
+                "complete": 11,
+                "seen": 22,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 20911,
+                "ms": 44
+              },
+              "wins": 5,
+              "losses": 0,
+              "changes": 8
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 5,
+                "formula": 5,
+                "complete": 3,
+                "seen": 3,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 7283,
+                "ms": 18
+              },
+              "after": {
+                "n": 5,
+                "formula": 5,
+                "complete": 3,
+                "seen": 3,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 7274,
+                "ms": 14
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 1
+            },
+            "far": {
+              "before": {
+                "n": 2,
+                "formula": 2,
+                "complete": 1,
+                "seen": 1,
+                "inputs": 2,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2669,
+                "ms": 5
+              },
+              "after": {
+                "n": 2,
+                "formula": 2,
+                "complete": 2,
+                "seen": 2,
+                "inputs": 2,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2684,
+                "ms": 6
+              },
+              "wins": 1,
+              "losses": 0,
+              "changes": 2
+            },
+            "many": {
+              "before": {
+                "n": 8,
+                "formula": 8,
+                "complete": 2,
+                "seen": 10,
+                "inputs": 19,
+                "protected": 8,
+                "failed": 0,
+                "tokens": 10919,
+                "ms": 43
+              },
+              "after": {
+                "n": 8,
+                "formula": 8,
+                "complete": 6,
+                "seen": 17,
+                "inputs": 19,
+                "protected": 8,
+                "failed": 0,
+                "tokens": 10953,
+                "ms": 24
+              },
+              "wins": 4,
+              "losses": 0,
+              "changes": 5
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 40
+        },
+        "late": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 15,
+                "formula": 9,
+                "complete": 8,
+                "seen": 17,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17685,
+                "ms": 39
+              },
+              "after": {
+                "n": 15,
+                "formula": 9,
+                "complete": 8,
+                "seen": 17,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17685,
+                "ms": 35
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 15,
+                "formula": 9,
+                "complete": 8,
+                "seen": 17,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 19433,
+                "ms": 50
+              },
+              "after": {
+                "n": 15,
+                "formula": 9,
+                "complete": 8,
+                "seen": 17,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 19433,
+                "ms": 33
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 15,
+                "formula": 9,
+                "complete": 8,
+                "seen": 17,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 20930,
+                "ms": 34
+              },
+              "after": {
+                "n": 15,
+                "formula": 9,
+                "complete": 8,
+                "seen": 17,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 20930,
+                "ms": 47
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 5,
+                "formula": 2,
+                "complete": 2,
+                "seen": 2,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 7281,
+                "ms": 15
+              },
+              "after": {
+                "n": 5,
+                "formula": 2,
+                "complete": 2,
+                "seen": 2,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 7281,
+                "ms": 11
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 2,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2676,
+                "ms": 4
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 2,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2676,
+                "ms": 4
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 8,
+                "formula": 6,
+                "complete": 5,
+                "seen": 13,
+                "inputs": 19,
+                "protected": 8,
+                "failed": 0,
+                "tokens": 10973,
+                "ms": 15
+              },
+              "after": {
+                "n": 8,
+                "formula": 6,
+                "complete": 5,
+                "seen": 13,
+                "inputs": 19,
+                "protected": 8,
+                "failed": 0,
+                "tokens": 10973,
+                "ms": 33
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        },
+        "unrelated": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 15,
+                "formula": 9,
+                "complete": 8,
+                "seen": 17,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17685,
+                "ms": 38
+              },
+              "after": {
+                "n": 15,
+                "formula": 9,
+                "complete": 8,
+                "seen": 17,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 17685,
+                "ms": 40
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 15,
+                "formula": 9,
+                "complete": 8,
+                "seen": 17,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 19042,
+                "ms": 66
+              },
+              "after": {
+                "n": 15,
+                "formula": 9,
+                "complete": 8,
+                "seen": 17,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 19042,
+                "ms": 46
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 15,
+                "formula": 9,
+                "complete": 8,
+                "seen": 17,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 20535,
+                "ms": 55
+              },
+              "after": {
+                "n": 15,
+                "formula": 9,
+                "complete": 8,
+                "seen": 17,
+                "inputs": 26,
+                "protected": 15,
+                "failed": 0,
+                "tokens": 20535,
+                "ms": 51
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 5,
+                "formula": 2,
+                "complete": 2,
+                "seen": 2,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 7148,
+                "ms": 16
+              },
+              "after": {
+                "n": 5,
+                "formula": 2,
+                "complete": 2,
+                "seen": 2,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 7148,
+                "ms": 23
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 2,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2624,
+                "ms": 11
+              },
+              "after": {
+                "n": 2,
+                "formula": 1,
+                "complete": 1,
+                "seen": 2,
+                "inputs": 2,
+                "protected": 2,
+                "failed": 0,
+                "tokens": 2624,
+                "ms": 10
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 8,
+                "formula": 6,
+                "complete": 5,
+                "seen": 13,
+                "inputs": 19,
+                "protected": 8,
+                "failed": 0,
+                "tokens": 10763,
+                "ms": 27
+              },
+              "after": {
+                "n": 8,
+                "formula": 6,
+                "complete": 5,
+                "seen": 13,
+                "inputs": 19,
+                "protected": 8,
+                "failed": 0,
+                "tokens": 10763,
+                "ms": 18
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        }
+      }
+    }
+  },
+  {
+    "name": "calc",
+    "digest": "47bd1b100597d0972049425c3686a6edf50f6b7518de2551749363fef34fe8f9",
+    "taskDigest": "3cb175c24ad7d6a77a39c106da0ec174cde1b7db387ca9848b6898a56fdfd160",
+    "stats": {
+      "sheets": 33,
+      "visible": 32,
+      "pages": 27,
+      "formulas": 2481,
+      "unsupported": 2106,
+      "eligible": 28,
+      "unavailable": 341,
+      "structured": 6
+    },
+    "n": 10,
+    "tests": {
+      "1200": {
+        "early": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 10,
+                "formula": 9,
+                "complete": 3,
+                "seen": 6,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 10302,
+                "ms": 33
+              },
+              "after": {
+                "n": 10,
+                "formula": 10,
+                "complete": 7,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 10305,
+                "ms": 42
+              },
+              "wins": 4,
+              "losses": 0,
+              "changes": 6
+            },
+            "3": {
+              "before": {
+                "n": 10,
+                "formula": 9,
+                "complete": 3,
+                "seen": 5,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 10643,
+                "ms": 27
+              },
+              "after": {
+                "n": 10,
+                "formula": 10,
+                "complete": 7,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 10627,
+                "ms": 23
+              },
+              "wins": 4,
+              "losses": 0,
+              "changes": 6
+            },
+            "5": {
+              "before": {
+                "n": 10,
+                "formula": 9,
+                "complete": 3,
+                "seen": 5,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 11056,
+                "ms": 28
+              },
+              "after": {
+                "n": 10,
+                "formula": 10,
+                "complete": 7,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 11033,
+                "ms": 23
+              },
+              "wins": 4,
+              "losses": 0,
+              "changes": 6
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 5,
+                "formula": 4,
+                "complete": 3,
+                "seen": 4,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5114,
+                "ms": 16
+              },
+              "after": {
+                "n": 5,
+                "formula": 5,
+                "complete": 5,
+                "seen": 5,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5078,
+                "ms": 13
+              },
+              "wins": 2,
+              "losses": 0,
+              "changes": 4
+            },
+            "many": {
+              "before": {
+                "n": 5,
+                "formula": 5,
+                "complete": 0,
+                "seen": 1,
+                "inputs": 14,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5942,
+                "ms": 12
+              },
+              "after": {
+                "n": 5,
+                "formula": 5,
+                "complete": 2,
+                "seen": 6,
+                "inputs": 14,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5955,
+                "ms": 10
+              },
+              "wins": 2,
+              "losses": 0,
+              "changes": 2
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 30
+        },
+        "late": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 10,
+                "formula": 2,
+                "complete": 0,
+                "seen": 6,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 10132,
+                "ms": 24
+              },
+              "after": {
+                "n": 10,
+                "formula": 2,
+                "complete": 0,
+                "seen": 6,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 10132,
+                "ms": 20
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 10,
+                "formula": 2,
+                "complete": 0,
+                "seen": 6,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 10660,
+                "ms": 18
+              },
+              "after": {
+                "n": 10,
+                "formula": 2,
+                "complete": 0,
+                "seen": 6,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 10660,
+                "ms": 17
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 10,
+                "formula": 2,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 11056,
+                "ms": 24
+              },
+              "after": {
+                "n": 10,
+                "formula": 2,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 11056,
+                "ms": 17
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 5,
+                "formula": 0,
+                "complete": 0,
+                "seen": 4,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5104,
+                "ms": 15
+              },
+              "after": {
+                "n": 5,
+                "formula": 0,
+                "complete": 0,
+                "seen": 4,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5104,
+                "ms": 10
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 5,
+                "formula": 2,
+                "complete": 0,
+                "seen": 1,
+                "inputs": 14,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5952,
+                "ms": 9
+              },
+              "after": {
+                "n": 5,
+                "formula": 2,
+                "complete": 0,
+                "seen": 1,
+                "inputs": 14,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5952,
+                "ms": 7
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        },
+        "unrelated": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 10,
+                "formula": 2,
+                "complete": 0,
+                "seen": 6,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 10132,
+                "ms": 22
+              },
+              "after": {
+                "n": 10,
+                "formula": 2,
+                "complete": 0,
+                "seen": 6,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 10132,
+                "ms": 20
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 10,
+                "formula": 1,
+                "complete": 0,
+                "seen": 6,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 10590,
+                "ms": 19
+              },
+              "after": {
+                "n": 10,
+                "formula": 1,
+                "complete": 0,
+                "seen": 6,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 10590,
+                "ms": 18
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 10,
+                "formula": 1,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 10898,
+                "ms": 15
+              },
+              "after": {
+                "n": 10,
+                "formula": 1,
+                "complete": 0,
+                "seen": 5,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 10898,
+                "ms": 14
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 5,
+                "formula": 0,
+                "complete": 0,
+                "seen": 4,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 4996,
+                "ms": 9
+              },
+              "after": {
+                "n": 5,
+                "formula": 0,
+                "complete": 0,
+                "seen": 4,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 4996,
+                "ms": 8
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 5,
+                "formula": 1,
+                "complete": 0,
+                "seen": 1,
+                "inputs": 14,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5902,
+                "ms": 7
+              },
+              "after": {
+                "n": 5,
+                "formula": 1,
+                "complete": 0,
+                "seen": 1,
+                "inputs": 14,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 5902,
+                "ms": 6
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        }
+      },
+      "2400": {
+        "early": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 10,
+                "formula": 9,
+                "complete": 4,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 15992,
+                "ms": 22
+              },
+              "after": {
+                "n": 10,
+                "formula": 10,
+                "complete": 7,
+                "seen": 14,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 15992,
+                "ms": 22
+              },
+              "wins": 3,
+              "losses": 0,
+              "changes": 6
+            },
+            "3": {
+              "before": {
+                "n": 10,
+                "formula": 9,
+                "complete": 4,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 16712,
+                "ms": 17
+              },
+              "after": {
+                "n": 10,
+                "formula": 10,
+                "complete": 7,
+                "seen": 14,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 16685,
+                "ms": 18
+              },
+              "wins": 3,
+              "losses": 0,
+              "changes": 6
+            },
+            "5": {
+              "before": {
+                "n": 10,
+                "formula": 9,
+                "complete": 4,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 17523,
+                "ms": 21
+              },
+              "after": {
+                "n": 10,
+                "formula": 10,
+                "complete": 7,
+                "seen": 14,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 17476,
+                "ms": 26
+              },
+              "wins": 3,
+              "losses": 0,
+              "changes": 6
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 5,
+                "formula": 4,
+                "complete": 3,
+                "seen": 4,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 6313,
+                "ms": 10
+              },
+              "after": {
+                "n": 5,
+                "formula": 5,
+                "complete": 5,
+                "seen": 5,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 6277,
+                "ms": 11
+              },
+              "wins": 2,
+              "losses": 0,
+              "changes": 4
+            },
+            "many": {
+              "before": {
+                "n": 5,
+                "formula": 5,
+                "complete": 1,
+                "seen": 7,
+                "inputs": 14,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 11210,
+                "ms": 11
+              },
+              "after": {
+                "n": 5,
+                "formula": 5,
+                "complete": 2,
+                "seen": 9,
+                "inputs": 14,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 11199,
+                "ms": 15
+              },
+              "wins": 1,
+              "losses": 0,
+              "changes": 2
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 30
+        },
+        "late": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 10,
+                "formula": 4,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 15642,
+                "ms": 21
+              },
+              "after": {
+                "n": 10,
+                "formula": 4,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 15642,
+                "ms": 20
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 10,
+                "formula": 4,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 16642,
+                "ms": 20
+              },
+              "after": {
+                "n": 10,
+                "formula": 4,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 16642,
+                "ms": 28
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 10,
+                "formula": 4,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 17433,
+                "ms": 22
+              },
+              "after": {
+                "n": 10,
+                "formula": 4,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 17433,
+                "ms": 23
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 5,
+                "formula": 0,
+                "complete": 0,
+                "seen": 4,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 6303,
+                "ms": 10
+              },
+              "after": {
+                "n": 5,
+                "formula": 0,
+                "complete": 0,
+                "seen": 4,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 6303,
+                "ms": 10
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 5,
+                "formula": 4,
+                "complete": 1,
+                "seen": 7,
+                "inputs": 14,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 11130,
+                "ms": 12
+              },
+              "after": {
+                "n": 5,
+                "formula": 4,
+                "complete": 1,
+                "seen": 7,
+                "inputs": 14,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 11130,
+                "ms": 13
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        },
+        "unrelated": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 10,
+                "formula": 4,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 15642,
+                "ms": 21
+              },
+              "after": {
+                "n": 10,
+                "formula": 4,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 15642,
+                "ms": 20
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 10,
+                "formula": 4,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 16434,
+                "ms": 16
+              },
+              "after": {
+                "n": 10,
+                "formula": 4,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 16434,
+                "ms": 27
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 10,
+                "formula": 4,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 17216,
+                "ms": 25
+              },
+              "after": {
+                "n": 10,
+                "formula": 4,
+                "complete": 1,
+                "seen": 11,
+                "inputs": 19,
+                "protected": 10,
+                "failed": 0,
+                "tokens": 17216,
+                "ms": 30
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 5,
+                "formula": 0,
+                "complete": 0,
+                "seen": 4,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 6195,
+                "ms": 9
+              },
+              "after": {
+                "n": 5,
+                "formula": 0,
+                "complete": 0,
+                "seen": 4,
+                "inputs": 5,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 6195,
+                "ms": 19
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 5,
+                "formula": 4,
+                "complete": 1,
+                "seen": 7,
+                "inputs": 14,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 11021,
+                "ms": 16
+              },
+              "after": {
+                "n": 5,
+                "formula": 4,
+                "complete": 1,
+                "seen": 7,
+                "inputs": 14,
+                "protected": 5,
+                "failed": 0,
+                "tokens": 11021,
+                "ms": 11
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        }
+      }
+    }
+  },
+  {
+    "name": "us",
+    "digest": "43afb91d79b2ae765b3a447549d9e1021a144a407cec5eb804be9fcf69a668a7",
+    "taskDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "stats": {
+      "sheets": 1,
+      "visible": 1,
+      "pages": 9
+    },
+    "n": 0,
+    "tests": {
+      "1200": {
+        "early": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        },
+        "late": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        },
+        "unrelated": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        }
+      },
+      "2400": {
+        "early": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        },
+        "late": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        },
+        "unrelated": {
+          "byCut": {
+            "1": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "3": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "5": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "final": {
+            "near": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "far": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            },
+            "many": {
+              "before": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "after": {
+                "n": 0,
+                "formula": 0,
+                "complete": 0,
+                "seen": 0,
+                "inputs": 0,
+                "protected": 0,
+                "failed": 0,
+                "tokens": 0,
+                "ms": 0
+              },
+              "wins": 0,
+              "losses": 0,
+              "changes": 0
+            }
+          },
+          "newFailures": 0,
+          "boundaryMisses": 0,
+          "changes": 0
+        }
+      }
+    }
+  }
+]

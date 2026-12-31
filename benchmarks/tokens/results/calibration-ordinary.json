@@ -1,0 +1,182 @@
+[
+  {
+    "group": "work",
+    "n": 18,
+    "estimates": 18863,
+    "qwen": {
+      "tokens": 20717,
+      "over": 0,
+      "largestRatio": 0.7579166666666667
+    },
+    "granite": {
+      "tokens": 18967,
+      "over": 0,
+      "largestRatio": 0.6916666666666667
+    },
+    "nine": {
+      "tokens": 21669,
+      "over": 0,
+      "largestRatio": 0.7933333333333333
+    }
+  },
+  {
+    "group": "correspondence",
+    "n": 3,
+    "estimates": 4206,
+    "qwen": {
+      "tokens": 4740,
+      "over": 3,
+      "largestRatio": 1.1316666666666666
+    },
+    "granite": {
+      "tokens": 4170,
+      "over": 0,
+      "largestRatio": 0.9933333333333333
+    },
+    "nine": {
+      "tokens": 4840,
+      "over": 3,
+      "largestRatio": 1.1554166666666668
+    }
+  },
+  {
+    "group": "ledger",
+    "n": 3,
+    "estimates": 3155,
+    "qwen": {
+      "tokens": 8371,
+      "over": 3,
+      "largestRatio": 2.6525
+    },
+    "granite": {
+      "tokens": 6101,
+      "over": 3,
+      "largestRatio": 1.9283333333333332
+    },
+    "nine": {
+      "tokens": 8524,
+      "over": 3,
+      "largestRatio": 2.700833333333333
+    }
+  },
+  {
+    "group": "connector",
+    "n": 3,
+    "estimates": 3946,
+    "qwen": {
+      "tokens": 6668,
+      "over": 3,
+      "largestRatio": 1.65
+    },
+    "granite": {
+      "tokens": 5167,
+      "over": 3,
+      "largestRatio": 1.28
+    },
+    "nine": {
+      "tokens": 6789,
+      "over": 3,
+      "largestRatio": 1.68
+    }
+  },
+  {
+    "group": "ids",
+    "n": 3,
+    "estimates": 3123,
+    "qwen": {
+      "tokens": 8328,
+      "over": 3,
+      "largestRatio": 2.6733333333333333
+    },
+    "granite": {
+      "tokens": 4872,
+      "over": 2,
+      "largestRatio": 1.56
+    },
+    "nine": {
+      "tokens": 8484,
+      "over": 3,
+      "largestRatio": 2.723333333333333
+    }
+  },
+  {
+    "group": "french",
+    "n": 3,
+    "estimates": 4149,
+    "qwen": {
+      "tokens": 5844,
+      "over": 3,
+      "largestRatio": 1.4041666666666666
+    },
+    "granite": {
+      "tokens": 5318,
+      "over": 3,
+      "largestRatio": 1.27625
+    },
+    "nine": {
+      "tokens": 5642,
+      "over": 3,
+      "largestRatio": 1.3541666666666667
+    }
+  },
+  {
+    "group": "arabic",
+    "n": 3,
+    "estimates": 4175,
+    "qwen": {
+      "tokens": 4270,
+      "over": 1,
+      "largestRatio": 1.0170833333333333
+    },
+    "granite": {
+      "tokens": 6238,
+      "over": 3,
+      "largestRatio": 1.4975
+    },
+    "nine": {
+      "tokens": 3806,
+      "over": 0,
+      "largestRatio": 0.9033333333333333
+    }
+  },
+  {
+    "group": "japanese",
+    "n": 3,
+    "estimates": 4031,
+    "qwen": {
+      "tokens": 4748,
+      "over": 3,
+      "largestRatio": 1.1633333333333333
+    },
+    "granite": {
+      "tokens": 5872,
+      "over": 3,
+      "largestRatio": 1.4366666666666668
+    },
+    "nine": {
+      "tokens": 4641,
+      "over": 3,
+      "largestRatio": 1.1375
+    }
+  },
+  {
+    "group": "han",
+    "n": 3,
+    "estimates": 4053,
+    "qwen": {
+      "tokens": 5268,
+      "over": 3,
+      "largestRatio": 1.2633333333333334
+    },
+    "granite": {
+      "tokens": 5598,
+      "over": 3,
+      "largestRatio": 1.3416666666666666
+    },
+    "nine": {
+      "tokens": 5050,
+      "over": 3,
+      "largestRatio": 1.2116666666666667
+    }
+  }
+]

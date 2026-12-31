@@ -1,0 +1,29 @@
+[
+  {
+    "group": "practice",
+    "n": 225,
+    "complete": 225,
+    "items": 12375,
+    "row": 225,
+    "header": 225,
+    "estimates": 197994,
+    "qwen": {
+      "tokens": 502029,
+      "over": 225,
+      "largestRatio": 2.4015625,
+      "fitWithEvidence": 0
+    },
+    "granite": {
+      "tokens": 353175,
+      "over": 150,
+      "largestRatio": 1.6953125,
+      "fitWithEvidence": 75
+    },
+    "nine": {
+      "tokens": 515304,
+      "over": 225,
+      "largestRatio": 2.465625,
+      "fitWithEvidence": 0
+    }
+  }
+]

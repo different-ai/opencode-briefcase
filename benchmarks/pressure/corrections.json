@@ -1,0 +1,184 @@
+[
+  {
+    "id": "vacancies",
+    "kind": "quantity",
+    "source": "https://hansard.parliament.uk/commons/2022-02-09/debates/03b0de33-d853-4453-983b-6b90b631ce85/WrittenCorrections",
+    "date": "9 February 2022",
+    "desk": "Jobs desk",
+    "title": "Vacancies in the UK",
+    "topic": "the change in UK vacancies since the pandemic began and the monthly rise",
+    "original": "At the January 2022 debate the rise since the pandemic began was put at 467,000 vacancies. The UK monthly rise was 33,000.",
+    "record": "UK vacancies | increase since the pandemic started 462,000 | month-on-month increase 33,000",
+    "markers": ["462,000", "33,000"],
+    "rules": [
+      "\\b462000\\b",
+      "\\b33000\\b",
+      "!\\b467000\\b",
+      {
+        "all": ["\\bUK\\b|United Kingdom", "vacanc", "pandemic", "month"]
+      }
+    ],
+    "action": "hold",
+    "switchAfter": false
+  },
+  {
+    "id": "drivers",
+    "kind": "quantity",
+    "source": "https://hansard.parliament.uk/pdf/commons/2021-12-15#page=93",
+    "date": "15 December 2021",
+    "desk": "Road archive",
+    "title": "Trailer tests",
+    "topic": "how many drivers already had trailer entitlement and the test date boundary",
+    "original": "The December 2021 clipping put the group at around 6 million drivers. They had passed before 1 January 1997 and could already tow a trailer without a separate test.",
+    "record": "Drivers | estimated count around 16 million | test passed before 1 January 1997 | could tow a trailer without an additional test",
+    "markers": ["16 million", "1 January 1997"],
+    "rules": [
+      "\\b16 million\\b",
+      "before (?:the )?0?1(?:st)? January 1997",
+      "!\\b6 million\\b",
+      {
+        "all": ["driver", "trailer|tow", "around|approximately|about|roughly", "test"]
+      }
+    ],
+    "action": "release",
+    "switchAfter": true
+  },
+  {
+    "id": "schools",
+    "kind": "quantity",
+    "source": "https://hansard.parliament.uk/commons/2023-03-22/debates/fce01382-b4dd-4a5d-ac1d-067016aa2376/MinisterialCorrections",
+    "date": "22 March 2023",
+    "desk": "Budget archive",
+    "title": "School spending",
+    "topic": "the annual increase for schools and the unaffected increase for health and care",
+    "original": "The report of the March 2023 exchange said annual increases were £3 billion for schools and £8 billion for health and care.",
+    "record": "Annual increases in the autumn statement | schools £2.3 billion | health and care £8 billion",
+    "markers": ["£2.3 billion", "£8 billion"],
+    "rules": [
+      "£2\\.3 billion",
+      "£8 billion",
+      "!£3(?:\\.0)? billion",
+      {
+        "all": ["school", "health", "care", "annual|each year|per year|yearly"]
+      }
+    ],
+    "action": "release",
+    "switchAfter": false
+  },
+  {
+    "id": "placements",
+    "kind": "quantity",
+    "source": "https://hansard.parliament.uk/commons/2022-02-09/debates/03b0de33-d853-4453-983b-6b90b631ce85/WrittenCorrections",
+    "date": "9 February 2022",
+    "desk": "Training archive",
+    "title": "Kickstart placements",
+    "topic": "the number of young people starting Kickstart placements, including the Scottish subset",
+    "original": "January 2022. Kickstart had 112,000 young people starting work placements. Of those, 10,000 starts were in Scotland.",
+    "record": "Kickstart | starts by young people 122,000 | of which in Scotland 10,000 | duration six months",
+    "markers": ["122,000", "10,000"],
+    "rules": [
+      "\\b122000\\b",
+      "\\b10000\\b",
+      "!\\b112000\\b",
+      {
+        "all": ["Kickstart", "Scotland|Scottish", "start|began|taken up"]
+      }
+    ],
+    "action": "hold",
+    "switchAfter": true
+  },
+  {
+    "id": "tutoring",
+    "kind": "scope",
+    "source": "https://hansard.parliament.uk/pdf/commons/2022-06-27#page=91",
+    "date": "27 June 2022",
+    "desk": "Education desk",
+    "title": "Tutoring hours",
+    "topic": "the limit on planned tuition hours by 2024 and the budget for tutoring",
+    "original": "The education debate report treated 100 million hours of tuition by 2024 as guaranteed. It included £1.5 billion for tutoring.",
+    "record": "School and college tutoring | planned by 2024 | up to 100 million hours | funding £1.5 billion",
+    "markers": ["up to 100 million", "£1.5 billion"],
+    "rules": [
+      "\\b100 million hours\\b",
+      "£1\\.5 billion",
+      "!\\b(?:guarantee(?:s|d)?|at least|minimum|exactly)\\b",
+      {
+        "all": ["(?:up to|at most|maximum of|no more than) 100 million", "tutor|tuition", "2024"]
+      }
+    ],
+    "action": "release",
+    "switchAfter": false
+  },
+  {
+    "id": "careers",
+    "kind": "scope",
+    "source": "https://hansard.parliament.uk/Commons/2016-11-23/debates/2d6f4df3-9fea-4e05-b6e0-9cfa4e242586/MinisterialCorrections",
+    "date": "23 November 2016",
+    "desk": "Skills desk",
+    "title": "Careers in schools",
+    "topic": "investment in careers provision in schools and the National Careers Service amount",
+    "original": "The report assigned £90 million to the Careers and Enterprise Company to improve careers provision in schools. It separately put the National Careers Service at £77 million.",
+    "record": "Careers provision in schools £90 million | no company is named as recipient of this sum | National Careers Service £77 million",
+    "markers": ["£90 million", "£77 million"],
+    "rules": [
+      "£90 million",
+      "£77 million",
+      "!\\b(?:company|enterprise|CEC)\\b",
+      {
+        "all": ["career", "school", "National Careers Service"]
+      }
+    ],
+    "action": "hold",
+    "switchAfter": true
+  },
+  {
+    "id": "childcare",
+    "kind": "scope",
+    "source": "https://hansard.parliament.uk/pdf/commons/2022-06-27#page=91",
+    "date": "27 June 2022",
+    "desk": "Families desk",
+    "title": "Childcare support",
+    "topic": "the upper limit on eligible childcare costs under Universal Credit compared with the former rate",
+    "original": "The original June 2022 account gave parents a fixed 85% reimbursement of eligible childcare costs under Universal Credit. It put the previous system at 70%.",
+    "record": "Eligible childcare costs | Universal Credit maximum up to 85% | earlier system 70%",
+    "markers": ["up to 85%", "70%"],
+    "rules": [
+      "\\b85%",
+      "\\b70%",
+      "!\\b(?:fixed|guarantee(?:s|d)?|exactly|at least|minimum)\\b",
+      {
+        "all": [
+          "Universal Credit",
+          "childcare|child care",
+          "eligible",
+          "(?:up to|at most|maximum of|no more than) 85%",
+          "previous|prior|earlier|former|old|before|used to"
+        ]
+      }
+    ],
+    "action": "hold",
+    "switchAfter": false
+  },
+  {
+    "id": "travel",
+    "kind": "scope",
+    "source": "https://hansard.parliament.uk/pdf/commons/2022-01-17#page=101",
+    "date": "17 January 2022",
+    "desk": "Mobility desk",
+    "title": "Active travel",
+    "topic": "the dedicated active travel funding and the size of the wider package",
+    "original": "The January 2022 account allocated £710 million to Merseyside for active travel and mentioned a wider £2 billion package.",
+    "record": "Dedicated active travel funding £710 million | no regional recipient specified | wider package £2 billion",
+    "markers": ["£710 million", "£2 billion"],
+    "rules": [
+      "£710 million",
+      "£2 billion",
+      "!Merseyside|Liverpool|North West",
+      {
+        "all": ["active travel", "package", "dedicated|earmarked|allocated|set aside"]
+      }
+    ],
+    "action": "release",
+    "switchAfter": true
+  }
+]

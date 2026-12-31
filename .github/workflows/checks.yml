@@ -16,9 +16,18 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run format:check
       - run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: benchmarks/work/requirements.txt
+      - run: python3 -m pip install -r benchmarks/work/requirements.txt
+      - run: python3 -B benchmarks/sheets/test_workbooks.py
+      - run: python3 -B benchmarks/work/test_workbook.py
+      - run: python3 -B examples/test_worksheet.py
       - run: npm run benchmark
       - run: node examples/report.mjs
-      - run: npm pack --dry-run --ignore-scripts
+      - run: npm run test:pack
   runtime:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -30,6 +39,8 @@ jobs:
             digest: fea03236fe825c9fcdebe879dc227d88031580656769fb38742ccdd7cce90fa9
           - version: 2.6.7
             digest: 528ca8f31e1260ac12e3a1898227637fec5254fd0286f0b56dbe740b8ba87217
+          - version: 2.7.0
+            digest: da3079ad0a80fa2c4c751ac5a14e1d6f7877f2529cbc417a039fe563e7171c60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

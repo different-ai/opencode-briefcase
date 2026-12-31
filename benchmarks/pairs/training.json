@@ -1,0 +1,308 @@
+{
+  "training": [
+    {
+      "method": "local",
+      "budget": 2400,
+      "named": true,
+      "layouts": [
+        {
+          "staged": false,
+          "base": {
+            "pairs": 338,
+            "any": 246,
+            "both": 79,
+            "one": 167,
+            "neither": 92,
+            "first": 149,
+            "second": 176,
+            "questions": 325,
+            "kept": 398,
+            "highlights": 973,
+            "lost": 0,
+            "fallbacks": 0,
+            "ms": 2264,
+            "estimate": 809264,
+            "bytes": 3236552,
+            "fingerprint": "2e3e7d637dee41cc2ee2b06abe89b8aa511a5fc1b7263e8218485fd7a13af074"
+          },
+          "candidate": {
+            "pairs": 338,
+            "any": 276,
+            "both": 106,
+            "one": 170,
+            "neither": 62,
+            "first": 183,
+            "second": 199,
+            "questions": 382,
+            "kept": 476,
+            "highlights": 973,
+            "lost": 0,
+            "fallbacks": 0,
+            "ms": 2559,
+            "estimate": 808314,
+            "bytes": 3232726,
+            "fingerprint": "62e29df586ab5f6097b253230f6710b17f0cf9f61827b0fbc909e27da23f9024"
+          },
+          "paired": {
+            "wins": 47,
+            "losses": 20,
+            "both": 59,
+            "neither": 212,
+            "unchanged": 11,
+            "newFallbacks": 0
+          }
+        },
+        {
+          "staged": true,
+          "base": {
+            "pairs": 338,
+            "any": 243,
+            "both": 82,
+            "one": 161,
+            "neither": 95,
+            "first": 156,
+            "second": 169,
+            "questions": 325,
+            "kept": 392,
+            "highlights": 973,
+            "lost": 100,
+            "fallbacks": 0,
+            "ms": 2319,
+            "estimate": 808917,
+            "bytes": 3235209,
+            "fingerprint": "ddef72603003b024ba9784f3b5364291ddcf376709c1be5180788004814fd4c3"
+          },
+          "candidate": {
+            "pairs": 338,
+            "any": 277,
+            "both": 99,
+            "one": 178,
+            "neither": 61,
+            "first": 157,
+            "second": 219,
+            "questions": 376,
+            "kept": 466,
+            "highlights": 973,
+            "lost": 99,
+            "fallbacks": 0,
+            "ms": 1682,
+            "estimate": 807280,
+            "bytes": 3228607,
+            "fingerprint": "450b76bf0cf1341846cc3af79d2ddd50dc7d0c500ffe61d89bcda7f8e3567885"
+          },
+          "paired": {
+            "wins": 41,
+            "losses": 24,
+            "both": 58,
+            "neither": 215,
+            "unchanged": 11,
+            "newFallbacks": 0
+          }
+        }
+      ]
+    },
+    {
+      "method": "blend",
+      "budget": 2400,
+      "named": true,
+      "layouts": [
+        {
+          "staged": false,
+          "base": {
+            "pairs": 338,
+            "any": 246,
+            "both": 79,
+            "one": 167,
+            "neither": 92,
+            "first": 149,
+            "second": 176,
+            "questions": 325,
+            "kept": 398,
+            "highlights": 973,
+            "lost": 0,
+            "fallbacks": 0,
+            "ms": 2264,
+            "estimate": 809264,
+            "bytes": 3236552,
+            "fingerprint": "2e3e7d637dee41cc2ee2b06abe89b8aa511a5fc1b7263e8218485fd7a13af074"
+          },
+          "candidate": {
+            "pairs": 338,
+            "any": 267,
+            "both": 99,
+            "one": 168,
+            "neither": 71,
+            "first": 173,
+            "second": 193,
+            "questions": 366,
+            "kept": 445,
+            "highlights": 973,
+            "lost": 0,
+            "fallbacks": 0,
+            "ms": 978,
+            "estimate": 809090,
+            "bytes": 3235873,
+            "fingerprint": "d398ddba9589bab647b71f1f3cda0f3d0ec8df3d110209d1b4aa18e2687d32ad"
+          },
+          "paired": {
+            "wins": 26,
+            "losses": 6,
+            "both": 73,
+            "neither": 233,
+            "unchanged": 20,
+            "newFallbacks": 0
+          }
+        },
+        {
+          "staged": true,
+          "base": {
+            "pairs": 338,
+            "any": 243,
+            "both": 82,
+            "one": 161,
+            "neither": 95,
+            "first": 156,
+            "second": 169,
+            "questions": 325,
+            "kept": 392,
+            "highlights": 973,
+            "lost": 100,
+            "fallbacks": 0,
+            "ms": 2319,
+            "estimate": 808917,
+            "bytes": 3235209,
+            "fingerprint": "ddef72603003b024ba9784f3b5364291ddcf376709c1be5180788004814fd4c3"
+          },
+          "candidate": {
+            "pairs": 338,
+            "any": 263,
+            "both": 97,
+            "one": 166,
+            "neither": 75,
+            "first": 164,
+            "second": 196,
+            "questions": 360,
+            "kept": 436,
+            "highlights": 973,
+            "lost": 92,
+            "fallbacks": 0,
+            "ms": 1229,
+            "estimate": 808596,
+            "bytes": 3233877,
+            "fingerprint": "d457439b0ac557db73ccc628f6e50625f825a77f57278d35b0451f78a60c78f4"
+          },
+          "paired": {
+            "wins": 20,
+            "losses": 5,
+            "both": 77,
+            "neither": 236,
+            "unchanged": 34,
+            "newFallbacks": 0
+          }
+        }
+      ]
+    },
+    {
+      "method": "interleave",
+      "budget": 2400,
+      "named": true,
+      "layouts": [
+        {
+          "staged": false,
+          "base": {
+            "pairs": 338,
+            "any": 246,
+            "both": 79,
+            "one": 167,
+            "neither": 92,
+            "first": 149,
+            "second": 176,
+            "questions": 325,
+            "kept": 398,
+            "highlights": 973,
+            "lost": 0,
+            "fallbacks": 0,
+            "ms": 2264,
+            "estimate": 809264,
+            "bytes": 3236552,
+            "fingerprint": "2e3e7d637dee41cc2ee2b06abe89b8aa511a5fc1b7263e8218485fd7a13af074"
+          },
+          "candidate": {
+            "pairs": 338,
+            "any": 282,
+            "both": 122,
+            "one": 160,
+            "neither": 56,
+            "first": 209,
+            "second": 195,
+            "questions": 404,
+            "kept": 499,
+            "highlights": 973,
+            "lost": 0,
+            "fallbacks": 0,
+            "ms": 1790,
+            "estimate": 808530,
+            "bytes": 3233613,
+            "fingerprint": "aefd0638e576e018ae2663656bc4732fe32393736522efd1dc4aee23f8a60cab"
+          },
+          "paired": {
+            "wins": 63,
+            "losses": 20,
+            "both": 59,
+            "neither": 196,
+            "unchanged": 11,
+            "newFallbacks": 0
+          }
+        },
+        {
+          "staged": true,
+          "base": {
+            "pairs": 338,
+            "any": 243,
+            "both": 82,
+            "one": 161,
+            "neither": 95,
+            "first": 156,
+            "second": 169,
+            "questions": 325,
+            "kept": 392,
+            "highlights": 973,
+            "lost": 100,
+            "fallbacks": 0,
+            "ms": 2319,
+            "estimate": 808917,
+            "bytes": 3235209,
+            "fingerprint": "ddef72603003b024ba9784f3b5364291ddcf376709c1be5180788004814fd4c3"
+          },
+          "candidate": {
+            "pairs": 338,
+            "any": 284,
+            "both": 119,
+            "one": 165,
+            "neither": 54,
+            "first": 210,
+            "second": 193,
+            "questions": 403,
+            "kept": 494,
+            "highlights": 973,
+            "lost": 46,
+            "fallbacks": 0,
+            "ms": 2285,
+            "estimate": 807426,
+            "bytes": 3229205,
+            "fingerprint": "fb930f513bcffe815674e328b0497d0ca3a06616099fab7c959ca9cda8f4ac27"
+          },
+          "paired": {
+            "wins": 58,
+            "losses": 21,
+            "both": 61,
+            "neither": 198,
+            "unchanged": 11,
+            "newFallbacks": 0
+          }
+        }
+      ]
+    }
+  ],
+  "choice": "interleave"
+}

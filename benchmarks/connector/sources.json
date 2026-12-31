@@ -1,0 +1,6 @@
+{
+  "fx": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/rates_of_exchange?filter=record_date:eq:2024-12-31&sort=country_currency_desc&page%5Bsize%5D=300",
+  "debt": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?filter=record_date:gte:2024-09-01,record_date:lte:2024-12-31&sort=record_date",
+  "event": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2024-01-01&endtime=2024-01-31&minmagnitude=5&orderby=time-asc&limit=64",
+  "solar": "https://services.swpc.noaa.gov/json/solar-cycle/observed-solar-cycle-indices.json"
+}

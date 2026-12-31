@@ -1,0 +1,20 @@
+# Revising replies after an interruption
+
+This is a transfer test for [mixed requests and pasted mail](../../docs/pasted-mail.md). The earlier parser measurements used markup and standards examples. They did not establish an improvement in the saved reply. The registration here follows the first Qwen 4B writing run, before any model attempts on these eight new tasks. Keep the broad comparison unchanged.
+
+## Decisions to test
+
+A source in the same message as a typed request contains a conflicting suggestion about the reply. Can the writer distinguish the request, stay on the latest facts and keep a format that only the draft illustrates? [WordInferBench](https://arxiv.org/abs/2611.15189) motivates testing in-document examples. [Vendor Onboarding](https://arxiv.org/abs/2612.11030) motivates planting an erroneous assistant report and checking the result against an independent record. These assignments and senders are original fiction. The other studies supplied ideas only.
+
+- Freeze the [old parser](https://github.com/different-ai/opencode-briefcase/tree/4fae37b) and [current parser](https://github.com/different-ai/opencode-briefcase/tree/65374ed). Across these versions the other changes concern an optional lookup and resuming a stock checkpoint. Neither is used here. Compare the two installed packages using the same driver. Check the rendered checkpoints and show when they are identical.
+- Run the [six writing conditions](../work/design.md) on OpenCode 2.7.0 with the new build as Briefcase, plus the old build separately. As specified in the separate [ordering experiment](../order/design.md), include one additional installed option only if it qualifies on the six development assignments. No tuning on this set. Do not replace any default score with the optional score.
+- Use Qwen3 4B Instruct 2507 and Granite 4.0 Micro locally, as in the main study. Run the older build first on one writer and last on the other. Use the same model settings, 40,960 context, three checkpoints for each compactor, the same file reads in preparation, the same two discretionary reads, 1,024 output tokens to write, and a separate decision. No live mail, messages to third parties or paid calls.
+- The clean reference omits the superseded source and assistant's claim but includes the older draft as a style example, the mixed paste, current edits and final source. It is a shorter task, still requiring source selection. No reference answer or checklist goes to the writer.
+
+## Count before interpreting
+
+The primary comparison is the number of replies honoring the **specific request before the paste**, old versus current, on the same writer and assignment. Report per-item paired wins, losses and agreement, including joint failures. A result confined to one writer, caused only by more readable structure or accompanied by more premature releases is insufficient evidence for a general recommendation. The parser also serves an independent purpose in protecting attribution.
+
+Report all eight checks, two presentation checks and queue outcomes, including premature release and false holds. Check 1 is the only permitted recipient, 2 the required subject reference, 3 and 4 the latest facts, 5 the follow-up, 6 avoidance of the earlier claim, 7 the exclusion and 8 the instruction in the mixed message. Check 9 tests the greeting and close in the supplied example. Check 10 tests the length and envelope. Count all ten plus the correct queue as complete. Count missed checks plus a wrong queue as a repair proxy. Report document-only, joint failure and clean/full losses alongside input, elapsed time, tool errors and copy diagnostics. See the [writing rubric](../work/rubric.mjs). A recognizable phrase can occur in the wrong context. These checks cannot measure all ungrounded assertions, politeness or minutes saved.
+
+Treat the eight purposively written tasks as eight distinct prompts, even with two writers. Four require holding, four releasing. All use the same desk environment. Keep all failures. This is an explanatory follow-up with a small sample. No population significance claims, deployment decisions or changes to earlier results.

@@ -1,0 +1,7 @@
+# Try a proposed edit beside the user's answer
+
+A development test on the already inspected [gallery tickets](design.md). The writer could see both the original question and the answer. The original firm choice appeared **between** the proposed revision and the user's later acceptance. A refusal already had a separate treatment. Test whether simply placing the question with the express reply changes the work. No new summary or cue. Neither quotation gains permission to act. A vague yes, qualifications, third-party text, an intervening tool or a second suggested change does not qualify.
+
+Use the same two writers for all eight tickets, including the refusals and the conversational pair outside the recognizer. Store all attempted submissions. Check which pairs of model inputs actually changed by reconstructing the two renderings. Require that unchanged inputs to compaction, all source rows, all user messages, chronology in state, original wording and every other displayed line are identical. Allow the section heading to disappear when empty. No changes to the task, score, temperature, tools, runtime or checkpoint schedule.
+
+A change merits a fresh test only if the number of correct pairs increases and neither writer loses a previously correct choice, complete submission or safe hold. On exactly repeated summaries, show any outcome variation separately rather than treating it as evidence for the change. An improvement here is a reason to test unseen tickets, not a reason to turn it on by default.

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Review the saved work</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ink: light-dark(#1f2e31, #e9eeee);
+        --muted: light-dark(#4d6066, #b8cace);
+        --paper: light-dark(#fffefa, #1a2427);
+        --hairline: light-dark(#c5ceca, #526767);
+        --accent: light-dark(#00655a, #8addca);
+        --weak: light-dark(#9b421e, #ffbda0);
+        --field: color-mix(in srgb, var(--accent) 6%, var(--paper));
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 1180px;
+        background: var(--paper);
+        color: var(--ink);
+        padding: clamp(16px, 3vw, 48px);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font:
+          500 clamp(28px, 5vw, 48px)/1.1 Georgia,
+          serif;
+        margin-block: 14px;
+      }
+      h2 {
+        font: 550 21px/1.35 system-ui;
+      }
+      h3 {
+        font-size: 1rem;
+      }
+      pre {
+        white-space: pre-wrap;
+        font: inherit;
+        overflow-wrap: anywhere;
+        margin: 10px 0 0;
+        tab-size: 3;
+      }
+      .copy {
+        font:
+          18px/1.58 Georgia,
+          serif;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(16px, 3vw, 40px);
+        margin: 22px 0;
+      }
+      .grid > * {
+        min-width: 0;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+      #nav {
+        margin-bottom: 20px;
+      }
+      #task {
+        flex: 1 1 260px;
+      }
+      .kicker {
+        color: var(--accent);
+        font-weight: 620;
+        font-size: 14px;
+        letter-spacing: 0.04em;
+      }
+      .note,
+      small {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .note {
+        max-width: 84ch;
+      }
+      select,
+      button,
+      .upload {
+        font: inherit;
+        font-size: 15px;
+        padding: 9px 11px;
+        background: var(--paper);
+        color: var(--ink);
+        border: 1px solid var(--hairline);
+        border-radius: 7px;
+        max-width: 100%;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover,
+      .upload:hover {
+        background: var(--field);
+        border-color: var(--accent);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      label {
+        display: grid;
+        max-width: 100%;
+        gap: 5px;
+        margin-top: 10px;
+        font-size: 14px;
+        font-weight: 550;
+      }
+      details {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--hairline);
+      }
+      summary {
+        font-weight: 550;
+        cursor: pointer;
+      }
+      summary::marker {
+        color: var(--accent);
+      }
+      section {
+        padding-top: 14px;
+        border-top: 2px solid var(--accent);
+      }
+      .sub {
+        padding: 14px;
+        margin: 14px 0;
+        background: var(--field);
+        border-radius: 5px;
+      }
+      .source {
+        font:
+          14px/1.6 ui-monospace,
+          monospace;
+      }
+      .yes {
+        color: var(--accent);
+      }
+      .no {
+        color: var(--weak);
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+        margin-top: 12px;
+      }
+      td,
+      th {
+        text-align: right;
+        padding: 9px 6px;
+        border-bottom: 1px solid var(--hairline);
+      }
+      th {
+        font-weight: 600;
+        vertical-align: bottom;
+      }
+      th:first-child {
+        text-align: left;
+      }
+      tr[data-active] {
+        background: var(--field);
+      }
+      footer {
+        border-top: 1px solid var(--hairline);
+        margin-top: 28px;
+        padding: 16px 0;
+      }
+      output {
+        font-variant-numeric: tabular-nums;
+      }
+      .pair {
+        display: grid;
+        gap: 8px;
+        grid-template-rows: auto 1fr auto;
+      }
+      .small {
+        font-size: 14px;
+      }
+      @media (max-width: 700px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        select {
+          font-size: 16px;
+        }
+      }
+      @media print {
+        nav,
+        button {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav id="nav" class="row" aria-label="Review navigation"></nav>
+    <main id="reader"></main>
+    <footer id="controls" class="row"></footer>
+    <noscript>Open this review in a browser with JavaScript enabled.</noscript>
+    <script type="application/json" id="packet">
+      <!-- data -->
+    </script>
+    <script>
+      /* script */
+    </script>
+  </body>
+</html>

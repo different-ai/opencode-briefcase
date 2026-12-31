@@ -1,0 +1,208 @@
+{
+  "node": "v24.11.1",
+  "arch": "arm64",
+  "platform": "darwin",
+  "measured": 11,
+  "summary": {
+    "short": {
+      "bytes": 543,
+      "tools": 1,
+      "results": {
+        "briefcase": {
+          "meta": {
+            "status": "ready",
+            "grounded": true,
+            "outputTokens": 252,
+            "duplicateTools": 0,
+            "medianMs": 0.168
+          },
+          "durations": [
+            0.663,
+            0.259,
+            0.209,
+            0.197,
+            0.156,
+            0.15,
+            0.152,
+            0.168,
+            0.164,
+            0.277,
+            0.14
+          ]
+        },
+        "reference": {
+          "meta": {
+            "status": "ready",
+            "grounded": true,
+            "outputTokens": 287,
+            "duplicateTools": 0,
+            "medianMs": 0.178
+          },
+          "durations": [
+            0.381,
+            0.276,
+            0.382,
+            0.211,
+            0.178,
+            0.176,
+            0.177,
+            0.17,
+            0.175,
+            0.157,
+            0.268
+          ]
+        }
+      }
+    },
+    "rereads": {
+      "bytes": 1869070,
+      "tools": 90,
+      "results": {
+        "briefcase": {
+          "meta": {
+            "status": "ready",
+            "grounded": true,
+            "outputTokens": 2394,
+            "duplicateTools": 84,
+            "medianMs": 6.009
+          },
+          "durations": [
+            6.77,
+            5.791,
+            6.486,
+            5.667,
+            6.314,
+            5.617,
+            5.807,
+            6.009,
+            5.933,
+            6.815,
+            7.945
+          ]
+        },
+        "reference": {
+          "meta": {
+            "status": "ready",
+            "grounded": false,
+            "outputTokens": 2387,
+            "duplicateTools": 84,
+            "medianMs": 7.122
+          },
+          "durations": [
+            8.281,
+            7.392,
+            6.894,
+            7.122,
+            7.042,
+            7.446,
+            8.387,
+            7.184,
+            6.873,
+            6.52,
+            6.748
+          ]
+        }
+      }
+    },
+    "unique": {
+      "bytes": 497276,
+      "tools": 120,
+      "results": {
+        "briefcase": {
+          "meta": {
+            "status": "ready",
+            "grounded": false,
+            "outputTokens": 2398,
+            "duplicateTools": 0,
+            "medianMs": 31.657
+          },
+          "durations": [
+            33.36,
+            31.467,
+            34.635,
+            33.85,
+            31.657,
+            26.979,
+            26.567,
+            27.789,
+            22.451,
+            67.151,
+            41.261
+          ]
+        },
+        "reference": {
+          "meta": {
+            "status": "ready",
+            "grounded": false,
+            "outputTokens": 2400,
+            "duplicateTools": 0,
+            "medianMs": 22.13
+          },
+          "durations": [
+            22.13,
+            20.214,
+            24.689,
+            27.029,
+            26.788,
+            23.142,
+            20.524,
+            17.697,
+            16.974,
+            19.315,
+            36.583
+          ]
+        }
+      }
+    },
+    "large": {
+      "bytes": 2311179,
+      "tools": 300,
+      "results": {
+        "briefcase": {
+          "meta": {
+            "status": "ready",
+            "grounded": false,
+            "outputTokens": 2398,
+            "duplicateTools": 0,
+            "medianMs": 90.175
+          },
+          "durations": [
+            74.365,
+            86.701,
+            109.567,
+            83.568,
+            83.478,
+            87.666,
+            90.175,
+            94.966,
+            98.833,
+            96.506,
+            94.535
+          ]
+        },
+        "reference": {
+          "meta": {
+            "status": "ready",
+            "grounded": false,
+            "outputTokens": 2400,
+            "duplicateTools": 0,
+            "medianMs": 66.919
+          },
+          "durations": [
+            52.134,
+            56.984,
+            59.201,
+            67.654,
+            61.347,
+            67.143,
+            72.055,
+            67.116,
+            55.089,
+            69.535,
+            66.919
+          ]
+        }
+      }
+    }
+  }
+}

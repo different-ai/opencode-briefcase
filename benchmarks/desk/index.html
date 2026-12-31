@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Briefcase · Editing desk</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#f7f8f5, #151f21);
+        --card: light-dark(#ffffff, #1b292b);
+        --text: light-dark(#192c2b, #edf6f5);
+        --muted: light-dark(#506461, #b1c4c5);
+        --accent: light-dark(#006656, #91dbc2);
+        --rule: light-dark(#cdd7d4, #476261);
+        --rust: light-dark(#983716, #ffb291);
+        --tint: color-mix(in srgb, var(--accent) 8%, var(--card));
+        --warn: color-mix(in srgb, var(--rust) 9%, var(--card));
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        background: var(--bg);
+        color: var(--text);
+        max-width: 1420px;
+        padding: clamp(14px, 3.6vw, 54px);
+        font:
+          15px/1.48 -apple-system,
+          BlinkMacSystemFont,
+          system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      pre {
+        margin: 0;
+      }
+      h1 {
+        font:
+          500 clamp(32px, 4.7vw, 54px)/1.1 Georgia,
+          serif;
+        letter-spacing: -0.02em;
+        margin: 14px 0 8px;
+      }
+      h2 {
+        font:
+          500 clamp(24px, 3vw, 34px)/1.2 Georgia,
+          serif;
+        overflow-wrap: anywhere;
+        margin-bottom: 5px;
+      }
+      h3 {
+        font-size: 18px;
+      }
+      .banner {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 16px;
+        font-weight: 650;
+        color: var(--accent);
+      }
+      .meta,
+      .detail,
+      label,
+      .banner,
+      .help {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .help {
+        max-width: 78ch;
+      }
+      nav {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr 1.25fr 1.15fr;
+        gap: 12px;
+        margin: 24px 0 15px;
+      }
+      label {
+        display: grid;
+        gap: 4px;
+        min-width: 0;
+      }
+      select,
+      button {
+        background: var(--card);
+        font: inherit;
+        color: var(--text);
+        border: 1px solid var(--rule);
+        padding: 10px;
+        border-radius: 7px;
+        min-width: 0;
+        width: 100%;
+        font-size: 16px;
+      }
+      button {
+        width: auto;
+        padding-inline: 15px;
+        font-size: 14px;
+      }
+      button:hover,
+      summary:hover {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+      button,
+      summary,
+      select {
+        cursor: pointer;
+      }
+      #overall {
+        background: var(--tint);
+        padding: 13px 15px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px 20px;
+        border-left: 3px solid var(--accent);
+      }
+      .metric {
+        font-weight: 600;
+      }
+      .lead {
+        display: flex;
+        align-items: end;
+        gap: 16px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin: 28px 0 16px;
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+      }
+      .compare {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        align-items: start;
+      }
+      article,
+      details {
+        border-radius: 9px;
+        border: 1px solid var(--rule);
+        background: var(--card);
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      article header {
+        padding: 16px 18px 13px;
+        display: grid;
+        gap: 5px;
+      }
+      .title {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .verdict {
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--rust);
+      }
+      .pass {
+        color: var(--accent);
+      }
+      .line {
+        display: flex;
+        gap: 10px;
+        padding: 6px 15px;
+        border-top: 1px solid var(--rule);
+        align-items: baseline;
+      }
+      .glyph {
+        font:
+          600 14px ui-monospace,
+          monospace;
+        flex: 0 0 15px;
+        text-align: center;
+        color: var(--muted);
+      }
+      pre {
+        font:
+          14px/1.55 ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+        white-space: pre-wrap;
+        word-break: normal;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        tab-size: 2;
+      }
+      .needed {
+        background: var(--tint);
+      }
+      .needed .glyph,
+      .green {
+        color: var(--accent);
+      }
+      .received {
+        background: var(--warn);
+      }
+      .received .glyph,
+      .red {
+        color: var(--rust);
+      }
+      .status {
+        font-weight: 500;
+      }
+      details {
+        margin-top: 12px;
+      }
+      article details {
+        margin: 0;
+        border: 0;
+        border-top: 1px solid var(--rule);
+        border-radius: 0 0 9px 9px;
+      }
+      summary {
+        padding: 12px 16px;
+        font-weight: 550;
+      }
+      details pre,
+      details p {
+        margin: 0 16px 16px;
+      }
+      .legend {
+        display: flex;
+        gap: 8px 24px;
+        flex-wrap: wrap;
+        font-size: 14px;
+        margin: 14px 0;
+        color: var(--muted);
+      }
+      #notes {
+        margin-top: 20px;
+      }
+      footer {
+        margin: 24px 0 0;
+        border-top: 1px solid var(--rule);
+        padding: 16px 0;
+        overflow-wrap: anywhere;
+      }
+      .alert {
+        color: var(--rust);
+        font-weight: 500;
+      }
+      @media (max-width: 860px) {
+        nav {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .compare {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 560px) {
+        #overall,
+        nav {
+          grid-template-columns: 1fr;
+        }
+        .line {
+          padding: 6px 9px;
+          gap: 4px;
+        }
+        .lead {
+          margin-top: 20px;
+        }
+        article header {
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="banner">
+      <span class="brand"
+        ><svg
+          width="24"
+          height="22"
+          viewBox="0 0 24 22"
+          fill="none"
+          stroke="currentColor"
+          stroke-linejoin="round"
+          stroke-width="1.7"
+          aria-hidden="true"
+        >
+          <rect x="2" y="6" width="20" height="14" rx="2" />
+          <path d="M8 6V3h8v3M2 11c6 3 14 3 20 0M12 12v4" /></svg
+        >Briefcase</span
+      >
+      <span>Saved documents · Local writers · Three checkpoints</span>
+    </div>
+    <h1>What would you still have to fix?</h1>
+    <p class="help" id="description"></p>
+    <nav aria-label="Compare documents">
+      <label>Assignment series<select id="study"></select></label>
+      <label>Writer<select id="writer"></select></label>
+      <label>Compare Briefcase with<select id="other"></select></label>
+      <label>Assignment<select id="task"></select></label>
+    </nav>
+    <main>
+      <div id="overall"></div>
+      <div class="lead">
+        <div aria-live="polite">
+          <h2 id="name"></h2>
+          <p class="meta" id="target"></p>
+        </div>
+        <div class="controls">
+          <button id="prev" type="button">Previous</button><button id="next" type="button">Next</button>
+        </div>
+      </div>
+      <div id="pair" class="compare"></div>
+      <div class="legend">
+        <span>✓ Matches</span><span class="red">− Remove or replace</span
+        ><span class="green">+ Required text</span>
+      </div>
+      <div id="sources"></div>
+      <p id="notes" class="help"></p>
+    </main>
+    <footer class="meta" id="stamp"></footer>
+    <!-- DATA -->
+    <!-- APP -->
+  </body>
+</html>

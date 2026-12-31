@@ -46,6 +46,11 @@ export function matched(rows, { arms, tasks } = primary) {
   assert.equal(new Set(rows.map((r) => r.version)).size, 1)
   assert.equal(new Set(rows.map((r) => !!r.replay)).size, 1)
   assert.equal(new Set(rows.flatMap((r) => r.calls.map((c) => c.build))).size, 1)
+  assert.equal(
+    new Set(rows.flatMap((r) => r.calls.map((c) => c.model ?? "qwen-local"))).size,
+    1,
+    "Cannot pool models",
+  )
   const outcomes = tasks.flatMap((t, i) => {
     const block = rows.filter((r) => r.id === t.id)
     assert.equal(block.length, arms.length)
@@ -116,7 +121,7 @@ export function matched(rows, { arms, tasks } = primary) {
   const table = (mode) => Object.fromEntries(arms.map((arm) => [arm, armStats(arm, mode)]))
   const pairs = Object.fromEntries(
     arms
-      .filter((a) => a !== "briefcase")
+      .filter((a) => arms.includes("briefcase") && a !== "briefcase")
       .map((a) => {
         const counts = { both: 0, briefcaseOnly: 0, controlOnly: 0, neither: 0 }
         for (const t of tasks) {
