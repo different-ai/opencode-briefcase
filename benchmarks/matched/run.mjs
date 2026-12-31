@@ -38,6 +38,7 @@ import * as blocked from "../work/blocked.mjs"
 import * as workSession from "../work/session.mjs"
 import { lookup } from "../visits/assignments.mjs"
 import { exposure, orders } from "../order/format.mjs"
+import { displace } from "../period/probe.mjs"
 import { expose, probe } from "../work/notice.mjs"
 import { extra, openFiles, recheck, assignment, copyOnly, readPlan } from "./controls.mjs"
 const { values } = parseArgs({
@@ -67,6 +68,7 @@ const { values } = parseArgs({
     "row-pair": { type: "boolean" },
     "table-pair": { type: "boolean" },
     presentation: { type: "string" },
+    projection: { type: "string" },
     "line-hints": { type: "boolean" },
     vintages: { type: "string" },
     previous: { type: "string" },
@@ -254,6 +256,10 @@ if (copy) {
   assert.ok(
     !values.notice && !values.order && !values.presentation && !rejected && !replay && target === undefined,
   )
+}
+if (values.projection !== undefined) {
+  assert.ok(["period", "neighbor"].includes(values.projection) && letters && values.arm === "briefcase")
+  assert.ok(!values.order && !values.notice && !values.presentation && !plan && !copy)
 }
 if (values.order !== undefined) {
   assert.ok(orders.includes(values.order) && work && values.work === "dev" && values.arm === "briefcase")
@@ -789,6 +795,12 @@ async function trial(arm, t, i, retry, out) {
         assert.equal(kept.presentation, values.presentation === "table" ? "table" : undefined)
       } else if (values.presentation)
         assert.equal(checkpoint.metadata.briefcase.state.presentation, values.presentation)
+      if (values.projection && checkpoints.length === stages.length - 1)
+        state.probe = displace(
+          checkpoint.metadata.briefcase.state.items,
+          checkpoint.summary,
+          values.projection,
+        )
       if (arm === "columns")
         assert.equal(
           checkpoint.metadata.briefcase.state.compareCells === true,
@@ -896,7 +908,7 @@ async function trial(arm, t, i, retry, out) {
       if (state.probe)
         return {
           ...submission,
-          diagnostic: values.order ?? values.notice,
+          diagnostic: values.order ?? values.notice ?? values.projection,
           exposedDigest: digest(state.probe.after),
         }
       if (values.presentation) return { ...submission, presentation: values.presentation }
