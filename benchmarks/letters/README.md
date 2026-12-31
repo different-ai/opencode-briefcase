@@ -1,5 +1,7 @@
 # Editing the writer's own work
 
+[Results](results.md) · [Inspect the Yellowstone proof](yellowstone.md)
+
 The [registered study](design.md) asks whether a park editor can select a line from one draft, change the statistic twice and keep that line through three compactions and two complete revisions. Each writer creates its own first draft. The exact same draft then starts all seven comparison arms for that writer. Four of twelve assignments withdraw the original wording to test over-retention.
 
 [Records](parks.csv) · [Assignments](assignments.mjs) · [Rubric](rubric.mjs) · [Collector and replay](score.mjs)

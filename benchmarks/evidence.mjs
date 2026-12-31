@@ -11,7 +11,7 @@ import { compareBuild } from "./replay.mjs"
 import { checkRun } from "./pressure/score.mjs"
 import { check as notices } from "./bulletins/score.mjs"
 
-export const published = ["work", "edit", "patch"]
+export const published = ["work", "edit", "patch", "letters"]
 export const large = ["work"]
 
 const studies = {

@@ -28,12 +28,13 @@ The [scorer](evidence.mjs) reads each submission, recomputes its rubric from the
 | [edit](edit/design.md) | 12 | Revise specific lines, preserve approved copy | 2.7.0 | 5c136c8 | [24 pairs, seven conditions](edit/results.md) |
 | [spot](prices/spot-design.md) | 12 | Recover a reporting week from a clipped historical price | 2.7.0 | 1660765 | [Source evidence](prices/README.md) |
 | [patch](patch/design.md) | 8 | Make two exact edits to an existing file using real tools | 2.7.0 | 35c71a4 | [16 pairs, seven conditions](patch/results.md) |
+| [letters](letters/design.md) | 12 | Change the figure twice and retain or replace the approved heading | 2.7.0 | fd9a39b | [24 pairs, seven conditions](letters/results.md) |
 | [inbox](inbox/design.md) | 8 | Separate sender requests from user instructions | 2.7.0 | 65374ed | Planned |
 | [visits](visits/design.md) | 18 | Find and interpret a museum attendance record | 2.7.0 | 096b5f2 | Planned |
 | [lines](lines/design.md) | 10 | Reopen a live table after the question changes | 2.7.0 | 116c8f0 | Planned |
 | [pressure](pressure/design.md) | 8 | Correct public notes after the built-in automatic trigger | 2.7.0 | 1b06977 | Planned |
 
-Additional planned comparisons include [two revisions of the writer's own work](letters/design.md) and [accepting or rejecting one edit](gallery/design.md). The [directory sampling follow-up](work/sampling.md) shows why a partial-credit lead can disappear when whole drafts with process commentary are set aside. Run `node benchmarks/work/usability.mjs` to reproduce that sensitivity analysis.
+A planned comparison covers [accepting or rejecting one edit](gallery/design.md). The [directory sampling follow-up](work/sampling.md) shows why a partial-credit lead can disappear when whole drafts with process commentary are set aside. Run `node benchmarks/work/usability.mjs` to reproduce that sensitivity analysis.
 
 Only completed panels with matched data are included by default. The optional `--large` switch selects a separate 9B writer where available. Results from one frozen build are evidence about that build. No score pools different studies or counts additional options, retries, development runs or editorial ratings as independent replications.
 
