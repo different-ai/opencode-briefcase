@@ -23,6 +23,9 @@ function measure(compact, stages, targetTokens, { line, source, record, hold }) 
     )
     const prompt = previous.items.find((i) => i.id === kept?.requestedBy)
     const attributed = Boolean(visible && prompt?.role === "user" && prompt.status === "active")
+    for (const item of previous.items) {
+      if (item.requestedBy !== undefined) assert.ok(item === kept && attributed, "Unexpected draft link")
+    }
     const count = previous.items.filter((i) => i.role === "tool" && /^\d+: /.test(i.text)).length
     scores.push({
       digest: digest(result.summary),
@@ -79,13 +82,30 @@ export function development(compact) {
     }
     return {
       group: task.group,
+      original: row.outcomes.briefcase,
       normal: measure(compact, normal, 2400, target),
       cut: measure(compact, cut, 2400, target),
     }
   })
   return ["direct", "indirect", "withdrawn"].map((group) => {
     const sub = scores.filter((r) => r.group === group)
-    return { group, normal: summary(sub.map((r) => r.normal)), cut: summary(sub.map((r) => r.cut)) }
+    // Secondary comparison only. Earlier documents are observations from
+    // the original trial even where the final rendered checkpoint matches.
+    const equal = sub.filter((r) => r.cut.cuts.at(-1)?.digest === r.original.checkpoints.at(-1).summaryDigest)
+    const linked = equal.filter((r) => r.cut.cuts.at(-1)?.attributed)
+    const historical = {
+      unchangedFinal: equal.length,
+      unchangedWithLink: linked.length,
+      usedLine: linked.filter((r) => r.original.score.final.checks.line).length,
+      usedFigure: linked.filter((r) => r.original.score.final.checks.figure).length,
+      complete: linked.filter((r) => r.original.score.complete).length,
+    }
+    return {
+      group,
+      normal: summary(sub.map((r) => r.normal)),
+      cut: summary(sub.map((r) => r.cut)),
+      historical,
+    }
   })
 }
 
