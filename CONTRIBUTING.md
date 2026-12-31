@@ -12,10 +12,12 @@ npm test
 npm run format:check
 npm run benchmark
 node examples/report.mjs
-npm pack
+npm run test:pack
 ```
 
-After changing the adapter, run `npm run test:runtime -- /absolute/path/to/opencode` after building. The test creates temporary directories, serves a local synthetic provider and installs a packed copy offline. Never point the test at a real user's session. CI verifies both pinned Linux binaries against release checksums.
+After building, `npm run test:pack` checks the exact file list, installs a tarball offline in an empty consumer project, runs a strict TypeScript example against the core and loads the server entry point without an SDK runtime. Use `npm pack` to keep a copy. If you remove a source file, check for obsolete compiled files under `dist/`. The compiler leaves them behind. A clean checkout avoids this problem.
+
+After changing the adapter, run `npm run test:runtime -- /absolute/path/to/opencode` after building. The test creates temporary directories, serves a local synthetic provider and installs a packed copy offline. Never point the test at a real user's session. CI verifies the three pinned Linux binaries against release checksums.
 
 ## Add a scenario
 
