@@ -104,3 +104,11 @@ node benchmarks/calibration/review.mjs score "$ballotDir" "$study" "$BALLOT"
 ```
 
 The ballot asks which draft would take less correction and how much work each needs. A choice reveals neither the minutes spent nor whether the chosen file is factually correct. No reader ballots enter the original grade.
+
+## Interruption in the local reference
+
+During the twelfth local session, OpenCode began a [speculative summary](https://github.com/anomalyco/opencode/blob/v2.7.0/packages/core/src/session/compaction.ts#L351-L374) while the writer was reopening documents in the **full-history control**. The harness stopped on a read assertion. An isolated replay showed a summary request in the writing phase. This is precisely the arm that should not attempt any compaction.
+
+We applied the existing [full-history setting](../matched/schedule.mjs) from the mixed assignments. Only that reference sets `compaction.auto` to false. Stock and improved summaries keep OpenCode's own settings. A request with the native summary instruction outside a scheduled checkpoint now stops the trial before reaching any writer, including after submission of a write.
+
+We replayed all 53 saved requests through OpenCode 2.7.0 and verified identical input hashes before resuming. All 11 complete receipts matched in every field except elapsed wall time. The twelfth replay reused its four completed writing calls. A scripted queue choice tested the plumbing in memory only. It did not enter the ledger or the scores. The original files, prices, tasks, clean controls, prior responses, rubric and manual schedule were unchanged. No document contents, queue decisions or grades were inspected in the repair.

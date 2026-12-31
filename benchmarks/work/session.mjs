@@ -10,17 +10,12 @@ import { digest } from "../reports/protocol.mjs"
 import { files, request, route, ReadBudget } from "./protocol.mjs"
 
 export const limits = { context: 40960, output: 2048 }
-// A full-history reference should not run a speculative summary in parallel
-// with routing. No setting is changed on any of the compaction comparisons.
-export const settings = (arm) => (arm === "full" ? { compaction: { auto: false } } : {})
+import { assertScheduled } from "../matched/schedule.mjs"
+export { settings } from "../matched/schedule.mjs"
 export function assertPhase(start, current, phase, text) {
   assert.equal(start, current, "A request escaped its assigned trial")
   assert.equal(current.phase, phase, "A request crossed the boundary between phases")
-  if (phase !== "compact")
-    assert.ok(
-      !text.includes("You MUST use this format for your response (you may omit sections"),
-      "Unscheduled summary request",
-    )
+  assertScheduled(phase, text)
 }
 export function options(state, body, payload, home) {
   const messages = JSON.stringify(body.messages)

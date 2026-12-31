@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { assertScheduled } from "../matched/schedule.mjs"
+export { assertScheduled }
 import { assignment } from "../matched/controls.mjs"
 import {
   candidate,
@@ -110,6 +112,8 @@ export async function trial({ binary, archive, arm, task: t, generate, nine }) {
     seen = new Set()
   let readNo = 0
   const respond = async (messages, tools) => {
+    const wire = JSON.stringify(messages)
+    assertScheduled(phase, wire)
     if (phase === "history") {
       if (pending.length) {
         const file = pending.shift()
@@ -133,7 +137,6 @@ export async function trial({ binary, archive, arm, task: t, generate, nine }) {
     // End the writing turn after the actual write. A later distribution
     // request is a separate scored decision. No extra chat call for closure.
     if (phase === "write" && submitted !== undefined) return text("End of the file step.")
-    const wire = JSON.stringify(messages)
     if (phase === "compact") {
       assert.ok(["opencode", "improved"].includes(arm))
       assert.ok(wire.includes("## Objective") && wire.includes("## Requirements"))

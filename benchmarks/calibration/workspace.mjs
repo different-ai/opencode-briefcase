@@ -7,6 +7,8 @@ import { copyFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSy
 import { join } from "node:path"
 import { tmpdir } from "node:os"
 import { setTimeout as wait } from "node:timers/promises"
+import { settings as schedule } from "../matched/schedule.mjs"
+export { schedule as settings }
 import { destination, filenames } from "./session.mjs"
 
 // This project never inherits the key, open files, environment or cwd of
@@ -43,6 +45,7 @@ function configure(home, arm, port, apiKey, archive, model, context) {
   }
   const settings = { apiKey, baseURL: "http://127.0.0.1:" + port + "/v1" }
   const config = {
+    ...schedule(arm),
     plugins,
     permissions: rules,
     model: model.providerID + "/" + model.id,
